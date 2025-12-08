@@ -1,0 +1,55 @@
+# See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
+
+# dependencies
+/node_modules
+/.pnp
+.pnp.js
+.yarn/install-state.gz
+
+# testing
+/coverage
+
+# next.js
+/.next/
+/out/
+
+# production
+/build
+
+# misc
+.DS_Store
+*.pem
+
+# debug
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# local env files
+.env*.local
+
+# vercel
+.vercel
+
+# typescript
+*.tsbuildinfo
+next-env.d.ts
+
+# documentation (only push README)
+*.md
+!README.md
+
+# Personal helper scripts and guides (không push lên repo)
+push-and-mr.sh
+push-and-mr.ps1
+QUICK_START_MR.md
+MERGE_REQUEST_GUIDE.md
+COMMIT_MESSAGE.md
+
+# Personal notes and analysis (không push lên repo)
+CURRENT_SITUATION_SUMMARY.md
+VIDEO_TRANSLATIONS_SESSION_SUMMARY.md
+FILES_TO_COMMIT.md
+
+# Local gitignore (cho personal customization)
+.gitignore.local

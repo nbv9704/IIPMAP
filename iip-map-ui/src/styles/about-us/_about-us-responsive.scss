@@ -1,0 +1,101 @@
+﻿// =============================================
+// ABOUT US - RESPONSIVE STYLES
+// =============================================
+
+// Tablet breakpoint
+@media (max-width: 768px) {
+  .about-hero-section {
+    height: 500px;
+    
+    .about-hero-content h1 {
+      font-size: $font-size-2xl;
+    }
+  }
+  
+  .about-stats {
+    flex-direction: column;
+    gap: $spacing-lg;
+    
+    .about-stat-item {
+      min-width: auto;
+    }
+  }
+  
+  .about-intro-content {
+    grid-template-columns: 1fr;
+    gap: $spacing-lg;
+  }
+  
+  .mission-circle-container {
+    width: 400px;
+    height: 400px;
+    
+    .mission-main-circle {
+      width: 300px;
+      height: 300px;
+    }
+  }
+  
+  .customers-gallery {
+    grid-template-columns: 1fr;
+    gap: $spacing-md;
+  }
+  
+  .why-grid {
+    grid-template-columns: repeat(2, 1fr);
+    grid-template-rows: repeat(3, 1fr);
+  }
+}
+
+// Mobile breakpoint
+@media (max-width: 480px) {
+  .about-hero-section {
+    height: 400px;
+    margin-top: 0;
+    
+    .about-hero-content h1 {
+      font-size: $font-size-xl;
+      padding: 0 $spacing-sm;
+    }
+  }
+  
+  .about-stats {
+    position: static;
+    transform: none;
+    padding: $spacing-lg;
+    background: rgba(10, 36, 99, 0.9);
+  }
+  
+  .mission-circle-container {
+    width: 300px;
+    height: 300px;
+    
+    .mission-main-circle {
+      width: 250px;
+      height: 250px;
+      padding: $spacing-lg;
+    }
+    
+    .curved-text {
+      font-size: $font-size-sm;
+    }
+  }
+  
+  .why-grid {
+    grid-template-columns: 1fr;
+    grid-template-rows: repeat(6, 1fr);
+    
+    .why-circle {
+      width: 150px;
+      height: 150px;
+    }
+  }
+  
+  .contact-form-card {
+    padding: $spacing-lg;
+    
+    .form-row {
+      grid-template-columns: 1fr;
+    }
+  }
+}

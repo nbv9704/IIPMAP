@@ -1,0 +1,67 @@
+﻿// =============================================
+// ABOUT US - PARTNERS SECTION
+// =============================================
+
+.about-partners-section {
+  padding: $spacing-3xl 0;
+  background: $color-white;
+  
+  .partners-content {
+    max-width: $container-max-width;
+    margin: 0 auto;
+    padding: 0 $container-padding;
+    
+    h2.section-title {
+      font-family: $font-family;
+      font-weight: 700;
+      font-size: $font-size-2xl;
+      color: $color-navy;
+      text-align: center;
+      margin-bottom: $spacing-2xl;
+    }
+    
+    .partners-slider {
+      overflow: hidden;
+      
+      .partners-track {
+        display: flex;
+        gap: $spacing-2xl;
+        animation: scroll 30s linear infinite;
+        
+        .partner-logo {
+          flex-shrink: 0;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          
+          .partner-placeholder {
+            padding: $spacing-md $spacing-lg;
+            background: $color-gray-light;
+            border-radius: $radius-md;
+            font-family: $font-family;
+            font-weight: 600;
+            font-size: $font-size-base;
+            color: $color-navy;
+            transition: all $transition-base;
+            
+            &:hover {
+              background: $gradient-card;
+              color: $color-white;
+              transform: translateY(-4px);
+              box-shadow: $shadow-lg;
+            }
+          }
+        }
+      }
+    }
+  }
+}
+
+@keyframes scroll {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}

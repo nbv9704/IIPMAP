@@ -1,0 +1,109 @@
+﻿// =============================================
+// ABOUT US - WHY CHOOSE SECTION
+// =============================================
+
+.about-why-section {
+  padding: $spacing-3xl 0;
+  background: $color-white;
+  
+  .why-content {
+    max-width: $container-max-width;
+    margin: 0 auto;
+    padding: 0 $container-padding;
+    
+    h2.section-title {
+      font-family: $font-family;
+      font-weight: 700;
+      font-size: $font-size-2xl;
+      color: $color-navy;
+      text-align: center;
+      margin-bottom: $spacing-2xl;
+    }
+    
+    .why-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      grid-template-rows: repeat(2, 1fr);
+      gap: $spacing-2xl $spacing-3xl;
+      max-width: 1100px;
+      margin: 0 auto;
+      
+      .why-circle {
+        width: 280px;
+        height: 280px;
+        border-radius: $radius-circle;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        padding: 0;
+        transition: transform $transition-base;
+        justify-self: center;
+        box-shadow: $shadow-xl;
+        overflow: hidden;
+        position: relative;
+        
+        &:hover {
+          transform: translateY(-8px);
+          box-shadow: 0 16px 56px rgba(10, 36, 99, 0.3);
+        }
+        
+        // All circles are images with overlay
+        background-size: cover;
+        background-position: center;
+        background-color: $color-gray-light;
+        
+        // Subtle overlay for better text readability
+        &::before {
+          content: '';
+          position: absolute;
+          inset: 0;
+          background: linear-gradient(135deg, rgba(10, 36, 99, 0.4) 0%, rgba(107, 92, 231, 0.3) 100%);
+          z-index: 1;
+        }
+        
+        .circle-content {
+          position: relative;
+          z-index: 2;
+          padding: $spacing-md;
+          
+          h3 {
+            font-family: $font-family;
+            font-weight: 700;
+            font-size: $font-size-xl;
+            color: $color-white;
+            margin: 0;
+            line-height: 1.3;
+            text-shadow: 0 2px 12px rgba(0, 0, 0, 0.4);
+          }
+        }
+        
+        // Individual circle backgrounds
+        &.circle-1 {
+          background-image: url('/assets/images/about/why-cost-saving.jpg');
+        }
+        
+        &.circle-2 {
+          background-image: url('/assets/images/about/why-brand.jpg');
+        }
+        
+        &.circle-3 {
+          background-image: url('/assets/images/about/why-connection.jpg');
+        }
+        
+        &.circle-4 {
+          background-image: url('/assets/images/about/why-security.jpg');
+        }
+        
+        &.circle-5 {
+          background-image: url('/assets/images/about/why-platform.jpg');
+        }
+        
+        &.circle-6 {
+          background-image: url('/assets/images/about/why-partnership.jpg');
+        }
+      }
+    }
+  }
+}
+

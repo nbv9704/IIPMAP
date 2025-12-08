@@ -1,0 +1,63 @@
+﻿// =============================================
+// ABOUT US - INTRO SECTION
+// =============================================
+
+.about-intro-section {
+  padding: $spacing-3xl 0;
+  background: $color-white;
+  
+  .about-intro-content {
+    max-width: $container-max-width;
+    margin: 0 auto;
+    padding: 0 $container-padding;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: $spacing-3xl;
+    align-items: center;
+    
+    .intro-text {
+      h2 {
+        font-family: $font-family;
+        font-weight: 700;
+        font-size: $font-size-2xl;
+        color: $color-blue;
+        margin-bottom: $spacing-lg;
+      }
+      
+      .text-content {
+        p {
+          font-family: $font-family;
+          font-size: 15px;
+          line-height: 1.7;
+          color: #374151;
+          text-align: justify;
+          margin: 0;
+        }
+      }
+    }
+    
+    .intro-image {
+      .image-placeholder {
+        width: 100%;
+        aspect-ratio: 16/9;
+        border-radius: $radius-lg;
+        overflow: hidden;
+        box-shadow: $shadow-lg;
+        
+        .placeholder-bg {
+          width: 100%;
+          height: 100%;
+          background: url('https://images.unsplash.com/photo-1581094271901-8022df4466f9?w=800&q=80') center/cover no-repeat;
+          background-color: $color-gray-light;
+          filter: grayscale(20%);
+          transition: all $transition-slow;
+          
+          &:hover {
+            transform: scale(1.05);
+            filter: grayscale(0%);
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,112 @@
+// =============================================
+// ABOUT US - CUSTOMERS SECTION
+// =============================================
+
+.about-customers-section {
+  padding: $spacing-3xl 0;
+  background: linear-gradient(180deg, #ffffff 0%, #f7f9ff 100%);
+
+  .customers-content {
+    max-width: $container-max-width;
+    margin: 0 auto;
+    padding: 0 $container-padding;
+
+    h2.section-title {
+      font-family: $font-family;
+      font-weight: 700;
+      font-size: $font-size-2xl;
+      color: $color-navy;
+      text-align: left;
+      margin-bottom: $spacing-xl;
+    }
+
+    .customers-gallery {
+      display: grid;
+      grid-template-columns: 1.6fr 1fr 1fr;
+      grid-auto-rows: clamp(240px, 26vw, 340px);
+      gap: 24px;
+      align-items: stretch;
+      padding: 0;
+
+      .customer-card {
+        position: relative;
+        border-radius: $radius-lg;
+        overflow: hidden;
+        height: 100%;
+        min-height: 0;
+        width: 100%;
+        background: $color-gray-light;
+        box-shadow: 0 8px 24px rgba(10, 36, 99, 0.12);
+        transition: transform $transition-base, box-shadow $transition-base;
+
+        &:hover {
+          transform: translateY(-6px);
+          box-shadow: 0 16px 40px rgba(10, 36, 99, 0.24);
+        }
+
+        .card-image {
+          position: absolute;
+          inset: 0;
+          background-size: cover;
+          background-position: center;
+          filter: brightness(1.04);
+        }
+
+        &.has-overlay::after {
+          content: "";
+          position: absolute;
+          inset: 0;
+          background: linear-gradient(145deg, rgba(0, 0, 0, 0.75) 0%, rgba(0, 0, 0, 0.45) 50%, rgba(0, 0, 0, 0.1) 90%, rgba(0, 0, 0, 0) 100%);
+          z-index: 1;
+        }
+
+        .card-overlay {
+          position: relative;
+          z-index: 2;
+          height: 100%;
+          padding: $spacing-xl;
+          display: flex;
+          flex-direction: column;
+          justify-content: center;
+          color: $color-white;
+
+          h3 {
+            font-family: $font-family;
+            font-weight: 700;
+            font-size: $font-size-xl;
+            margin-bottom: $spacing-md;
+            color: $color-white;
+          }
+
+          .service-list {
+            list-style: none;
+            margin: 0;
+            padding: 0;
+
+            li {
+              font-family: $font-family;
+              font-size: $font-size-base;
+              margin-bottom: $spacing-xs;
+              position: relative;
+              padding-left: $spacing-sm;
+
+              &::before {
+                content: "-";
+                position: absolute;
+                left: 0;
+                color: $color-white;
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
+
+@media (max-width: 960px) {
+  .about-customers-section .customers-gallery {
+    grid-template-columns: 1fr;
+    grid-auto-rows: auto;
+  }
+}
