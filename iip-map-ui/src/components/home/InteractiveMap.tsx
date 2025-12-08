@@ -16,9 +16,10 @@ const REGION_COLORS = [
 
 interface InteractiveMapProps {
   onZoneClick?: (zone: any) => void
+  onMapReady?: (flyToFn: (coordinates: [number, number], name: string, address: string) => void) => void
 }
 
-export default function InteractiveMap({ onZoneClick }: InteractiveMapProps) {
+export default function InteractiveMap({ onZoneClick, onMapReady }: InteractiveMapProps) {
   const mapContainer = useRef<HTMLDivElement>(null)
   const map = useRef<mapboxgl.Map | null>(null)
   const searchBoxRef = useRef<HTMLDivElement>(null)
@@ -56,6 +57,29 @@ export default function InteractiveMap({ onZoneClick }: InteractiveMapProps) {
         setIsLoading(false)
         loadProvinces()
         loadIndustrialZones()
+        
+        // Expose flyTo function to parent
+        if (onMapReady && map.current) {
+          onMapReady((coordinates: [number, number], name: string, address: string) => {
+            if (!map.current) return
+            
+            map.current.flyTo({
+              center: coordinates,
+              zoom: Math.max(map.current.getZoom(), 12),
+              speed: 0.8
+            })
+
+            new mapboxgl.Popup()
+              .setLngLat(coordinates)
+              .setHTML(`
+                <div style="padding: 8px;">
+                  <strong>${name}</strong><br>
+                  ${address ? `<em>${address}</em><br>` : ''}
+                </div>
+              `)
+              .addTo(map.current)
+          })
+        }
       })
 
       map.current.on('error', (e) => {
