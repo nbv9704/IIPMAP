@@ -21,6 +21,7 @@ interface InteractiveMapProps {
 export default function InteractiveMap({ onZoneClick }: InteractiveMapProps) {
   const mapContainer = useRef<HTMLDivElement>(null)
   const map = useRef<mapboxgl.Map | null>(null)
+  const searchBoxRef = useRef<HTMLDivElement>(null)
   const [isLoading, setIsLoading] = useState(true)
   const [searchQuery, setSearchQuery] = useState('')
   const [searchResults, setSearchResults] = useState<any[]>([])
@@ -69,6 +70,20 @@ export default function InteractiveMap({ onZoneClick }: InteractiveMapProps) {
     return () => {
       map.current?.remove()
       map.current = null
+    }
+  }, [])
+
+  // Handle click outside to close dropdown
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (searchBoxRef.current && !searchBoxRef.current.contains(event.target as Node)) {
+        setShowResults(false)
+      }
+    }
+
+    document.addEventListener('mousedown', handleClickOutside)
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside)
     }
   }, [])
 
@@ -382,7 +397,7 @@ export default function InteractiveMap({ onZoneClick }: InteractiveMapProps) {
       )}
       
       {/* Search Box - Top Left */}
-      <div className="map-search-box">
+      <div className="map-search-box" ref={searchBoxRef}>
         <input
           type="text"
           placeholder="🔍 Tìm KCN/CCN..."
