@@ -1,8 +1,9 @@
 "use client";
 
-import { useState, useRef } from "react";
+import { useState, useRef, useEffect } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { useRouter, useSearchParams } from "next/navigation";
 import dynamic from "next/dynamic";
 
 const InteractiveMap = dynamic(() => import("./InteractiveMap"), {
@@ -27,11 +28,19 @@ import type { Zone } from "@/types/zone.types";
 
 function ZonesSection() {
   const { currentLang } = useLanguage();
-  const [activeZoneTab, setActiveZoneTab] = useState<"ALL" | "KCN" | "CCN">("ALL");
-  const [selectedProvince, setSelectedProvince] = useState("");
-  const [selectedArea, setSelectedArea] = useState("");
-  const [selectedPrice, setSelectedPrice] = useState("");
+  const router = useRouter();
+  const searchParams = useSearchParams();
   const mapFlyToRef = useRef<((coordinates: [number, number], name: string, address: string) => void) | null>(null);
+  const zoneCardsRef = useRef<{ [key: string]: HTMLDivElement | null }>({});
+  
+  // Initialize from URL params
+  const [activeZoneTab, setActiveZoneTab] = useState<"ALL" | "KCN" | "CCN">(
+    (searchParams.get("kind") as "ALL" | "KCN" | "CCN") || "ALL"
+  );
+  const [selectedProvince, setSelectedProvince] = useState(searchParams.get("province") || "");
+  const [selectedArea, setSelectedArea] = useState(searchParams.get("area") || "");
+  const [selectedPrice, setSelectedPrice] = useState(searchParams.get("price") || "");
+  const [highlightedZone, setHighlightedZone] = useState<string | null>(null);
   
   // Fetch zones từ API
   const { zones: rawZones, total, isLoading, error } = useZones({
@@ -74,6 +83,22 @@ function ZonesSection() {
   const { total: kcnTotal } = useZones({ kind: "KCN", limit: 1 });
   const { total: ccnTotal } = useZones({ kind: "CCN", limit: 1 });
 
+  // Update URL when filters change
+  useEffect(() => {
+    const params = new URLSearchParams();
+    
+    if (activeZoneTab !== "ALL") params.set("kind", activeZoneTab);
+    if (selectedProvince && selectedProvince !== "Địa điểm") params.set("province", selectedProvince);
+    if (selectedArea && selectedArea !== "Quy mô") params.set("area", selectedArea);
+    if (selectedPrice && selectedPrice !== "Giá thuê") params.set("price", selectedPrice);
+    
+    const queryString = params.toString();
+    const newUrl = queryString ? `/?${queryString}#zones` : "/#zones";
+    
+    // Update URL without page reload
+    window.history.replaceState({}, "", newUrl);
+  }, [activeZoneTab, selectedProvince, selectedArea, selectedPrice]);
+
   const handleCopyLink = (code: string, e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
@@ -87,6 +112,66 @@ function ZonesSection() {
     e.stopPropagation();
     if (mapFlyToRef.current) {
       mapFlyToRef.current(zone.coordinates, zone.name, zone.address);
+    }
+  };
+
+  const handleShowInList = (zoneCode: string, zoneKind: string, zoneProvince: string) => {
+    console.log('🎯 Show in list:', zoneCode, zoneKind, zoneProvince);
+    
+    // Check if zone is in current list
+    const isInCurrentList = zones.some(z => z.code === zoneCode);
+    
+    if (isInCurrentList) {
+      // Zone is already visible, just scroll to it
+      setTimeout(() => {
+        setHighlightedZone(zoneCode);
+        
+        const zoneElement = zoneCardsRef.current[zoneCode];
+        if (zoneElement) {
+          zoneElement.scrollIntoView({ 
+            behavior: 'smooth', 
+            block: 'center' 
+          });
+          
+          setTimeout(() => setHighlightedZone(null), 3000);
+        }
+      }, 100);
+    } else {
+      // Zone is not visible, need to adjust filters
+      console.log('Zone not in current list, adjusting filters...');
+      
+      // 1. Switch to correct tab
+      if (zoneKind === "KCN") {
+        setActiveZoneTab("KCN");
+      } else if (zoneKind === "CCN") {
+        setActiveZoneTab("CCN");
+      } else {
+        setActiveZoneTab("ALL");
+      }
+      
+      // 2. Set province filter to match zone's province
+      setSelectedProvince(zoneProvince);
+      
+      // 3. Reset other filters
+      setSelectedArea("");
+      setSelectedPrice("");
+      
+      // 4. Wait for re-render and scroll
+      setTimeout(() => {
+        setHighlightedZone(zoneCode);
+        
+        const zoneElement = zoneCardsRef.current[zoneCode];
+        if (zoneElement) {
+          zoneElement.scrollIntoView({ 
+            behavior: 'smooth', 
+            block: 'center' 
+          });
+          
+          setTimeout(() => setHighlightedZone(null), 3000);
+        } else {
+          console.warn('Zone still not found after filter adjustment:', zoneCode);
+        }
+      }, 500);
     }
   };
 
@@ -147,7 +232,16 @@ function ZonesSection() {
             <>
               <div className="zones-list-header">
                 <span className="zones-count">
-                  Hiển thị <strong>{zones.length}</strong> / {total} khu công nghiệp
+                  {/* Nếu có filter thì hiển thị message "thỏa mãn nhu cầu", nếu không thì hiển thị "Hiển thị X / Y" */}
+                  {selectedProvince || selectedArea !== "" && selectedArea !== "Quy mô" || selectedPrice !== "" && selectedPrice !== "Giá thuê" ? (
+                    <>
+                      Có <strong>{zones.length}</strong> {activeZoneTab === "KCN" ? "khu công nghiệp" : activeZoneTab === "CCN" ? "cụm công nghiệp" : "khu/cụm công nghiệp"} dưới đây thỏa mãn nhu cầu của bạn.
+                    </>
+                  ) : (
+                    <>
+                      Hiển thị <strong>{zones.length}</strong> / {total} {activeZoneTab === "KCN" ? "khu công nghiệp" : activeZoneTab === "CCN" ? "cụm công nghiệp" : "khu/cụm công nghiệp"}
+                    </>
+                  )}
                 </span>
               </div>
               {zones.map((zone) => {
@@ -167,8 +261,14 @@ function ZonesSection() {
                   availableStats.push({ icon: <MdOutlineLandscape />, label: `Quỹ đất: ${zone.landStatus}` });
                 }
 
+                const isHighlighted = highlightedZone === zone.code;
+
                 return (
-                  <div key={zone.code} className="zone-card">
+                  <div 
+                    key={zone.code} 
+                    ref={(el) => { zoneCardsRef.current[zone.code] = el; }}
+                    className={`zone-card ${isHighlighted ? 'zone-card-highlighted' : ''}`}
+                  >
                     <div className="zone-card-image">
                       <Image
                         src={zone.image}
@@ -239,6 +339,7 @@ function ZonesSection() {
             onMapReady={(flyToFn) => {
               mapFlyToRef.current = flyToFn;
             }}
+            onShowInList={handleShowInList}
           />
         </div>
       </div>

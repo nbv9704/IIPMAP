@@ -147,6 +147,16 @@
       transform: scale(1.05);
     }
   }
+
+  &.zone-card-highlighted {
+    transform: translateX(8px);
+    border-left: 4px solid #ff9f1c;
+    padding-left: 8px; // Compensate for border
+
+    .zone-card-title h3 {
+      color: #ff9f1c;
+    }
+  }
 }
 
 .zone-card-image {
