@@ -16,11 +16,14 @@ const REGION_COLORS = [
 
 interface InteractiveMapProps {
   onZoneClick?: (zone: any) => void
+  onMapReady?: (flyToFn: (coordinates: [number, number], name: string, address: string) => void) => void
+  onShowInList?: (zoneCode: string, zoneKind: string, zoneProvince: string) => void
 }
 
-export default function InteractiveMap({ onZoneClick }: InteractiveMapProps) {
+export default function InteractiveMap({ onZoneClick, onMapReady, onShowInList }: InteractiveMapProps) {
   const mapContainer = useRef<HTMLDivElement>(null)
   const map = useRef<mapboxgl.Map | null>(null)
+  const searchBoxRef = useRef<HTMLDivElement>(null)
   const [isLoading, setIsLoading] = useState(true)
   const [searchQuery, setSearchQuery] = useState('')
   const [searchResults, setSearchResults] = useState<any[]>([])
@@ -28,6 +31,7 @@ export default function InteractiveMap({ onZoneClick }: InteractiveMapProps) {
   const [radiusKm, setRadiusKm] = useState(100)
   const [industrialData, setIndustrialData] = useState<any>(null)
   const [lastSearchPoint, setLastSearchPoint] = useState<[number, number] | null>(null)
+  const currentPopup = useRef<mapboxgl.Popup | null>(null)
 
   useEffect(() => {
     if (!mapContainer.current || map.current) return
@@ -55,6 +59,29 @@ export default function InteractiveMap({ onZoneClick }: InteractiveMapProps) {
         setIsLoading(false)
         loadProvinces()
         loadIndustrialZones()
+        
+        // Expose flyTo function to parent
+        if (onMapReady && map.current) {
+          onMapReady((coordinates: [number, number], name: string, address: string) => {
+            if (!map.current) return
+            
+            map.current.flyTo({
+              center: coordinates,
+              zoom: Math.max(map.current.getZoom(), 12),
+              speed: 0.8
+            })
+
+            new mapboxgl.Popup()
+              .setLngLat(coordinates)
+              .setHTML(`
+                <div style="padding: 8px;">
+                  <strong>${name}</strong><br>
+                  ${address ? `<em>${address}</em><br>` : ''}
+                </div>
+              `)
+              .addTo(map.current)
+          })
+        }
       })
 
       map.current.on('error', (e) => {
@@ -69,6 +96,20 @@ export default function InteractiveMap({ onZoneClick }: InteractiveMapProps) {
     return () => {
       map.current?.remove()
       map.current = null
+    }
+  }, [])
+
+  // Handle click outside to close dropdown
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (searchBoxRef.current && !searchBoxRef.current.contains(event.target as Node)) {
+        setShowResults(false)
+      }
+    }
+
+    document.addEventListener('mousedown', handleClickOutside)
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside)
     }
   }, [])
 
@@ -179,16 +220,53 @@ export default function InteractiveMap({ onZoneClick }: InteractiveMapProps) {
           const coords = (feature.geometry as any).coordinates.slice()
           const props = feature.properties || {}
 
-          new mapboxgl.Popup()
+          // Close previous popup if exists
+          if (currentPopup.current) {
+            currentPopup.current.remove()
+          }
+
+          // Create popup with better styling and "Show in List" button
+          const popupContent = document.createElement('div')
+          popupContent.className = 'map-popup-content'
+          
+          // Combine address and province into one line
+          const fullLocation = [props.address, props.province].filter(Boolean).join(', ')
+          
+          popupContent.innerHTML = `
+            <div class="map-popup-header">
+              <h4>${props.name || 'N/A'}</h4>
+            </div>
+            ${fullLocation ? `<p class="map-popup-location">
+              <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/>
+                <circle cx="12" cy="10" r="3"/>
+              </svg>
+              <span>${fullLocation}</span>
+            </p>` : ''}
+            <button class="map-popup-btn" id="show-in-list-btn">
+              Xem trong danh sách
+            </button>
+          `
+
+          const popup = new mapboxgl.Popup({ 
+            closeButton: true,
+            closeOnClick: false,
+            maxWidth: '320px'
+          })
             .setLngLat(coords)
-            .setHTML(`
-              <div style="padding: 8px;">
-                <strong>${props.name || 'N/A'}</strong><br>
-                ${props.address ? `<em>${props.address}</em><br>` : ''}
-                ${props.province ? `Tỉnh: ${props.province}<br>` : ''}
-              </div>
-            `)
+            .setDOMContent(popupContent)
             .addTo(map.current!)
+
+          currentPopup.current = popup
+
+          // Add click handler for the button
+          const btn = popupContent.querySelector('#show-in-list-btn')
+          if (btn && onShowInList) {
+            btn.addEventListener('click', () => {
+              onShowInList(props.code, props.kind, props.province)
+              popup.remove()
+            })
+          }
 
           if (onZoneClick) {
             onZoneClick(props)
@@ -382,7 +460,7 @@ export default function InteractiveMap({ onZoneClick }: InteractiveMapProps) {
       )}
       
       {/* Search Box - Top Left */}
-      <div className="map-search-box">
+      <div className="map-search-box" ref={searchBoxRef}>
         <input
           type="text"
           placeholder="🔍 Tìm KCN/CCN..."
