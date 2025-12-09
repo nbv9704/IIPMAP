@@ -175,6 +175,9 @@ function ZonesSection() {
     }
   };
 
+  // const { data: apiData} = useGetIndustrialAreaQuery(5);
+
+
   return (
     <section className="zones-section">
       <div className="zones-header">
@@ -332,6 +335,70 @@ function ZonesSection() {
               })}
             </>
           )}
+          // API public data source 
+          {/* {apiData?.map((data) => (
+            <Link
+              href={`/zones/${data.slug}`}
+              key={data.slug}
+              className="zone-card"
+            >
+              <div className="zone-card-image tw-border-2">
+                <img
+                  src={`${process.env.NEXT_PUBLIC_IMG_BASE_URL}/${data.images}`}
+                  alt={data.name}
+                  width={180}
+                  height={120}
+                />
+              </div>
+              <div className="zone-card-content">
+                <div className="zone-card-title">
+                  <h3>{data.name}</h3>
+                </div>
+                <div className="zone-card-address">
+                  <HiOutlineMapPin />
+                  <span>{data.addressDetail ? data.addressDetail : "N/A"}</span>
+                </div>
+                <div className="zone-card-info">
+                  <div className="zone-info-item">
+                    <TbRulerMeasure />
+                    <span>{data.totalArea} ha</span>
+                  </div>
+                  <div className="zone-info-item">
+                    <MdOutlineLandscape />
+                    <span>
+                      Quỹ đất:{" "}
+                      {data?.vacantArea && data.vacantArea > 0 ? "Còn" : "Hết"}{" "}
+                    </span>
+                  </div>
+                  <div className="zone-info-item">
+                    <HiOutlineCurrencyDollar />
+                    <span>
+                      {data.landLeasePrice ? data.landLeasePrice : "N/A"} /m²/năm
+                    </span>
+                  </div>
+                  <div className="zone-info-item">
+                    <HiOutlineClock />
+                    <span>
+                      {data.operationStartDate
+                        ? formatDate(data.operationStartDate)
+                        : "N/A"}
+                    </span>
+                  </div>
+                </div>
+              </div>
+              <div className="zone-card-actions">
+                <button className="zone-action-btn" aria-label="View location">
+                  <HiOutlineMapPin />
+                </button>
+                <button className="zone-action-btn" aria-label="Watch video">
+                  <HiOutlineVideoCamera />
+                </button>
+                <button className="zone-action-btn" aria-label="Share">
+                  <HiOutlineShare />
+                </button>
+              </div>
+            </Link>
+          ))} */}
         </div>
         <div className="zones-map">
           <InteractiveMap 

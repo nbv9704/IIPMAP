@@ -1,8 +1,3 @@
-// ============================================
-// NEWS API TYPES
-// ============================================
-// Following VNG004's pattern for API types
-
 export interface NewsDto {
   id: string;
   title: string;
