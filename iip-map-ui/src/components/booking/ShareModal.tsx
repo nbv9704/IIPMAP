@@ -30,6 +30,8 @@ function ShareModal({ shareLink, onClose }: ShareModalProps) {
           <button
             className="hover:tw-bg-red-500 hover:tw-text-white tw-px-[6px] tw-rounded-sm "
             onClick={onClose}
+            aria-label="Đóng cửa sổ chia sẻ"
+            title="Đóng cửa sổ chia sẻ"
           >
             <i className="bi bi-x tw-text-[26px]"></i>
           </button>
@@ -45,6 +47,8 @@ function ShareModal({ shareLink, onClose }: ShareModalProps) {
           <button
             className="tw-bg-[#f0f0f0] tw-rounded-sm tw-text-sm hover:tw-bg-[#0051cb] hover:tw-text-[#fff] tw-px-[12px] tw-py-[9px]"
             onClick={copyToClipboard}
+            aria-label="Sao chép liên kết"
+            title="Sao chép liên kết"
           >
             <i className="bi bi-files"></i>
           </button>
