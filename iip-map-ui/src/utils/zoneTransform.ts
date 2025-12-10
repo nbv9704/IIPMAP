@@ -17,6 +17,11 @@ export function convertPriceToUSD(priceVND: number): number {
  * Format giá hiển thị (USD ngắn gọn hơn VND)
  */
 export function formatPrice(priceVND: number): string {
+  // Nếu là 0 hoặc không hợp lệ, trả về text mặc định
+  if (!priceVND || priceVND === 0) {
+    return "Đang cập nhật"
+  }
+  
   const priceUSD = convertPriceToUSD(priceVND)
   return `$${priceUSD.toFixed(1)}/m²/năm`
 }
@@ -61,7 +66,19 @@ export function getImageUrl(images?: string): string {
  */
 export function transformGeoJSONToZone(feature: IndustrialZoneGeoJSON): Zone {
   const props = feature.properties
-  const priceRaw = parseFloat(props.price) || 0
+  
+  // Xử lý price: có thể là số hoặc string đặc biệt
+  const priceRaw = parseFloat(props.price)
+  const priceValue = isNaN(priceRaw) ? 0 : priceRaw
+  
+  // Nếu price là string đặc biệt (không parse được), chuẩn hóa text
+  let priceDisplay: string
+  if (isNaN(priceRaw)) {
+    // Bỏ chữ "mới" và chuẩn hóa text
+    priceDisplay = props.price.replace(/\s*mới\s*/gi, '').trim() || "Đang cập nhật"
+  } else {
+    priceDisplay = formatPrice(priceValue)
+  }
 
   return {
     code: props.code,
@@ -69,8 +86,8 @@ export function transformGeoJSONToZone(feature: IndustrialZoneGeoJSON): Zone {
     address: props.address,
     province: props.province,
     area: formatArea(props.acreage),
-    price: formatPrice(priceRaw),
-    priceRaw,
+    price: priceDisplay,
+    priceRaw: priceValue,
     occupancy: props.occupancy,
     landStatus: getLandStatus(props.occupancy),
     kind: props.kind,
@@ -78,6 +95,18 @@ export function transformGeoJSONToZone(feature: IndustrialZoneGeoJSON): Zone {
     coordinates: feature.geometry.coordinates,
     timeline: undefined, // Có thể thêm logic tính toán nếu cần
     updatedAt: props.updated_at,
+    
+    // New fields - will be populated from backend API when available
+    isActive: true, // Default to true for legacy data
+    approvalStatus: 1, // Default to approved for legacy data
+    establishedDate: undefined,
+    operationStartDate: undefined,
+    investorName: undefined,
+    managementUnit: undefined,
+    contactPhone: undefined,
+    contactEmail: undefined,
+    website: undefined,
+    content: undefined, // HTML content from backend
   }
 }
 

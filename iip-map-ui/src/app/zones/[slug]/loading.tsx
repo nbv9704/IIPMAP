@@ -1,4 +1,4 @@
-import VideoLoadingSpinner from "@/components/video/VideoLoadingSpinner"
+import LoadingSpinner from "@/components/common/LoadingSpinner"
 
 export default function Loading() {
   return (
@@ -11,7 +11,7 @@ export default function Loading() {
         background: "#f5f8ff",
       }}
     >
-      <VideoLoadingSpinner />
+      <LoadingSpinner />
     </div>
   )
 }

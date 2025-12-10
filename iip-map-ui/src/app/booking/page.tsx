@@ -1,13 +1,8 @@
 // ============================================
-// IMPORTS
+// BOOKING PAGE
 // ============================================
 import BookingPageClient from "./BookingPageClient"
 
-// ============================================
-// PAGE: BookingPage (server)
-// ============================================
-const BookingPage = () => {
+export default function BookingPage() {
   return <BookingPageClient />
 }
-
-export default BookingPage;

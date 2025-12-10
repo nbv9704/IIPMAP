@@ -4,9 +4,10 @@
 // IMPORTS
 // ============================================
 import React, { useRef, useState, useCallback, memo } from "react"
-import Link from "next/link"
+import { useRouter } from "next/navigation"
 import Image from "next/image"
 import { VIDEO_PREVIEW, USER_ID } from "@/constants/video/config"
+import { POST_ID_LENGTH, MAX_USERNAME_LENGTH } from "@/constants/videoConstants"
 import { useLanguageContext } from "@/contexts/LanguageContext"
 import { getTranslation } from "@/utils/translations"
 import { getBadgeTranslationKey, getBadgeClass } from "@/utils/badgeHelpers"
@@ -42,6 +43,7 @@ const VideoCardItem = ({
    className = "",
 }: VideoCardItemProps) => {
    const { currentLang } = useLanguageContext()
+   const router = useRouter()
    const videoRef = useRef<HTMLVideoElement>(null)
    const timeoutRef = useRef<NodeJS.Timeout | null>(null)
    const [isPlaying, setIsPlaying] = useState(false)
@@ -79,18 +81,27 @@ const VideoCardItem = ({
       }
    }, [])
 
-   // TODO: Thay id bằng postId thực tế từ backend
-   const mockPostId = id.toString().padStart(20, '0')
+   /**
+    * TODO: Replace with actual postId from backend API
+    * Currently using mock data - waiting for backend implementation
+    * @see VIDEO_API_IMPLEMENTATION_COMPLETE.md for API details
+    */
+   const mockPostId = id.toString().padStart(POST_ID_LENGTH, '0')
    const mockUserId = author 
-     ? `@${author.toLowerCase().replace(/\s+/g, '_').slice(0, USER_ID.MAX_USERNAME_LENGTH)}` 
+     ? `@${author.toLowerCase().replace(/\s+/g, '_').slice(0, MAX_USERNAME_LENGTH)}` 
      : '@user'
    
+   const handleClick = (e: React.MouseEvent) => {
+      e.preventDefault()
+      router.push(`/video/${mockUserId}/view/${mockPostId}`)
+   }
+   
    return (
-      <Link 
-         href={`/video/${mockUserId}/view/${mockPostId}`} 
-         className={`video-card ${className}`}
+      <div 
+         className={`video-card video-card-clickable ${className}`}
          onMouseEnter={handleMouseEnter}
          onMouseLeave={handleMouseLeave}
+         onClick={handleClick}
       >
          <div className="video-card-media">
             <div className={`video-card-badge video-card-badge--${badgeClass}`}>{translatedBadge}</div>
@@ -106,9 +117,8 @@ const VideoCardItem = ({
                Your browser does not support the video tag.
             </video>
          <button 
-            className="video-card-play" 
+            className={`video-card-play ${isPlaying ? 'video-card-play-hidden' : 'video-card-play-visible'}`}
             type="button"
-            style={{ opacity: isPlaying ? 0 : 1 }}
          >
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
                <path d="M8 5L19 12L8 19V5Z" fill="#000" />
@@ -139,7 +149,7 @@ const VideoCardItem = ({
                      width={32}
                      height={32}
                      loading="lazy"
-                     style={{ objectFit: 'cover' }}
+                     className="video-card-author-avatar-image"
                   />
                ) : (
                   <span>{author.charAt(0).toUpperCase()}</span>
@@ -148,7 +158,7 @@ const VideoCardItem = ({
             <p className="video-card-author-name">{author}</p>
          </div>
       </div>
-      </Link>
+      </div>
    )
 }
 

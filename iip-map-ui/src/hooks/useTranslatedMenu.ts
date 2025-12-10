@@ -24,6 +24,12 @@ interface TranslatedMenuItem {
 // ============================================
 // HOOK: useTranslatedMenu
 // ============================================
+/**
+ * Custom hook for managing translated menu items
+ * Automatically updates menu translations when language changes
+ * 
+ * @returns Object containing translated menu data
+ */
 export const useTranslatedMenu = () => {
     // ========== Hooks ==========
     const { currentLang } = useLanguage();

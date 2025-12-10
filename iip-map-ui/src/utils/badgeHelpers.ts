@@ -1,6 +1,15 @@
-// Badge translation key mapping
+/**
+ * Get translation key for a badge
+ * Maps Vietnamese badge text to i18n translation keys
+ * 
+ * @param badge - Vietnamese badge text
+ * @returns Translation key or original badge if not found
+ * 
+ * @example
+ * getBadgeTranslationKey('Xu huong') // returns 'video.badgeTrending'
+ * getBadgeTranslationKey('Unknown') // returns 'Unknown'
+ */
 export const getBadgeTranslationKey = (badge: string): string => {
-  // Map Vietnamese badge text to translation keys
   const badgeMap: Record<string, string> = {
     'Xu huong': 'video.badgeTrending',
     'Moi': 'video.badgeNew',
@@ -14,9 +23,18 @@ export const getBadgeTranslationKey = (badge: string): string => {
   return badgeMap[badge] || badge
 }
 
-// Badge CSS class mapping
+/**
+ * Get CSS class name for a badge
+ * Maps Vietnamese badge text to CSS class names for styling
+ * 
+ * @param badge - Vietnamese badge text
+ * @returns CSS class name or 'default' if not found
+ * 
+ * @example
+ * getBadgeClass('Hot') // returns 'hot'
+ * getBadgeClass('Unknown') // returns 'default'
+ */
 export const getBadgeClass = (badge: string): string => {
-  // Map Vietnamese badge text to CSS classes
   const classMap: Record<string, string> = {
     'Xu huong': 'trending',
     'Moi': 'new',

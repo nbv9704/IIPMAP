@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react"
 import { Zone } from "@/types/zone.types"
+import { fetchZones, fetchZoneByCode, FetchZonesParams } from "@/services/zoneService"
 
 interface UseZonesOptions {
   province?: string
@@ -41,29 +42,24 @@ export function useZones(options: UseZonesOptions = {}): UseZonesResult {
   const [isLoading, setIsLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
-  const fetchZones = async () => {
+  const fetchZonesData = async () => {
     if (!enabled) return
 
     setIsLoading(true)
     setError(null)
 
     try {
-      const params = new URLSearchParams()
-      if (province) params.append("province", province)
-      if (kind !== "ALL") params.append("kind", kind)
-      if (keyword) params.append("keyword", keyword)
-      params.append("sortBy", sortBy)
-      params.append("order", order)
-      params.append("page", page.toString())
-      params.append("limit", limit.toString())
-
-      const response = await fetch(`/api/zones?${params.toString()}`)
-      
-      if (!response.ok) {
-        throw new Error("Failed to fetch zones")
+      const params: FetchZonesParams = {
+        province: province || undefined,
+        kind: kind !== "ALL" ? kind : undefined,
+        keyword: keyword || undefined,
+        sortBy,
+        order,
+        page,
+        limit,
       }
 
-      const data = await response.json()
+      const data = await fetchZones(params)
       setZones(data.zones)
       setTotal(data.total)
       setTotalPages(data.totalPages)
@@ -77,7 +73,7 @@ export function useZones(options: UseZonesOptions = {}): UseZonesResult {
   }
 
   useEffect(() => {
-    fetchZones()
+    fetchZonesData()
   }, [province, kind, keyword, sortBy, order, page, limit, enabled])
 
   return {
@@ -87,7 +83,7 @@ export function useZones(options: UseZonesOptions = {}): UseZonesResult {
     totalPages,
     isLoading,
     error,
-    refetch: fetchZones,
+    refetch: fetchZonesData,
   }
 }
 
@@ -103,18 +99,12 @@ export function useZoneDetail(code: string | null) {
       return
     }
 
-    const fetchZone = async () => {
+    const fetchZoneDetail = async () => {
       setIsLoading(true)
       setError(null)
 
       try {
-        const response = await fetch(`/api/zones/${code}`)
-        
-        if (!response.ok) {
-          throw new Error("Zone not found")
-        }
-
-        const data = await response.json()
+        const data = await fetchZoneByCode(code)
         setZone(data.zone)
       } catch (err) {
         setError(err instanceof Error ? err.message : "Unknown error")
@@ -124,7 +114,7 @@ export function useZoneDetail(code: string | null) {
       }
     }
 
-    fetchZone()
+    fetchZoneDetail()
   }, [code])
 
   return { zone, isLoading, error }

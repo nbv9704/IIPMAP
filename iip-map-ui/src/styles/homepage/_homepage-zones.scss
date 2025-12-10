@@ -853,3 +853,17 @@
 }
 
 // Video Section for Homepage - styled like zones-section
+
+
+// ============================================
+// ZONE CARD - ADDITIONAL UTILITY CLASSES
+// ============================================
+// Classes để thay thế inline styles
+
+.zone-card-info-single {
+  grid-template-columns: 1fr !important;
+}
+
+.zone-card-info-double {
+  grid-template-columns: repeat(2, 1fr) !important;
+}

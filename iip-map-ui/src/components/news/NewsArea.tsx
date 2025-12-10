@@ -116,12 +116,7 @@ const NewsArea = ({ category }: NewsAreaProps = {}) => {
             </div>
 
             {currentNews.length === 0 ? (
-               <div style={{ 
-                  textAlign: 'center', 
-                  padding: '60px 20px',
-                  color: '#6b7280',
-                  fontSize: '16px'
-               }}>
+               <div className="empty-state">
                   {getTranslation(currentLang, 'common.noResults') || 'Không tìm thấy kết quả phù hợp'}
                </div>
             ) : (

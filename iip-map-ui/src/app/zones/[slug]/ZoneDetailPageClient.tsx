@@ -1,23 +1,35 @@
 "use client"
 import { useEffect, useMemo, useState } from "react"
+import { useRouter } from "next/navigation"
 import { useLanguage } from "@/hooks/useLanguage"
 import { getTranslation } from "@/utils/translations"
-import { getZoneBySlug, getAllZones } from "@/data/ZonesDataMultilang"
+import { CONTACT_PHONE } from "@/constants/contactConstants"
+import { useZoneDetail, useZones } from "@/hooks/useZones"
+import { downloadZoneDocument, getZoneDocumentFilename } from "@/utils/zoneDocumentGenerator"
+import { calculateDistance, formatDistance } from "@/utils/distanceCalculator"
 import HeaderIIP from "@/layouts/headers/HeaderIIP"
 import FooterIIP from "@/layouts/footers/FooterIIP"
 import CustomSelect from "@/components/common/CustomSelect"
 import Image from "next/image"
 import Link from "next/link"
-import { HiEye, HiChevronLeft, HiChevronRight, HiArrowsRightLeft } from "react-icons/hi2"
+import { HiEye, HiChevronLeft, HiChevronRight, HiArrowsRightLeft, HiCheckCircle, HiXCircle } from "react-icons/hi2"
 import { HiLocationMarker } from "react-icons/hi"
 import VideoCardItem from "@/components/video/VideoCardItem"
-import { BiTimeFive, BiMoney } from "react-icons/bi"
+import { BiMoney } from "react-icons/bi"
 import { MdConstruction } from "react-icons/md"
 import { IoAirplane } from "react-icons/io5"
-import { BsClock, BsPlayCircle, BsImage, BsDownload } from "react-icons/bs"
+import { BsDownload } from "react-icons/bs"
 import { TbRulerMeasure } from "react-icons/tb"
 import { Mail, Calendar, MessageCircle, Phone } from "lucide-react"
+import LoadingSpinner from "@/components/common/LoadingSpinner"
+import dynamic from "next/dynamic"
 import styles from "./page.module.scss"
+import "@/styles/video.scss"
+
+const InteractiveMap = dynamic(() => import("@/components/home/InteractiveMap"), {
+  ssr: false,
+  loading: () => <div className="map-loading">Đang tải bản đồ...</div>,
+})
 
 type ZonePageParams = { slug?: string | string[] }
 
@@ -26,23 +38,80 @@ interface ZoneDetailPageClientProps {
 }
 
 const ZoneDetailPageClient = ({ params }: ZoneDetailPageClientProps) => {
+  const router = useRouter()
   const { currentLang } = useLanguage()
-  const slug = useMemo(() => {
+  const code = useMemo(() => {
     if (!params?.slug) return ""
     return Array.isArray(params.slug) ? params.slug[0] : params.slug
   }, [params])
 
-  const zone = useMemo(() => (slug ? getZoneBySlug(slug, currentLang) : null), [slug, currentLang])
-  const allZones = getAllZones(currentLang)
+  // Fetch zone detail from API
+  const { zone, isLoading, error } = useZoneDetail(code)
+  
+  // Fetch all zones for comparison and nearby (no limit to get all zones)
+  const { zones: allZones } = useZones({ limit: 10000 })
+  
   const [currentImageIndex, setCurrentImageIndex] = useState(0)
   const [compareZone1, setCompareZone1] = useState("")
   const [compareZone2, setCompareZone2] = useState("")
+  const [isDownloading, setIsDownloading] = useState(false)
+  const [showCallModal, setShowCallModal] = useState(false)
+  const [showChatSidebar, setShowChatSidebar] = useState(false)
+
+  // Action button handlers
+  const handleEmailClick = () => {
+    if (!zone) return
+    // Mở Gmail compose với email từ contact info
+    const recipientEmail = zone.contactEmail || 'info@iipvietnam.com'
+    const gmailComposeUrl = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(recipientEmail)}`
+    window.open(gmailComposeUrl, '_blank')
+  }
+
+  const handleBookingClick = () => {
+    // Navigate với loading spinner (handled by NavigationProgress)
+    router.push('/booking')
+  }
+
+  const handleChatClick = () => {
+    // Mở chat sidebar
+    setShowChatSidebar(true)
+  }
+
+  const handleCallClick = () => {
+    // Hiển thị custom modal với số từ contact info
+    setShowCallModal(true)
+  }
+
+  const handleConfirmCall = () => {
+    // Gọi số điện thoại từ contact info
+    const phoneNumber = zone?.contactPhone || CONTACT_PHONE
+    window.location.href = `tel:${phoneNumber.replace(/\s/g, '')}`
+    setShowCallModal(false)
+  }
+
+  // Close chat sidebar when clicking outside
+  useEffect(() => {
+    const handleClickOutside = (e: MouseEvent) => {
+      const sidebar = document.querySelector('.comment-chat-sidebar-v2')
+      if (showChatSidebar && sidebar && !sidebar.contains(e.target as Node)) {
+        setShowChatSidebar(false)
+      }
+    }
+
+    if (showChatSidebar) {
+      document.addEventListener('mousedown', handleClickOutside)
+    }
+
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside)
+    }
+  }, [showChatSidebar])
 
   useEffect(() => {
-    if (slug) {
-      setCompareZone1(slug)
+    if (code) {
+      setCompareZone1(code)
     }
-  }, [slug])
+  }, [code])
 
   useEffect(() => {
     if (zone) {
@@ -50,12 +119,24 @@ const ZoneDetailPageClient = ({ params }: ZoneDetailPageClientProps) => {
     }
   }, [zone, currentLang])
 
-  if (!zone) {
+  if (isLoading) {
     return (
       <>
         <HeaderIIP />
-        <div style={{ minHeight: "60vh", display: "flex", alignItems: "center", justifyContent: "center" }}>
-          <h2>{slug ? "Không tìm thấy khu công nghiệp" : "Đang tải..."}</h2>
+        <div className="loading-container">
+          <LoadingSpinner />
+        </div>
+        <FooterIIP />
+      </>
+    )
+  }
+
+  if (error || !zone) {
+    return (
+      <>
+        <HeaderIIP />
+        <div className="error-container">
+          <h2>{error || "Không tìm thấy khu công nghiệp"}</h2>
         </div>
         <FooterIIP />
       </>
@@ -85,6 +166,26 @@ const ZoneDetailPageClient = ({ params }: ZoneDetailPageClientProps) => {
     const parts = address.split(/[,?]/).map((p) => p.trim())
     if (parts.length <= 2) return address
     return parts.slice(-2).join(", ")
+  }
+
+  const handleDownloadDocument = async () => {
+    if (!zone || isDownloading) return
+    
+    setIsDownloading(true)
+    try {
+      const result = await downloadZoneDocument(zone, currentLang)
+      if (result.success) {
+        console.log("Document downloaded:", result.filename)
+      } else {
+        console.error("Download failed:", result.error)
+        alert(getTranslation(currentLang, "zoneDetail.download.error") || "Tải tài liệu thất bại")
+      }
+    } catch (error) {
+      console.error("Download error:", error)
+      alert(getTranslation(currentLang, "zoneDetail.download.error") || "Tải tài liệu thất bại")
+    } finally {
+      setIsDownloading(false)
+    }
   }
 
   return (
@@ -139,10 +240,27 @@ const ZoneDetailPageClient = ({ params }: ZoneDetailPageClientProps) => {
         <div className={styles.titleSection}>
           <h1>
             {zone.name}
-            <span className={styles.viewCount}>
-              <HiEye />
-              <span>130</span>
+            {/* Verification Badge */}
+            <span className={`${styles.verificationBadge} ${zone.approvalStatus === 1 ? styles.verified : styles.unverified}`}>
+              {zone.approvalStatus === 1 ? (
+                <>
+                  <HiCheckCircle />
+                  <span>Đã xác thực</span>
+                </>
+              ) : (
+                <>
+                  <HiXCircle />
+                  <span>Chưa xác thực</span>
+                </>
+              )}
             </span>
+            {/* View Count */}
+            {zone.views !== undefined && (
+              <span className={styles.viewCount}>
+                <HiEye />
+                <span>{zone.views.toLocaleString()}</span>
+              </span>
+            )}
           </h1>
         </div>
 
@@ -154,9 +272,9 @@ const ZoneDetailPageClient = ({ params }: ZoneDetailPageClientProps) => {
             <div className={styles.cardValue}>{getLocationName(zone.address)}</div>
           </div>
           <div className={`${styles.infoCard} ${styles.timeline}`}>
-            <BiTimeFive className={styles.cardIcon} />
-            <div className={styles.cardLabel}>{getTranslation(currentLang, "zoneDetail.infoCards.timeline")}</div>
-            <div className={styles.cardValue}>50 {getTranslation(currentLang, "zoneDetail.infoCards.years")}</div>
+            <TbRulerMeasure className={styles.cardIcon} />
+            <div className={styles.cardLabel}>{getTranslation(currentLang, "zoneDetail.infoCards.area")}</div>
+            <div className={styles.cardValue}>{zone.area}</div>
           </div>
           <div className={`${styles.infoCard} ${styles.price}`}>
             <BiMoney className={styles.cardIcon} />
@@ -166,7 +284,7 @@ const ZoneDetailPageClient = ({ params }: ZoneDetailPageClientProps) => {
           <div className={`${styles.infoCard} ${styles.density}`}>
             <MdConstruction className={styles.cardIcon} />
             <div className={styles.cardLabel}>{getTranslation(currentLang, "zoneDetail.infoCards.density")}</div>
-            <div className={styles.cardValue}>60%</div>
+            <div className={styles.cardValue}>{zone.occupancy}%</div>
           </div>
         </section>
 
@@ -174,19 +292,19 @@ const ZoneDetailPageClient = ({ params }: ZoneDetailPageClientProps) => {
         <div className={styles.mainContainer}>
           {/* Action Buttons */}
           <section className={styles.actionButtons}>
-            <button className={styles.email}>
+            <button className={styles.email} onClick={handleEmailClick}>
               <span>{getTranslation(currentLang, "zoneDetail.actions.email")}</span>
               <Mail size={20} />
             </button>
-            <button className={styles.booking}>
+            <button className={styles.booking} onClick={handleBookingClick}>
               <span>{getTranslation(currentLang, "zoneDetail.actions.booking")}</span>
               <Calendar size={20} />
             </button>
-            <button className={styles.chat}>
+            <button className={styles.chat} onClick={handleChatClick}>
               <span>{getTranslation(currentLang, "zoneDetail.actions.chat")}</span>
               <MessageCircle size={20} />
             </button>
-            <button className={styles.call}>
+            <button className={styles.call} onClick={handleCallClick}>
               <span>{getTranslation(currentLang, "zoneDetail.actions.call")}</span>
               <Phone size={20} />
             </button>
@@ -194,58 +312,91 @@ const ZoneDetailPageClient = ({ params }: ZoneDetailPageClientProps) => {
 
           {/* Content Area */}
           <div className={styles.contentArea}>
-            {/* Detail Info */}
-            <section className={styles.detailInfo}>
-              <h2>{getTranslation(currentLang, "zoneDetail.detail.title")}</h2>
-              <div className={styles.detailContent}>
-                <p>
-                  <strong>{getTranslation(currentLang, "zoneDetail.detail.address")}:</strong> {zone.address}
-                </p>
-                <p>
-                  <strong>{getTranslation(currentLang, "zoneDetail.detail.operatingTime")}:</strong> {zone.timeline}
-                </p>
-                <p>
-                  <strong>{getTranslation(currentLang, "zoneDetail.detail.totalArea")}:</strong> {zone.area}
-                </p>
-                <p>
-                  <strong>{getTranslation(currentLang, "zoneDetail.detail.landPrice")}:</strong> {zone.price}{" "}
-                  {getTranslation(currentLang, "zoneDetail.detail.vatNote")}
-                </p>
-                <p>
-                  <strong>{zone.land.split(":")[0]}:</strong>
-                  {zone.land.split(":")[1] || ""}
-                </p>
+            {/* Left Column */}
+            <div className={styles.leftColumn}>
+              {/* Detail Info */}
+              <section className={styles.detailInfo}>
+                <h2>{getTranslation(currentLang, "zoneDetail.detail.title")}</h2>
+                <div className={styles.detailContent}>
+                  {/* Content from backend - Bao gồm TẤT CẢ thông tin */}
+                  {zone.content ? (
+                    <div 
+                      className={styles.zoneContent}
+                      dangerouslySetInnerHTML={{ __html: zone.content }}
+                    />
+                  ) : (
+                    /* Fallback khi chưa có content từ backend */
+                    <>
+                      <p>
+                        <strong>{getTranslation(currentLang, "zoneDetail.detail.address")}:</strong> {zone.address}
+                      </p>
+                      {zone.timeline && (
+                        <p>
+                          <strong>{getTranslation(currentLang, "zoneDetail.detail.operatingTime")}:</strong> {zone.timeline}
+                        </p>
+                      )}
+                      <p>
+                        <strong>{getTranslation(currentLang, "zoneDetail.detail.totalArea")}:</strong> {zone.area}
+                      </p>
+                      <p>
+                        <strong>{getTranslation(currentLang, "zoneDetail.detail.landPrice")}:</strong> {zone.price}{" "}
+                        {getTranslation(currentLang, "zoneDetail.detail.vatNote")}
+                      </p>
+                      <p>
+                        <strong>{getTranslation(currentLang, "zoneDetail.infoCards.density")}:</strong> {zone.occupancy}%
+                      </p>
 
-                <h3>{getTranslation(currentLang, "zoneDetail.detail.strategicLocation")}</h3>
-                <ul>
-                  <li>Cach san bay Phu Cat khoang 10km</li>
-                  <li>Cach cang Quy Nhon khoang 35km</li>
-                  <li>Cach ga Dieu Tri khoang 25km</li>
-                </ul>
+                      <h3>{getTranslation(currentLang, "zoneDetail.detail.strategicLocation")}</h3>
+                      <ul>
+                        <li>Cach san bay Phu Cat khoang 10km</li>
+                        <li>Cach cang Quy Nhon khoang 35km</li>
+                        <li>Cach ga Dieu Tri khoang 25km</li>
+                      </ul>
 
-                <h3>{getTranslation(currentLang, "zoneDetail.detail.infrastructure")}</h3>
-                <h4>{getTranslation(currentLang, "zoneDetail.detail.electricSystem")}</h4>
-                <p>{getTranslation(currentLang, "zoneDetail.detail.electricDesc")}</p>
+                      <h3>{getTranslation(currentLang, "zoneDetail.detail.infrastructure")}</h3>
+                      <h4>{getTranslation(currentLang, "zoneDetail.detail.electricSystem")}</h4>
+                      <p>{getTranslation(currentLang, "zoneDetail.detail.electricDesc")}</p>
 
-                <h4>{getTranslation(currentLang, "zoneDetail.detail.waterSystem")}</h4>
-                <p>{getTranslation(currentLang, "zoneDetail.detail.waterDesc")}</p>
-              </div>
-            </section>
+                      <h4>{getTranslation(currentLang, "zoneDetail.detail.waterSystem")}</h4>
+                      <p>{getTranslation(currentLang, "zoneDetail.detail.waterDesc")}</p>
+                    </>
+                  )}
+                </div>
+              </section>
+            </div>
 
-            {/* Map */}
+            {/* Right Column - Map */}
             <section className={styles.mapSection}>
-              <div className={styles.mapPlaceholder}>{getTranslation(currentLang, "zoneDetail.map.placeholder")}</div>
+              <InteractiveMap
+                initialCenter={zone.coordinates}
+                initialZoom={12}
+                highlightedZone={zone.code}
+                showSearch={false}
+                showRadius={false}
+                showListButton={false}
+              />
             </section>
           </div>
 
           {/* Nearby Zones */}
           <section className={styles.nearbyZones}>
-            <h2>
-              {getTranslation(currentLang, "zoneDetail.nearby.title")} {getTranslation(currentLang, "zoneDetail.nearby.count")}
-            </h2>
+            <h2>{getTranslation(currentLang, "zoneDetail.nearby.title")}</h2>
             <div className={styles.zonesScroll}>
-              {allZones.slice(0, 6).map((nearbyZone) => (
-                <Link href={`/zones/${nearbyZone.slug}`} key={nearbyZone.slug} className={styles.zoneCard}>
+              {allZones
+                .filter((z) => z.code !== zone.code) // Loại bỏ zone hiện tại
+                .map((nearbyZone) => ({
+                  ...nearbyZone,
+                  distance: calculateDistance(
+                    zone.coordinates[1],
+                    zone.coordinates[0],
+                    nearbyZone.coordinates[1],
+                    nearbyZone.coordinates[0]
+                  ),
+                }))
+                .sort((a, b) => a.distance - b.distance) // Sắp xếp theo khoảng cách
+                .slice(0, 10) // Lấy 10 zones gần nhất
+                .map((nearbyZone) => (
+                <Link href={`/zones/${nearbyZone.code}`} key={nearbyZone.code} className={styles.zoneCard}>
                   <h3>{nearbyZone.name}</h3>
                   <div className={styles.zoneInfo}>
                     <span>
@@ -263,24 +414,62 @@ const ZoneDetailPageClient = ({ params }: ZoneDetailPageClientProps) => {
                   </div>
                   <div className={styles.zoneDistance}>
                     <IoAirplane />
-                    17.5 km
-                  </div>
-                  <div className={styles.zoneActions}>
-                    <button>
-                      <BsClock />
-                    </button>
-                    <button>
-                      <BsPlayCircle />
-                    </button>
-                    <button>
-                      <BsImage />
-                    </button>
+                    {formatDistance(nearbyZone.distance)}
                   </div>
                 </Link>
               ))}
             </div>
           </section>
         </div>
+
+        {/* Contact Information Section - Outside mainContainer */}
+        {(zone.investorName || zone.managementUnit || zone.contactPhone || zone.contactEmail || zone.website) && (
+          <section className={styles.contactInfoSection}>
+            <h2>Thông tin liên hệ</h2>
+            <div className={styles.contactInfoContainer}>
+              <div className={styles.contactContent}>
+                {zone.investorName && (
+                  <div className={styles.contactItem}>
+                    <strong>Nhà đầu tư</strong>
+                    <span>{zone.investorName}</span>
+                  </div>
+                )}
+                {zone.managementUnit && (
+                  <div className={styles.contactItem}>
+                    <strong>Đơn vị quản lý</strong>
+                    <span>{zone.managementUnit}</span>
+                  </div>
+                )}
+                {zone.contactPhone && (
+                  <div className={styles.contactItem}>
+                    <strong>Điện thoại</strong>
+                    <span>
+                      <Phone size={16} />
+                      {zone.contactPhone}
+                    </span>
+                  </div>
+                )}
+                {zone.contactEmail && (
+                  <div className={styles.contactItem}>
+                    <strong>Email</strong>
+                    <span>
+                      <Mail size={16} />
+                      {zone.contactEmail}
+                    </span>
+                  </div>
+                )}
+                {zone.website && (
+                  <div className={styles.contactItem}>
+                    <strong>Website</strong>
+                    <a href={zone.website} target="_blank" rel="noopener noreferrer" className={styles.contactLink}>
+                      🌐 {zone.website}
+                    </a>
+                  </div>
+                )}
+              </div>
+            </div>
+          </section>
+        )}
 
         {/* Compare Section */}
         <section className={styles.compareSection}>
@@ -289,10 +478,10 @@ const ZoneDetailPageClient = ({ params }: ZoneDetailPageClientProps) => {
             <CustomSelect
               placeholder={zone.name}
               options={allZones.map((z) => z.name)}
-              value={allZones.find((z) => z.slug === compareZone1)?.name}
+              value={allZones.find((z) => z.code === compareZone1)?.name}
               onChange={(value) => {
                 const selectedZone = allZones.find((z) => z.name === value)
-                if (selectedZone) setCompareZone1(selectedZone.slug)
+                if (selectedZone) setCompareZone1(selectedZone.code)
               }}
             />
             <div className={styles.compareDivider}>
@@ -301,53 +490,220 @@ const ZoneDetailPageClient = ({ params }: ZoneDetailPageClientProps) => {
             <CustomSelect
               placeholder={getTranslation(currentLang, "zoneDetail.compare.select")}
               options={allZones.map((z) => z.name)}
-              value={compareZone2 ? allZones.find((z) => z.slug === compareZone2)?.name : ""}
+              value={compareZone2 ? allZones.find((z) => z.code === compareZone2)?.name : ""}
               onChange={(value) => {
                 const selectedZone = allZones.find((z) => z.name === value)
-                if (selectedZone) setCompareZone2(selectedZone.slug)
+                if (selectedZone) setCompareZone2(selectedZone.code)
               }}
             />
           </div>
 
-          {compareZone2 && (
-            <div className={styles.compareTable}>
-              <div className={styles.tableHeader}>
-                <div>{getTranslation(currentLang, "zoneDetail.compare.criteria.stt")}</div>
-                <div>{getTranslation(currentLang, "zoneDetail.compare.criteria.criterion")}</div>
-                <div>{allZones.find((z) => z.slug === compareZone1)?.name}</div>
-                <div>{allZones.find((z) => z.slug === compareZone2)?.name}</div>
+          {compareZone2 && (() => {
+            const zone1 = allZones.find((z) => z.code === compareZone1)
+            const zone2 = allZones.find((z) => z.code === compareZone2)
+            
+            return (
+              <div className={styles.compareTable}>
+                <div className={styles.tableHeader}>
+                  <div>{getTranslation(currentLang, "zoneDetail.compare.criteria.stt")}</div>
+                  <div>{getTranslation(currentLang, "zoneDetail.compare.criteria.criterion")}</div>
+                  <div>{zone1?.name}</div>
+                  <div>{zone2?.name}</div>
+                </div>
+                
+                {/* 1. Loại hình */}
+                <div className={styles.tableRow}>
+                  <div>1</div>
+                  <div>Loại hình</div>
+                  <div>{zone1?.kind === 'KCN' ? 'Khu công nghiệp' : 'Cụm công nghiệp'}</div>
+                  <div>{zone2?.kind === 'KCN' ? 'Khu công nghiệp' : 'Cụm công nghiệp'}</div>
+                </div>
+                
+                {/* 2. Vị trí */}
+                <div className={`${styles.tableRow} ${styles.alt}`}>
+                  <div>2</div>
+                  <div>{getTranslation(currentLang, "zoneDetail.compare.criteria.location")}</div>
+                  <div>{zone1?.address}</div>
+                  <div>{zone2?.address}</div>
+                </div>
+                
+                {/* 3. Tỉnh/Thành phố */}
+                <div className={styles.tableRow}>
+                  <div>3</div>
+                  <div>Tỉnh/Thành phố</div>
+                  <div>{zone1?.province}</div>
+                  <div>{zone2?.province}</div>
+                </div>
+                
+                {/* 4. Quy mô */}
+                <div className={`${styles.tableRow} ${styles.alt}`}>
+                  <div>4</div>
+                  <div>{getTranslation(currentLang, "zoneDetail.compare.criteria.scale")}</div>
+                  <div>{zone1?.area}</div>
+                  <div>{zone2?.area}</div>
+                </div>
+                
+                {/* 5. Giá thuê */}
+                <div className={styles.tableRow}>
+                  <div>5</div>
+                  <div>{getTranslation(currentLang, "zoneDetail.compare.criteria.price")}</div>
+                  <div>{zone1?.price || 'Liên hệ'}</div>
+                  <div>{zone2?.price || 'Liên hệ'}</div>
+                </div>
+                
+                {/* 6. Mật độ xây dựng */}
+                <div className={`${styles.tableRow} ${styles.alt}`}>
+                  <div>6</div>
+                  <div>Mật độ xây dựng</div>
+                  <div>{zone1?.occupancy}%</div>
+                  <div>{zone2?.occupancy}%</div>
+                </div>
+                
+                {/* 7. Thời gian vận hành */}
+                {(zone1?.timeline || zone2?.timeline) && (
+                  <div className={styles.tableRow}>
+                    <div>7</div>
+                    <div>Thời gian vận hành</div>
+                    <div>{zone1?.timeline || 'Chưa cập nhật'}</div>
+                    <div>{zone2?.timeline || 'Chưa cập nhật'}</div>
+                  </div>
+                )}
+                
+                {/* 8. Trạng thái hoạt động */}
+                {(zone1?.isActive !== undefined || zone2?.isActive !== undefined) && (
+                  <div className={`${styles.tableRow} ${styles.alt}`}>
+                    <div>8</div>
+                    <div>Trạng thái</div>
+                    <div>{zone1?.isActive ? '✅ Đang hoạt động' : '⏸️ Ngừng hoạt động'}</div>
+                    <div>{zone2?.isActive ? '✅ Đang hoạt động' : '⏸️ Ngừng hoạt động'}</div>
+                  </div>
+                )}
+                
+                {/* 9. Khoảng cách từ zone hiện tại */}
+                <div className={styles.tableRow}>
+                  <div>9</div>
+                  <div>Khoảng cách từ {zone.name}</div>
+                  <div>
+                    {zone1 && formatDistance(calculateDistance(
+                      zone.coordinates[1],
+                      zone.coordinates[0],
+                      zone1.coordinates[1],
+                      zone1.coordinates[0]
+                    ))}
+                  </div>
+                  <div>
+                    {zone2 && formatDistance(calculateDistance(
+                      zone.coordinates[1],
+                      zone.coordinates[0],
+                      zone2.coordinates[1],
+                      zone2.coordinates[0]
+                    ))}
+                  </div>
+                </div>
               </div>
-              <div className={styles.tableRow}>
-                <div>1</div>
-                <div>{getTranslation(currentLang, "zoneDetail.compare.criteria.location")}</div>
-                <div>{allZones.find((z) => z.slug === compareZone1)?.address}</div>
-                <div>{allZones.find((z) => z.slug === compareZone2)?.address}</div>
-              </div>
-              <div className={`${styles.tableRow} ${styles.alt}`}>
-                <div>2</div>
-                <div>{getTranslation(currentLang, "zoneDetail.compare.criteria.scale")}</div>
-                <div>{allZones.find((z) => z.slug === compareZone1)?.area}</div>
-                <div>{allZones.find((z) => z.slug === compareZone2)?.area}</div>
-              </div>
-              <div className={styles.tableRow}>
-                <div>3</div>
-                <div>{getTranslation(currentLang, "zoneDetail.compare.criteria.price")}</div>
-                <div>{allZones.find((z) => z.slug === compareZone1)?.price}</div>
-                <div>{allZones.find((z) => z.slug === compareZone2)?.price}</div>
-              </div>
-            </div>
-          )}
+            )
+          })()}
         </section>
 
         {/* Download Section */}
         <section className={styles.downloadSection}>
           <h2>{getTranslation(currentLang, "zoneDetail.download.title")}</h2>
-          <a href="#">
-            <span>{getTranslation(currentLang, "zoneDetail.download.link")}</span>
+          <button 
+            onClick={handleDownloadDocument}
+            disabled={isDownloading}
+            className={styles.downloadButton}
+          >
+            <span>
+              {isDownloading 
+                ? (getTranslation(currentLang, "zoneDetail.download.downloading") || "Đang tải...") 
+                : getTranslation(currentLang, "zoneDetail.download.link")}
+            </span>
             <BsDownload />
-          </a>
+          </button>
+          <p className={styles.downloadInfo}>
+            {getTranslation(currentLang, "zoneDetail.download.filename")}: {getZoneDocumentFilename(zone, currentLang)}
+          </p>
         </section>
       </div>
+
+      {/* Chat Sidebar - Chỉ có Chat, không có Comment */}
+      <div className={`comment-chat-sidebar-v2 ${showChatSidebar ? 'open' : ''}`}>
+        {/* Header - Chỉ có title và close button */}
+        <div className="sidebar-header-v2">
+          <h3 className={styles.chatSidebarTitle}>
+            {getTranslation(currentLang, "video.chat")}
+          </h3>
+          <button className="close-sidebar-btn-v2" onClick={() => setShowChatSidebar(false)}>
+            ✕
+          </button>
+        </div>
+
+        {/* Content */}
+        <div className="sidebar-content-v2">
+          <div className="chat-view-v2">
+            <p className="chat-empty-state">
+              {getTranslation(currentLang, "video.chatFeatureComingSoon")}
+            </p>
+          </div>
+        </div>
+
+        {/* Input */}
+        <div className="sidebar-input-v2">
+          <button className="attach-btn-v2" title="Attach file">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/>
+            </svg>
+          </button>
+          <input type="text" placeholder={getTranslation(currentLang, "video.typeMessage")} />
+          <button className="emoji-btn-v2" title="Add emoji">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <circle cx="12" cy="12" r="10"/>
+              <path d="M8 14s1.5 2 4 2 4-2 4-2"/>
+              <line x1="9" y1="9" x2="9.01" y2="9"/>
+              <line x1="15" y1="9" x2="15.01" y2="9"/>
+            </svg>
+          </button>
+          <button className="send-btn-v2" title="Send">➤</button>
+        </div>
+      </div>
+
+      {/* Call Modal */}
+      {showCallModal && (
+        <div className={styles.callModalOverlay} onClick={() => setShowCallModal(false)}>
+          <div className={styles.callModal} onClick={(e) => e.stopPropagation()}>
+            <button className={styles.modalClose} onClick={() => setShowCallModal(false)}>
+              ✕
+            </button>
+            
+            <div className={styles.modalIcon}>
+              <Phone size={48} />
+            </div>
+            
+            <h3 className={styles.modalTitle}>Gọi điện thoại</h3>
+            <p className={styles.modalPhone}>{zone?.contactPhone || CONTACT_PHONE}</p>
+            <p className={styles.modalDescription}>
+              Bạn có muốn gọi đến số điện thoại này không?
+            </p>
+            
+            <div className={styles.modalActions}>
+              <button 
+                className={styles.cancelBtn} 
+                onClick={() => setShowCallModal(false)}
+              >
+                Hủy
+              </button>
+              <button 
+                className={styles.confirmBtn} 
+                onClick={handleConfirmCall}
+              >
+                <Phone size={18} />
+                Gọi ngay
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
       <FooterIIP />
     </>
   )

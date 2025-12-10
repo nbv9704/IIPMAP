@@ -14,7 +14,7 @@ const NewsNotFound = () => {
 
   // ========== Render ==========
   return (
-    <div style={{ padding: "100px 20px", textAlign: "center" }}>
+    <div className="not-found-page">
       <h1>{getTranslation(currentLang, 'news.notFound')}</h1>
     </div>
   );

@@ -3,6 +3,7 @@
 // ============================================
 import "../styles/index.scss";
 import ClientProviders from "@/components/providers/ClientProviders";
+import { AuthProvider } from "@/contexts/AuthContext";
 import type { Metadata, Viewport } from 'next';
 
 // ============================================
@@ -53,9 +54,11 @@ export default function RootLayout({
       </head>
       <body>
         <div className="main-page-wrapper">
-          <ClientProviders>
-            {children}
-          </ClientProviders>
+          <AuthProvider>
+            <ClientProviders>
+              {children}
+            </ClientProviders>
+          </AuthProvider>
         </div>
       </body>
     </html>
