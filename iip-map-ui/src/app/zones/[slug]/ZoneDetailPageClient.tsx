@@ -5,6 +5,10 @@ import { useLanguage } from "@/hooks/useLanguage"
 import { getTranslation } from "@/utils/translations"
 import { CONTACT_PHONE } from "@/constants/contactConstants"
 import { useZoneDetail, useZones } from "@/hooks/useZones"
+import {
+  useGetIndustrialAreaByIdQuery,
+  useGetIndustrialAreaQuery,
+} from "@/redux/slice/industrialAreaApiSlice"
 import { downloadZoneDocument, getZoneDocumentFilename } from "@/utils/zoneDocumentGenerator"
 import { calculateDistance, formatDistance } from "@/utils/distanceCalculator"
 import HeaderIIP from "@/layouts/headers/HeaderIIP"
@@ -45,10 +49,24 @@ const ZoneDetailPageClient = ({ params }: ZoneDetailPageClientProps) => {
     return Array.isArray(params.slug) ? params.slug[0] : params.slug
   }, [params])
 
-  // Fetch zone detail from API
-  const { zone, isLoading, error } = useZoneDetail(code)
+  // Fetch zone detail from API (NEW - Redux RTK Query)
+  const { data: apiZonesList } = useGetIndustrialAreaQuery(1000)
+  const apiZone = useMemo(() => {
+    return apiZonesList?.find((x) => x.slug === code || x.code === code)
+  }, [apiZonesList, code])
   
-  // Fetch all zones for comparison and nearby (no limit to get all zones)
+  const apiZoneId = apiZone?.id
+  const { data: apiZoneDetail } = useGetIndustrialAreaByIdQuery(apiZoneId as string, {
+    skip: !apiZoneId,
+  })
+  
+  // Fetch zone detail from mock (FALLBACK - keep for now)
+  const { zone: mockZone, isLoading, error } = useZoneDetail(code)
+  
+  // Use API data if available, otherwise fallback to mock
+  const zone = apiZone || mockZone
+  
+  // Fetch all zones for comparison and nearby
   const { zones: allZones } = useZones({ limit: 10000 })
   
   const [currentImageIndex, setCurrentImageIndex] = useState(0)
