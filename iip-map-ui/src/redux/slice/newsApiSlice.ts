@@ -33,7 +33,17 @@ export const newsApiSlice = createApi({
       }),
       providesTags: ["News"],
     }),
-
+    getNewsDetailByCode: builder.query<
+      NewsDetail,
+      { code: string; languageCode?: string }
+    >({
+      query: ({ code, languageCode }) => ({
+        url: `/app/news-public/by-code`,
+        method: "GET",
+        params: { code, languageCode },
+      }),
+      providesTags: ["News"],
+    }),
     getRelatedNews: builder.query<
       News[],
       { id: string; page?: number; pageSize?: number; languageCode?: string }
@@ -48,6 +58,12 @@ export const newsApiSlice = createApi({
         },
       }),
     }),
+    incrementViewCount: builder.mutation<void, string>({
+      query: (id) => ({
+        url: `/app/news-public/${id}/increment-view-count`,
+        method: "POST",
+      }),
+    }),
   }),
 });
 
@@ -55,5 +71,7 @@ export const {
   // News hooks
   useGetRelatedNewsQuery,
   useGetNewsQuery,
+  useGetNewsDetailByCodeQuery,
   useGetNewsDetailQuery,
+  useIncrementViewCountMutation,
 } = newsApiSlice;

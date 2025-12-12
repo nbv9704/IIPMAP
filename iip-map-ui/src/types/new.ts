@@ -6,8 +6,8 @@ export interface News {
   approvedTime: string;      
   code: string;
   viewCount: number;
-  categoryCode: string | null;
-  categoryName: string | null;
+  categoryCode: string ;
+  categoryName: string ;
 }
 export interface GetNewsInput {
   page?: number;
@@ -26,16 +26,17 @@ export interface PagedResult<T> {
 
 export interface NewsDetail {
   id: string;
-  image: string | null;
+  image: string ;
   title: string;
   content: string;
-  description: string | null;
-  keywords: string | null;
-  pageTitle: string | null;
+  description: string ;
+  keywords: string ;
+  pageTitle: string ;
   approvedTime: string;
   viewCount: number;
-  categoryCode: string | null;
-  categoryName: string | null;
+  categoryCode: string ;
+  categoryName: string ;
   likes?: number;
   comments?: number;
+  code: string;
 }

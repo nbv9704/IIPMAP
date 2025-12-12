@@ -2,16 +2,19 @@
 
 import { useLanguage } from "@/hooks/useLanguage";
 import {
+  useGetNewsDetailByCodeQuery,
   useGetNewsDetailQuery,
   useGetNewsQuery,
+  useIncrementViewCountMutation,
 } from "@/redux/slice/newsApiSlice";
 import { formatDate } from "@/utils/formatters";
 import { getTranslation } from "@/utils/translations";
 import Link from "next/link";
 import { useParams } from "next/navigation";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import VideoLoadingSpinner from "../video/VideoLoadingSpinner";
 import NewsCard from "./NewsCard";
+import { useRouter } from "next/navigation";
 
 interface Comment {
   id: string | number;
@@ -43,22 +46,52 @@ const NewsDetailArea = () => {
       likes: 2,
     },
   ]);
-
   const params = useParams();
-  const { data: list } = useGetNewsQuery({ keyword: undefined });
+  const router = useRouter();
+  const rawCode = params.code as string;
+  const decodedCode = decodeURIComponent(rawCode);
+  const [incrementViewCount] = useIncrementViewCountMutation();
 
-  const zone = useMemo(() => {
-    return list?.items.find((x) => x.code === params.code);
-  }, [list, params.code]);
-  const id = zone?.id || "";
+  //
+  const { data: code } = useGetNewsDetailByCodeQuery({
+    code: decodedCode,
+    languageCode: currentLang,
+  });
+
   const {
-    data: newItem,
+    data: detail,
     isLoading,
     isFetching,
   } = useGetNewsDetailQuery({
-    id: id,
+    id: code?.id as string,
     languageCode: currentLang,
   });
+
+  console.log(detail);
+
+  useEffect(() => {
+    if (detail?.code) {
+      router.replace(`/news/read/${detail.code}`);
+    }
+  }, [detail, currentLang]);
+
+  //
+  const {
+    data: relatedNews,
+    isLoading: rnLoading,
+    isFetching: rnIsFetching,
+  } = useGetNewsQuery({
+    sortBy: "MostViewed",
+    pageSize: 6,
+    languageCode: currentLang,
+    categoryCode: detail?.categoryCode || undefined,
+  });
+
+  const toggleBookmark = (id: string) => {
+    setBookmarkedItems((prev) =>
+      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
+    );
+  };
 
   const handleCommentSubmit = () => {
     if (commentText.trim()) {
@@ -74,21 +107,17 @@ const NewsDetailArea = () => {
     }
   };
 
-  const { data: relatedNews } = useGetNewsQuery({
-    sortBy: "MostViewed",
-    pageSize: 6,
-    languageCode: currentLang,
-    categoryCode: newItem?.categoryCode || undefined,
-  });
-
-  const toggleBookmark = (id: string) => {
-    setBookmarkedItems((prev) =>
-      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
-    );
+  const handleViewCount = async (id: string) => {
+    try {
+      await incrementViewCount(id).unwrap();
+    } catch (error) {
+      console.log(error);
+    }
   };
+
   if (isLoading || isFetching) {
     return (
-      <div>
+      <div className="tw-w-full tw-min-h-screen tw-flex tw-items-center tw-justify-center tw-bg-white">
         <VideoLoadingSpinner />
       </div>
     );
@@ -104,7 +133,7 @@ const NewsDetailArea = () => {
 
       {/* Title */}
       <div className="news-detail-header">
-        <h1 className="news-detail-title">{newItem?.title}</h1>
+        <h1 className="news-detail-title">{detail?.title}</h1>
       </div>
 
       {/* Action buttons */}
@@ -114,11 +143,11 @@ const NewsDetailArea = () => {
           onClick={() => setLiked(!liked)}
         >
           <i className={`bi ${liked ? "bi-heart-fill" : "bi-heart"}`}></i>
-          <span>{newItem?.likes || 24}</span>
+          <span>{detail?.likes || 24}</span>
         </button>
         <button className="action-btn">
           <i className="bi bi-chat"></i>
-          <span>{newItem?.comments || 3}</span>
+          <span>{detail?.comments || 3}</span>
         </button>
         <button className="action-btn">
           <i className="bi bi-share"></i>
@@ -134,11 +163,11 @@ const NewsDetailArea = () => {
       </div>
 
       {/* Main image */}
-      {newItem?.image && newItem?.image && (
+      {detail?.image && detail?.image && (
         <div className="news-detail-image">
           <img
-            src={`${process.env.NEXT_PUBLIC_IMG_BASE_URL}/${newItem?.image}`}
-            alt={newItem?.title}
+            src={`${process.env.NEXT_PUBLIC_IMG_BASE_URL}/${detail?.image}`}
+            alt={detail?.title}
             width={1088}
             height={481}
             style={{ width: "100%", height: "auto" }}
@@ -147,10 +176,10 @@ const NewsDetailArea = () => {
         </div>
       )}
 
-      {newItem?.content && (
+      {detail?.content && (
         <div
           className="news-detail-content"
-          dangerouslySetInnerHTML={{ __html: newItem.content }}
+          dangerouslySetInnerHTML={{ __html: detail.content }}
         />
       )}
 
@@ -211,17 +240,24 @@ const NewsDetailArea = () => {
           <p>{getTranslation(currentLang, "news.relatedNews")}</p>
         </div>
 
-        <div className="tw-grid tw-grid-cols-1 sm:tw-grid-cols-2 lg:tw-grid-cols-3 tw-gap-8 tw-mb-12">
-          {relatedNews?.items?.map((item) => (
-            <NewsCard
-              key={item.id}
-              item={item}
-              bookmarkedItems={bookmarkedItems}
-              toggleBookmark={toggleBookmark}
-              formatDate={formatDate}
-            />
-          ))}
-        </div>
+        {rnLoading || rnIsFetching ? (
+          <div className="tw-flex tw-justify-center tw-items-center">
+            <VideoLoadingSpinner />
+          </div>
+        ) : (
+          <div className="tw-grid tw-grid-cols-1 sm:tw-grid-cols-2 lg:tw-grid-cols-3 tw-gap-8 tw-mb-12">
+            {relatedNews?.items.map((item) => (
+              <NewsCard
+                key={item.id}
+                item={item}
+                bookmarkedItems={bookmarkedItems}
+                toggleBookmark={toggleBookmark}
+                formatDate={formatDate}
+                handleViewCount={handleViewCount}
+              />
+            ))}
+          </div>
+        )}
       </div>
     </div>
   );

@@ -1,3 +1,5 @@
+import { useIncrementViewCountMutation } from "@/redux/slice/newsApiSlice";
+import { News } from "@/types/new";
 import Link from "next/link";
 
 export default function NewsCard({
@@ -5,15 +7,18 @@ export default function NewsCard({
   bookmarkedItems,
   toggleBookmark,
   formatDate,
+  handleViewCount,
 }: {
-  item: any;
+  item: News;
   bookmarkedItems: string[];
   toggleBookmark: (id: string) => void;
   formatDate: (date: string) => string;
+  handleViewCount: (id: string) => void;
 }) {
   return (
     <Link
       href={`/news/read/${item.code}`}
+      onClick={() => handleViewCount(item.id)}
       className="tw-group tw-block tw-rounded-2xl tw-overflow-hidden tw-bg-white tw-shadow-md hover:tw-shadow-xl tw-transition-all tw-duration-500 tw-ease-out hover:-tw-translate-y-3 tw-cursor-pointer"
     >
       {/* Image */}

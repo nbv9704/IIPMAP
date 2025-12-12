@@ -9,28 +9,28 @@ export interface MenuItem {
   id: string;
   code: string;
   sortOrder: number;
-  categoryType: number;      // 1, 2... backend đang dùng
+  categoryType: number;
   isActive: boolean;
 
   parentId: string | null;
   parentName: string | null;
+  parent: MenuItem | null;
 
-  parent: MenuItem | null;   // parent object
-  children: MenuItem[] | null;
+  children: MenuItem[];
 
   translations: MenuTranslation[];
-  currentLanguageName: string | null;
+
+  currentLanguageName: string;
 
   isDeleted: boolean;
   deleterId: string | null;
   deletionTime: string | null;
-
   lastModificationTime: string | null;
   lastModifierId: string | null;
-
   creationTime: string;
   creatorId: string | null;
 }
+
 export interface MenuApiResponse {
   totalCount: number;
   items: MenuItem[];
