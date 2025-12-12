@@ -21,9 +21,9 @@ const PartnersSection = () => {
                     <Image
                       src={logoSrc}
                       alt={partner.name}
-                      width={140}
-                      height={60}
-                      style={{ objectFit: "contain" }}
+                      width={200}
+                      height={80}
+                      style={{ objectFit: "contain", height: "100%", width: "auto" }}
                     />
                   ) : (
                     <div className="partner-placeholder">{partner.name}</div>
