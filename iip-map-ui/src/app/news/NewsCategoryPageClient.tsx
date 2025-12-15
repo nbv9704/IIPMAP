@@ -1,41 +1,48 @@
 // ============================================
 // IMPORTS
 // ============================================
-"use client"
-import { useEffect, ReactNode } from "react"
-import Wrapper from "@/layouts/Wrapper"
-import HeaderIIP from "@/layouts/headers/HeaderIIP"
-import FooterIIP from "@/layouts/footers/FooterIIP"
-import NewsArea from "@/components/news/NewsArea"
-import { useLanguage } from "@/hooks/useLanguage"
-import { getTranslation } from "@/utils/translations"
+"use client";
+import { useEffect, ReactNode } from "react";
+import Wrapper from "@/layouts/Wrapper";
+import HeaderIIP from "@/layouts/headers/HeaderIIP";
+import FooterIIP from "@/layouts/footers/FooterIIP";
+import NewsArea from "@/components/news/NewsArea";
+import { useLanguage } from "@/hooks/useLanguage";
+import { getTranslation } from "@/utils/translations";
 
 // ============================================
 // TYPES
 // ============================================
 interface NewsCategoryPageClientProps {
-  category?: "qna" | "market" | "planning" | "activity"
-  titleKey: string
-  useWrapper?: boolean
+  category?: "qna" | "market" | "planning" | "activity";
+  titleKey: string;
+  useWrapper?: boolean;
 }
 
 // ============================================
 // COMPONENT
 // ============================================
-const NewsCategoryPageClient = ({ category, titleKey, useWrapper = false }: NewsCategoryPageClientProps) => {
+const NewsCategoryPageClient = ({
+  category,
+  titleKey,
+  useWrapper = false,
+}: NewsCategoryPageClientProps) => {
   // ========== Hooks ==========
-  const { currentLang } = useLanguage()
+  const { currentLang } = useLanguage();
 
   // ========== Effects ==========
   useEffect(() => {
-    document.title = `${getTranslation(currentLang, titleKey)} - ${getTranslation(currentLang, "pageTitle.siteName")}`
-  }, [currentLang, titleKey])
+    document.title = `${getTranslation(
+      currentLang,
+      titleKey
+    )} - ${getTranslation(currentLang, "pageTitle.siteName")}`;
+  }, [currentLang, titleKey]);
 
   // ========== Render ==========
-  const content: ReactNode = <NewsArea category={category} />
+  const content: ReactNode = <NewsArea />;
 
   if (useWrapper) {
-    return <Wrapper>{content}</Wrapper>
+    return <Wrapper>{content}</Wrapper>;
   }
 
   return (
@@ -44,7 +51,7 @@ const NewsCategoryPageClient = ({ category, titleKey, useWrapper = false }: News
       {content}
       <FooterIIP />
     </>
-  )
-}
+  );
+};
 
-export default NewsCategoryPageClient
+export default NewsCategoryPageClient;

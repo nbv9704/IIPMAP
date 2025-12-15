@@ -1,5 +1,5 @@
 import { baseQuery } from "@/components/api";
-import { MenuApiResponse, MenuItem } from "@/types/menu";
+import { MenuItem } from "@/types/menu";
 import { createApi } from "@reduxjs/toolkit/query/react";
 
 export const menuApiSlice = createApi({
@@ -7,16 +7,28 @@ export const menuApiSlice = createApi({
   baseQuery: baseQuery,
   tagTypes: ["Menu"],
   endpoints: (builder) => ({
-    getMenus: builder.query<MenuApiResponse, void>({
-      query: () => `/app/category`,
-      providesTags: ["Menu"],
-    }),
-
-    getMenuById: builder.query<MenuItem, string>({
-      query: (id) => `/category/${id}`,
+    getMenus: builder.query<
+      MenuItem[],
+      {
+        CategoryType?: number;
+        GetChildren?: boolean;
+        SortOrder?: number;
+        LanguageCode?: string;
+      }
+    >({
+      query: ({ CategoryType, GetChildren, SortOrder, LanguageCode }) => ({
+        url: `/app/category-public`,
+        method: "GET",
+        params: {
+          CategoryType,
+          GetChildren,
+          SortOrder,
+          LanguageCode,
+        },
+      }),
       providesTags: ["Menu"],
     }),
   }),
 });
 
-export const { useGetMenusQuery, useGetMenuByIdQuery } = menuApiSlice;
+export const { useGetMenusQuery } = menuApiSlice;
