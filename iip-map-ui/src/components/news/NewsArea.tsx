@@ -1,176 +1,203 @@
-// ============================================
-// IMPORTS
-// ============================================
-"use client"
-import { useState, useEffect, useMemo } from "react"
-import { getAllNews } from "@/data/NewsDataMultilang"
-import { useLanguage } from "@/hooks/useLanguage"
-import { getTranslation } from "@/utils/translations"
-import HeroBanner from "./HeroBanner"
-import NewsListHorizontal from "./NewsListHorizontal"
-import MostReadSection from "./MostReadSection"
-import { useGetFeaturedNewsQuery, useGetLatestNewsQuery, useGetMostReadNewsQuery } from "@/redux/slice/newsApiSlice"
-import "@/styles/news.scss"
-import "@/styles/news-detail.scss"
+"use client";
 
-// ============================================
-// TYPES
-// ============================================
-interface NewsAreaProps {
-   category?: "qna" | "market" | "planning" | "activity"
-}
+import { useLanguage } from "@/hooks/useLanguage";
+import {
+  useGetNewsQuery,
+  useIncrementViewCountMutation,
+} from "@/redux/slice/newsApiSlice";
+import "@/styles/news-detail.scss";
+import "@/styles/news.scss";
+import { formatDate } from "@/utils/formatters";
+import { getTranslation } from "@/utils/translations";
+import { useParams, useRouter, useSearchParams } from "next/navigation";
+import { useEffect, useState } from "react";
+import VideoLoadingSpinner from "../video/VideoLoadingSpinner";
+import NewsCard from "./NewsCard";
+import NewsHeroBanner from "./NewsHeroBanner";
+import NewsListHorizontal from "./NewsListHorizontal";
 
-// ============================================
-// COMPONENT: NewsArea
-// ============================================
-const NewsArea = ({ category }: NewsAreaProps = {}) => {
-   // ========== Hooks ==========
-   const { currentLang } = useLanguage()
-   
-   // ✅ RTK Query API calls (following VNG004's pattern)
-   const { data: apiFeatured, error: errorFeatured } = useGetFeaturedNewsQuery(3)
-   const { data: apiMostRead, error: errorMostRead } = useGetMostReadNewsQuery(3)
-   
-   // ✅ Mock data fallback (for testing phase)
-   const mockNews = useMemo(() => getAllNews(currentLang), [currentLang])
-   
-   // ✅ Determine data source
-   const USE_MOCK_FEATURED = !apiFeatured || errorFeatured
-   const USE_MOCK_MOST_READ = !apiMostRead || errorMostRead
-   
-   // ✅ Transform API data to match frontend format
-   const transformApiToNews = (news: typeof apiFeatured) => {
-     if (!news) return []
-     return news.map(n => {
-       // Fix image URL: backend returns filename, need to construct full URL
-       let imageUrl = "/assets/images/listing/img_01.jpg" // default fallback
-       if (n.image) {
-         // If image is already a full URL (http/https), use it as-is
-         if (n.image.startsWith('http://') || n.image.startsWith('https://')) {
-           imageUrl = n.image
-         } 
-         // If it's a filename, construct the full URL to backend uploads folder
-         else if (n.image.includes('.')) {
-           // Backend serves static files from wwwroot/uploads/
-           const baseUrl = process.env.NEXT_PUBLIC_API_BASE_URL?.replace('/api', '') || 'https://localhost:44304'
-           imageUrl = `${baseUrl}/uploads/${n.image}`
-         }
-       }
-       
-       return {
-         id: parseInt(n.id, 16) || 0, // Convert GUID to number for frontend
-         title: n.title,
-         image: imageUrl,
-         date: n.approvedTime ? new Date(n.approvedTime).toLocaleDateString('vi-VN') : new Date().toLocaleDateString('vi-VN'),
-         excerpt: n.subContent || "",
-         category: n.categoryCode || "",
-         likes: 0, // Backend doesn't have likes yet
-         comments: 0, // Backend doesn't have comment count in list
-       }
-     })
-   }
-   
-   // ✅ Select data to display
-   const news_data = mockNews // Use mock for main list (will be replaced with API pagination)
-   const heroBannerNews = USE_MOCK_FEATURED ? mockNews.slice(0, 3) : transformApiToNews(apiFeatured)
-   const mostReadNews = USE_MOCK_MOST_READ ? mockNews.slice(0, 3) : transformApiToNews(apiMostRead)
-   
-   // 🔍 Debug logging
-   console.log("📰 NewsArea - Featured:", USE_MOCK_FEATURED ? "📦 Mock" : "🌐 API")
-   console.log("📰 NewsArea - MostRead:", USE_MOCK_MOST_READ ? "📦 Mock" : "🌐 API")
-   
-   // ========== Constants ==========
-   // Map category to filter ID
-   const categoryToFilter: Record<string, string> = {
-      qna: "hoi-dap",
-      market: "tin-thi-truong",
-      planning: "tin-quy-hoach",
-      activity: "hoat-dong-iip"
-   }
-   
-   // ========== State Management ==========
-   const [currentPage, setCurrentPage] = useState(1)
-   const [searchQuery, setSearchQuery] = useState("")
-   
-   // Filter news based on search query
-   const filteredNews = searchQuery.trim() === "" 
-      ? news_data 
-      : news_data.filter(item => 
-           item.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-           item.category.toLowerCase().includes(searchQuery.toLowerCase())
-        )
-   
-   // Pagination settings
-   const ITEMS_PER_PAGE = 10
-   const totalPages = Math.ceil(filteredNews.length / ITEMS_PER_PAGE)
-   const startIndex = (currentPage - 1) * ITEMS_PER_PAGE
-   const endIndex = startIndex + ITEMS_PER_PAGE
-   const currentNews = filteredNews.slice(startIndex, endIndex)
-   
-   useEffect(() => {
-      setCurrentPage(1)
-   }, [searchQuery])
-   
-   return (
-      <div className="news-area">
-         <HeroBanner news={heroBannerNews} />
+const NewsArea = () => {
+  const { currentLang } = useLanguage();
+  const [bookmarkedItems, setBookmarkedItems] = useState<string[]>([]);
+  const [currentPage, setCurrentPage] = useState(1);
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const keywordFromUrl = searchParams.get("keyword") || "";
+  const [inputKeyword, setInputKeyword] = useState(keywordFromUrl);
+  const perPage = 3;
+  const params = useParams();
+  const code = params?.code as string;
 
-         <div className="container">
-            {/* Search Section with Title */}
-            <div className="search-section">
-               <div className="section-title">
-                  <h2>{getTranslation(currentLang, 'news.latest')}</h2>
-               </div>
-               <div className="search-box">
-                  <input 
-                     type="text" 
-                     placeholder={getTranslation(currentLang, 'common.search')}
-                     value={searchQuery}
-                     onChange={(e) => setSearchQuery(e.target.value)}
-                  />
-                  <i className="bi bi-search"></i>
-               </div>
-            </div>
+  const [incrementViewCount] = useIncrementViewCountMutation();
 
-            {currentNews.length === 0 ? (
-               <div className="empty-state">
-                  {getTranslation(currentLang, 'common.noResults') || 'Không tìm thấy kết quả phù hợp'}
-               </div>
-            ) : (
-               <NewsListHorizontal news={currentNews} />
-            )}
+  const { data, isLoading, isFetching } = useGetNewsQuery({
+    keyword: keywordFromUrl,
+    page: currentPage,
+    pageSize: perPage,
+    languageCode: currentLang,
+    categoryCode: code,
+  });
 
-            {/* Pagination - Dynamic */}
-            <div className="pagination-wrapper">
-               <button 
-                  className="page-btn" 
-                  onClick={() => setCurrentPage(prev => Math.max(1, prev - 1))}
-                  disabled={currentPage === 1}
-               >
-                  {'<'}
-               </button>
-               {Array.from({ length: totalPages }, (_, i) => i + 1).map(page => (
-                  <button 
-                     key={page}
-                     className={`page-btn ${currentPage === page ? 'active' : ''}`}
-                     onClick={() => setCurrentPage(page)}
-                  >
-                     {page}
-                  </button>
-               ))}
-               <button 
-                  className="page-btn"
-                  onClick={() => setCurrentPage(prev => Math.min(totalPages, prev + 1))}
-                  disabled={currentPage === totalPages}
-               >
-                  {'>'}
-               </button>
-            </div>
+  const {
+    data: mostViewed,
+    isLoading: mvLoading,
+    isFetching: mvIsFetching,
+  } = useGetNewsQuery({
+    sortBy: "MostViewed",
+    pageSize: perPage,
+    languageCode: currentLang,
+  });
 
-            <MostReadSection news={mostReadNews} />
-         </div>
+  const totalPages = data ? Math.ceil(data.totalCount / perPage) : 1;
+
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [keywordFromUrl, code]);
+
+  const heroBannerNews = data?.items?.slice(0, 3) ?? [];
+
+  const toggleBookmark = (id: string) => {
+    setBookmarkedItems((prev) =>
+      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
+    );
+  };
+
+  const handleSearch = (e: any) => {
+    e.preventDefault();
+
+    const trimmed = inputKeyword.trim();
+    if (!trimmed) return;
+
+    setCurrentPage(1);
+
+    router.push(`?keyword=${encodeURIComponent(trimmed)}`);
+  };
+
+  const handleViewCount = async (id: string) => {
+    try {
+      await incrementViewCount(id).unwrap();
+    } catch (error) {
+      console.log(error);
+    }
+  };
+
+  if (isLoading || isFetching) {
+    return (
+      <div className="tw-w-full tw-min-h-screen tw-flex tw-items-center tw-justify-center tw-bg-white">
+        <VideoLoadingSpinner />
       </div>
-   )
-}
+    );
+  }
 
-export default NewsArea
+  return (
+    <div className="news-area">
+      <NewsHeroBanner items={heroBannerNews} />
+
+      <div className="container">
+        {/* Search + title */}
+        <div className="md:tw-flex md:tw-justify-between md:tw-items-center tw-my-8 tw-mt-10 lg:tw-mt-12">
+          <div className="tw-m-0">
+            <h2 className="tw-font-extrabold tw-text-sm tw-mb-5 md:tw-mb-0 md:tw-text-xl tw-leading-snug tw-text-[#0051cb]">
+              {getTranslation(currentLang, "news.latest")}
+            </h2>
+          </div>
+
+          <form
+            onSubmit={handleSearch}
+            className="tw-relative tw-w-full md:tw-w-[450px]"
+          >
+            <input
+              type="text"
+              placeholder={getTranslation(currentLang, "common.search")}
+              value={inputKeyword}
+              onChange={(e) => setInputKeyword(e.target.value)}
+              className="tw-w-full tw-py-3 tw-pl-7 tw-pr-14 tw-bg-white tw-border-2 tw-border-gray-200 tw-rounded-full tw-font-montserrat tw-text-[15px] tw-leading-5 tw-text-gray-900 focus:tw-outline-none focus:tw-border-[#0051cb]  hover:tw-border-gray-300 hover:tw-shadow-md tw-transition-all tw-duration-300 placeholder:tw-text-gray-400"
+            />
+            <button
+              type="submit"
+              className="tw-absolute tw-right-4 tw-top-1/2 -tw-translate-y-1/2 tw-text-gray-500 hover:tw-text-gray-700 tw-text-2xl"
+            >
+              <i className="bi bi-search" />
+            </button>
+          </form>
+        </div>
+
+        {/* Danh sách tin */}
+        <div className="tw-grid tw-grid-cols-1 sm:tw-grid-cols-2 lg:tw-grid-cols-1 tw-gap-8 tw-mb-12 tw-mt-10">
+          {data?.items.length === 0 ? (
+            <div className="tw-text-center tw-py-16 tw-text-gray-500 tw-text-lg">
+              {getTranslation(currentLang, "common.noResults") ||
+                "Không tìm thấy kết quả phù hợp"}
+            </div>
+          ) : (
+            data?.items.map((item) => (
+              <NewsListHorizontal
+                key={item.id}
+                item={item}
+                bookmarkedItems={bookmarkedItems}
+                toggleBookmark={toggleBookmark}
+                formatDate={formatDate}
+                handleViewCount={handleViewCount}
+              />
+            ))
+          )}
+        </div>
+
+        {/* Pagination */}
+        <div className="pagination-wrapper">
+          <button
+            className="page-btn"
+            onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
+            disabled={currentPage === 1}
+          >
+            {"<"}
+          </button>
+
+          {Array.from({ length: totalPages }, (_, i) => i + 1).map((page) => (
+            <button
+              key={page}
+              className={`page-btn ${currentPage === page ? "active" : ""}`}
+              onClick={() => setCurrentPage(page)}
+            >
+              {page}
+            </button>
+          ))}
+
+          <button
+            className="page-btn"
+            onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
+            disabled={currentPage === totalPages}
+          >
+            {">"}
+          </button>
+        </div>
+
+        {/* Được đọc nhiều nhất */}
+        <div className="tw-font-extrabold tw-text-xl tw-leading-snug tw-text-[#0051cb] tw-m-0">
+          <p>{getTranslation(currentLang, "news.mostRead")}</p>
+        </div>
+
+        {mvLoading || mvIsFetching ? (
+          <div className="tw-flex tw-justify-center tw-items-center">
+            <VideoLoadingSpinner />
+          </div>
+        ) : (
+          <div className="tw-grid tw-grid-cols-1 sm:tw-grid-cols-2 lg:tw-grid-cols-3 tw-gap-8 tw-mb-12">
+            {mostViewed?.items.map((item) => (
+              <NewsCard
+                key={item.id}
+                item={item}
+                bookmarkedItems={bookmarkedItems}
+                toggleBookmark={toggleBookmark}
+                formatDate={formatDate}
+                handleViewCount={handleViewCount}
+              />
+            ))}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+};
+
+export default NewsArea;

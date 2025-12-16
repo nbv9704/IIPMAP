@@ -1,75 +1,79 @@
-// ============================================
-// IMPORTS
-// ============================================
-"use client"
-import { useState } from "react"
-import Link from "next/link"
-import Image from "next/image"
+"use client";
+import { News } from "@/types/new";
+import Link from "next/link";
 
-// ============================================
-// TYPES
-// ============================================
-interface NewsItem {
-  id: number
-  title: string
-  image: string
-  date: string
-  excerpt?: string
-}
-
-interface NewsListHorizontalProps {
-  news: NewsItem[]
-}
-
-// ============================================
-// COMPONENT: NewsListHorizontal
-// ============================================
-function NewsListHorizontal({ news }: NewsListHorizontalProps) {
-  // ========== State Management ==========
-  const [bookmarkedItems, setBookmarkedItems] = useState<number[]>([])
-
-  // ========== Handlers ==========
-  const toggleBookmark = (id: number) => {
-    setBookmarkedItems(prev => 
-      prev.includes(id) 
-        ? prev.filter(item => item !== id)
-        : [...prev, id]
-    )
-  }
-
-  // ========== Render ==========
+function NewsListHorizontal({
+  item,
+  bookmarkedItems,
+  toggleBookmark,
+  formatDate,
+  handleViewCount,
+}: {
+  item: News;
+  bookmarkedItems: string[];
+  toggleBookmark: (id: string) => void;
+  formatDate: (date: string) => string;
+  handleViewCount: (id: string) => void;
+}) {
   return (
     <div className="news-list-horizontal">
-      {news.map(item => (
-        <Link href={`/news/read/${item.id}`} key={item.id} className="news-item-horizontal">
-          <div className="news-image">
-            <Image 
-              src={item.image} 
-              alt={item.title}
-              width={516}
-              height={290}
-            />
+      <Link
+        href={`/news/read/${item.code}`}
+        key={item.id}
+        onClick={() => handleViewCount(item.id)}
+        className="tw-group tw-block  tw-transition-all tw-duration-500 tw-ease-out hover:-tw-translate-y-2 lg:hover:-tw-translate-y-3 tw-shadow-md lg:tw-shadow-none tw-border-b-2 tw-pb-6"
+      >
+        <div className="tw-flex tw-flex-col lg:tw-flex-row tw-gap-x-10 lg:tw-pr-6">
+          <div className="tw-relative tw-overflow-hidden tw-rounded-t-2xl lg:tw-rounded-l-2xl">
+            <div className="tw-bg-gray-100">
+              <img
+                src={`${process.env.NEXT_PUBLIC_IMG_BASE_URL}/${item.image}`}
+                alt={item.title}
+                className="tw-w-[430px] tw-h-[280px] tw-object-cover tw-transition-transform tw-duration-700 tw-ease-out group-hover:tw-scale-110"
+              />
+            </div>
           </div>
-          <div className="news-content">
-            <h3>{item.title}</h3>
-            {item.excerpt && <p className="news-excerpt">{item.excerpt}</p>}
-            <div className="news-footer">
-              <span className="news-date">{item.date}</span>
-              <button 
-                className={`bookmark-btn ${bookmarkedItems.includes(item.id) ? 'active' : ''}`}
+
+          <div className="tw-flex-1 tw-flex tw-flex-col tw-p-4 lg:tw-p-0">
+            <span className="tw-text-xs tw-text-gray-500 tw-font-medium tw-mb-1">
+              {item.categoryName || "N/A"}
+            </span>
+            <h3 className="tw-font-bold tw-text-base lg:tw-text-lg tw-leading-tight tw-text-[#0051cb] tw-line-clamp-3 tw-min-h-[70px] tw-flex tw-items-center">
+              {item.title}
+            </h3>
+
+            {item.viewCount && (
+              <p className="tw-text-sm lg:tw-text-base tw-text-gray-700 tw-line-clamp-2 lg:tw-line-clamp-4 tw-leading-relaxed">
+                {item.viewCount}
+              </p>
+            )}
+
+            <div className="tw-mt-auto tw-flex tw-justify-between tw-items-center">
+              <span className="tw-text-sm tw-text-gray-500">
+                {formatDate(item.approvedTime)}
+              </span>
+
+              <button
                 onClick={(e) => {
-                  e.preventDefault()
-                  toggleBookmark(item.id)
+                  e.preventDefault();
+                  toggleBookmark(item.id);
                 }}
+                className="tw-rounded-full tw-transition-all tw-duration-300"
               >
-                <i className={`bi ${bookmarkedItems.includes(item.id) ? 'bi-bookmark-fill' : 'bi-bookmark'}`}></i>
+                <i
+                  className={`bi tw-text-xl ${
+                    bookmarkedItems.includes(item.id)
+                      ? "bi-bookmark-fill tw-text-[#0051cb]"
+                      : "bi-bookmark tw-text-gray-400"
+                  } hover:tw-text-[#0051cb]`}
+                />
               </button>
             </div>
           </div>
-        </Link>
-      ))}
+        </div>
+      </Link>
     </div>
-  )
+  );
 }
 
-export default NewsListHorizontal
+export default NewsListHorizontal;

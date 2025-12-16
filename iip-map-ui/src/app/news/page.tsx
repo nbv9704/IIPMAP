@@ -1,13 +1,5 @@
-// ============================================
-// IMPORTS
-// ============================================
-import NewsCategoryPageClient from "./NewsCategoryPageClient"
+import NewsArea from "@/components/news/NewsArea";
 
-// ============================================
-// PAGE: NewsPage (server)
-// ============================================
-const NewsPage = () => {
-  return <NewsCategoryPageClient titleKey="pageTitle.news" useWrapper />
+export default function NewsHomePage() {
+  return <NewsArea />;
 }
-
-export default NewsPage

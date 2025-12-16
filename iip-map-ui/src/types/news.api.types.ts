@@ -1,54 +1,65 @@
-// ============================================
-// NEWS API TYPES
-// ============================================
-// Matching backend DTOs from admin.iipmap.Application.Contracts/News/Public
-
 export interface NewsDto {
   id: string;
-  image?: string;
   title: string;
-  subContent?: string;
-  content?: string;
-  description?: string;
-  keywords?: string;
-  pageTitle?: string;
-  approvedTime?: string;
-  code: string;
-  viewCount: number;
-  categoryCode?: string;
-  categoryName?: string;
+  slug: string;
+  excerpt?: string;
+  content: string;
+  category: string;
+  categorySlug?: string;
+  author?: string;
+  authorId?: string;
+  thumbnail?: string;
+  images?: string[];
+  tags?: string[];
+  views: number;
+  likes: number;
+  comments: number;
+  isFeatured?: boolean;
+  isPublished?: boolean;
+  publishedAt: string;
+  createdAt: string;
+  updatedAt?: string;
 }
 
 export interface NewsCategoryDto {
   id: string;
-  code: string;
-  name?: string;
+  name: string;
+  slug: string;
+  description?: string;
+  newsCount?: number;
 }
 
 export interface NewsCommentDto {
   id: string;
   newsId: string;
-  userName: string;
+  userId: string;
+  userName?: string;
+  userAvatar?: string;
   content: string;
-  status: number;
-  creationTime: string;
+  likes: number;
+  replies?: NewsCommentDto[];
+  createdAt: string;
+  updatedAt?: string;
 }
 
-// Query params matching backend PublicNewsListInput
+// Query params
 export interface NewsQueryParams {
-  languageCode?: string;
-  categoryCode?: string;
-  sortBy?: string;
-  keyword?: string;
+  top?: number;
+  skip?: number;
   page?: number;
   pageSize?: number;
-  // Legacy support
   search?: string;
   category?: string;
+  tags?: string[];
+  featured?: boolean;
+  sortBy?: "latest" | "popular" | "trending";
 }
 
-// Backend returns PagedResultDto<T>
 export interface PaginatedNewsResponse {
-  items: NewsDto[];
-  totalCount: number;
+  data: NewsDto[];
+  total: number;
+  page: number;
+  pageSize: number;
+  totalPages: number;
+  hasMore: boolean;
 }

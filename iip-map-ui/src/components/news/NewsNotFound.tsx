@@ -1,13 +1,8 @@
-// ============================================
-// IMPORTS
-// ============================================
+
 "use client";
 import { useLanguage } from "@/hooks/useLanguage";
 import { getTranslation } from "@/utils/translations";
 
-// ============================================
-// COMPONENT: NewsNotFound
-// ============================================
 const NewsNotFound = () => {
   // ========== Hooks ==========
   const { currentLang } = useLanguage();

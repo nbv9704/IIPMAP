@@ -1,25 +1,12 @@
-// ============================================
-// IMPORTS
-// ============================================
-import { ReactNode } from "react";
+import HeaderIIP from "@/layouts/headers/HeaderIIP";
+import FooterIIP from "@/layouts/footers/FooterIIP";
 
-// ============================================
-// TYPES
-// ============================================
-interface NewsLayoutProps {
-  children: ReactNode;
-}
-
-// ============================================
-// LAYOUT: NewsLayout
-// ============================================
-const NewsLayout = ({ children }: NewsLayoutProps) => {
-  // ========== Render ==========
+export default function NewsLayout({ children }: { children: React.ReactNode }) {
   return (
     <>
+      <HeaderIIP />
       {children}
+      <FooterIIP />
     </>
   );
-};
-
-export default NewsLayout;
+}

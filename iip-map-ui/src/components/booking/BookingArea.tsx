@@ -1,16 +1,11 @@
-// ============================================
-// IMPORTS
-// ============================================
-"use client"
-import React, { useState } from "react"
-import { useLanguage } from "@/hooks/useLanguage"
-import { getTranslation } from "@/utils/translations"
-import ScheduleTable from "./ScheduleTable"
-import ShareModal from "./ShareModal"
+"use client";
 
-// ============================================
-// TYPES
-// ============================================
+import React, { useState } from "react";
+import { useLanguage } from "@/hooks/useLanguage";
+import { getTranslation } from "@/utils/translations";
+import ScheduleTable from "./ScheduleTable";
+import ShareModal from "./ShareModal";
+
 interface ScheduleItem {
   id: number;
   content: string;
@@ -23,19 +18,15 @@ interface ScheduleItem {
   note: string;
 }
 
-// ============================================
-// COMPONENT: BookingArea
-// ============================================
+
 const BookingArea = () => {
-  // ========== Hooks ==========
   const { currentLang } = useLanguage();
-  
-  // ========== State Management ==========
-  const [formName, setFormName] = useState("")
-  const [currentPage, setCurrentPage] = useState(1)
-  const itemsPerPage = 5
-  const [showShareModal, setShowShareModal] = useState(false)
-  const [shareLink, setShareLink] = useState("")
+
+  const [formName, setFormName] = useState("");
+  const [currentPage, setCurrentPage] = useState(1);
+  const itemsPerPage = 5;
+  const [showShareModal, setShowShareModal] = useState(false);
+  const [shareLink, setShareLink] = useState("");
   const [scheduleItems, setScheduleItems] = useState<ScheduleItem[]>([
     {
       id: 1,
@@ -84,30 +75,33 @@ const BookingArea = () => {
   };
 
   const handleShare = () => {
-    const link = `${window.location.origin}/booking/shared/${Date.now()}`
-    setShareLink(link)
-    setShowShareModal(true)
-  }
+    const link = `${window.location.origin}/booking/shared/${Date.now()}`;
+    setShareLink(link);
+    setShowShareModal(true);
+  };
 
   const closeModal = () => {
-    setShowShareModal(false)
-  }
+    setShowShareModal(false);
+  };
 
   return (
     <div className="booking-area">
       {/* Hero Banner */}
       <div className="booking-hero">
-        <h1>{getTranslation(currentLang, 'booking.title')}</h1>
+        <h1>{getTranslation(currentLang, "booking.title")}</h1>
       </div>
 
       <div className="booking-container">
         {/* Form Name Input */}
         <div className="form-name-section">
-          <label>{getTranslation(currentLang, 'booking.formName')}</label>
+          <label>{getTranslation(currentLang, "booking.formName")}</label>
           <div className="form-name-input">
             <input
               type="text"
-              placeholder={getTranslation(currentLang, 'booking.formPlaceholder')}
+              placeholder={getTranslation(
+                currentLang,
+                "booking.formPlaceholder"
+              )}
               value={formName}
               onChange={(e) => setFormName(e.target.value)}
             />
@@ -115,7 +109,7 @@ const BookingArea = () => {
           </div>
         </div>
 
-        <ScheduleTable 
+        <ScheduleTable
           items={currentItems}
           startIndex={startIndex}
           onUpdate={updateItem}
@@ -143,7 +137,9 @@ const BookingArea = () => {
             ))}
             <button
               className="page-btn"
-              onClick={() => setCurrentPage((prev) => Math.min(totalPages, prev + 1))}
+              onClick={() =>
+                setCurrentPage((prev) => Math.min(totalPages, prev + 1))
+              }
               disabled={currentPage === totalPages}
             >
               {">"}
@@ -154,12 +150,17 @@ const BookingArea = () => {
         {/* Action Buttons */}
         <div className="action-buttons">
           <button className="btn-add" onClick={addNewItem}>
-            {getTranslation(currentLang, 'booking.buttons.add')}
+            {getTranslation(currentLang, "booking.buttons.add")}
           </button>
           <button className="btn-export">
-            {getTranslation(currentLang, 'booking.buttons.export')}
+            {getTranslation(currentLang, "booking.buttons.export")}
           </button>
-          <button className="btn-share" onClick={handleShare}>
+          <button
+            className="btn-share"
+            aria-label="Chia sẻ liên kết"
+            title="Chia sẻ liên kết"
+            onClick={handleShare}
+          >
             <i className="bi bi-share"></i>
           </button>
         </div>
@@ -167,8 +168,10 @@ const BookingArea = () => {
         {/* Map Placeholder */}
         <div className="map-section">
           <div className="map-placeholder">
-            <p>{getTranslation(currentLang, 'booking.map.placeholder')}</p>
-            <p className="text-muted">{getTranslation(currentLang, 'booking.map.description')}</p>
+            <p>{getTranslation(currentLang, "booking.map.placeholder")}</p>
+            <p className="text-muted">
+              {getTranslation(currentLang, "booking.map.description")}
+            </p>
           </div>
         </div>
 
