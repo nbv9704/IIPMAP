@@ -1,0 +1,100 @@
+// =============================================
+// SERVICES RESPONSIVE
+// =============================================
+
+@media (max-width: 1200px) {
+  .services-container {
+    max-width: 960px;
+  }
+
+  .contact-form__form {
+    padding: 50px 60px;
+  }
+
+  .contact-form__submit {
+    right: 60px;
+    bottom: 50px;
+  }
+}
+
+@media (max-width: 992px) {
+  .services-hero {
+    height: 380px;
+
+    &__title {
+      font-size: 32px;
+      line-height: 40px;
+      padding: 0 20px;
+    }
+  }
+
+  .service-card {
+    flex-direction: column !important;
+    padding: 30px;
+
+    &__icon {
+      order: -1;
+    }
+
+    &__title {
+      font-size: 24px;
+      line-height: 30px;
+    }
+  }
+
+  .contact-form__form {
+    grid-template-columns: 1fr;
+    padding: 40px;
+  }
+
+  .contact-form__submit {
+    position: static;
+    width: 100%;
+    margin-top: 20px;
+  }
+}
+
+@media (max-width: 768px) {
+  .services-hero {
+    height: 280px;
+
+    &__title {
+      font-size: 24px;
+      line-height: 32px;
+    }
+  }
+
+  .services-content,
+  .contact-form {
+    padding: 50px 0;
+  }
+
+  .service-card {
+    padding: 20px;
+
+    &__title {
+      font-size: 20px;
+      line-height: 26px;
+    }
+
+    &__description {
+      font-size: 14px;
+      line-height: 16px;
+    }
+  }
+
+  .contact-form__form {
+    padding: 30px 20px;
+  }
+}
+
+@media (max-width: 576px) {
+  .service-card__tags {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .contact-form__title {
+    font-size: 18px;
+  }
+}

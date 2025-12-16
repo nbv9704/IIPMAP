@@ -40,6 +40,7 @@ const MissionSection = () => {
   
   return (
     <section className="about-mission-section">
+      <h2 className="section-title">Sứ mệnh</h2>
       <div className="mission-content">
         {/* Title */}
         <h3 className="mission-heading">{currentMission.title}</h3>

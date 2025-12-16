@@ -6,6 +6,12 @@ import { useState, useRef } from "react"
 // ============================================
 // HOOK: useVideoPageState
 // ============================================
+/**
+ * Custom hook for managing video page state
+ * Handles state for explore, notifications, and messages sections
+ * 
+ * @returns Object containing all state variables and setters for video page
+ */
 export const useVideoPageState = () => {
   // ========== State - Explore ==========
   const [exploreQuery, setExploreQuery] = useState("")

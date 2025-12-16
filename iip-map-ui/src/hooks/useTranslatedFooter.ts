@@ -23,6 +23,12 @@ interface FooterDataType {
 // ============================================
 // HOOK: useTranslatedFooter
 // ============================================
+/**
+ * Custom hook for managing translated footer content
+ * Listens to language change events and updates footer translations
+ * 
+ * @returns Object containing current language and translated footer data
+ */
 export const useTranslatedFooter = () => {
   // ========== State ==========
   const [currentLang, setCurrentLang] = useState<LanguageCode>('vi');

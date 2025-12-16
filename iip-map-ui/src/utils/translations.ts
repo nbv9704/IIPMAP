@@ -243,7 +243,7 @@ export const translations = {
     zoneDetail: {
       infoCards: {
         location: 'Vị trí',
-        timeline: 'Thời hạn sử dụng đất',
+        area: 'Diện tích',
         price: 'Giá thuê đất',
         density: 'Mật độ xây dựng',
         years: 'năm',
@@ -286,6 +286,9 @@ export const translations = {
       download: {
         title: 'Xem đầy đủ tài liệu giới thiệu khu công nghiệp',
         link: 'Tài liệu giới thiệu khu công nghiệp',
+        downloading: 'Đang tải xuống...',
+        filename: 'Tên file',
+        error: 'Tải tài liệu thất bại. Vui lòng thử lại sau.',
       },
       map: {
         placeholder: 'Map will be integrated here',
@@ -532,7 +535,7 @@ export const translations = {
     zoneDetail: {
       infoCards: {
         location: 'Location',
-        timeline: 'Land Use Term',
+        area: 'Area',
         price: 'Land Rent',
         density: 'Construction Density',
         years: 'years',
@@ -575,6 +578,9 @@ export const translations = {
       download: {
         title: 'View Full Industrial Park Introduction Document',
         link: 'Industrial Park Introduction Document',
+        downloading: 'Downloading...',
+        filename: 'Filename',
+        error: 'Failed to download document. Please try again later.',
       },
       map: {
         placeholder: 'Map will be integrated here',
@@ -821,7 +827,7 @@ export const translations = {
     zoneDetail: {
       infoCards: {
         location: '場所',
-        timeline: '土地使用期間',
+        area: '面積',
         price: '土地賃料',
         density: '建設密度',
         years: '年',
@@ -864,6 +870,9 @@ export const translations = {
       download: {
         title: '工業団地紹介資料の全文を見る',
         link: '工業団地紹介資料',
+        downloading: 'ダウンロード中...',
+        filename: 'ファイル名',
+        error: 'ドキュメントのダウンロードに失敗しました。後でもう一度お試しください。',
       },
       map: {
         placeholder: 'マップはここに統合されます',
@@ -1110,7 +1119,7 @@ export const translations = {
     zoneDetail: {
       infoCards: {
         location: '위치',
-        timeline: '토지 사용 기간',
+        area: '면적',
         price: '토지 임대료',
         density: '건설 밀도',
         years: '년',
@@ -1153,6 +1162,9 @@ export const translations = {
       download: {
         title: '산업단지 소개 자료 전체 보기',
         link: '산업단지 소개 자료',
+        downloading: '다운로드 중...',
+        filename: '파일 이름',
+        error: '문서 다운로드에 실패했습니다. 나중에 다시 시도해 주세요.',
       },
       map: {
         placeholder: '지도가 여기에 통합됩니다',
@@ -1399,7 +1411,7 @@ export const translations = {
     zoneDetail: {
       infoCards: {
         location: '位置',
-        timeline: '土地使用期限',
+        area: '面积',
         price: '土地租金',
         density: '建设密度',
         years: '年',
@@ -1442,6 +1454,9 @@ export const translations = {
       download: {
         title: '查看完整的工业园区介绍文件',
         link: '工业园区介绍文件',
+        downloading: '正在下载...',
+        filename: '文件名',
+        error: '下载文档失败。请稍后再试。',
       },
       map: {
         placeholder: '地图将在此处集成',

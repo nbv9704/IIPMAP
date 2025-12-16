@@ -44,12 +44,42 @@ export const CUSTOMER_DATA = [
 ]
 
 export const WHY_CHOOSE_DATA = [
-  { id: 1, title: "Tiết kiệm chi phí", image: "/assets/images/about/cost.jpg" },
-  { id: 2, title: "Dữ liệu chính xác", image: "/assets/images/about/data.jpg" },
-  { id: 3, title: "Dễ sử dụng", image: "/assets/images/about/easy.jpg" },
-  { id: 4, title: "Hỗ trợ 24/7", image: "/assets/images/about/support.jpg" },
-  { id: 5, title: "Công nghệ AI", image: "/assets/images/about/ai.jpg" },
-  { id: 6, title: "Bảo mật cao", image: "/assets/images/about/security.jpg" },
+  { 
+    id: 1, 
+    title: "Tiết kiệm chi phí", 
+    description: "Giảm thiểu chi phí tìm kiếm và kết nối với các khu công nghiệp phù hợp",
+    image: "https://images.unsplash.com/photo-1554224155-8d04cb21cd6c?w=800&q=80" // Calculator & money
+  },
+  { 
+    id: 2, 
+    title: "Quảng bá thương hiệu", 
+    description: "Nền tảng quảng bá hiệu quả giúp tiếp cận hàng nghìn nhà đầu tư tiềm năng",
+    image: "https://images.unsplash.com/photo-1557804506-669a67965ba0?w=800&q=80" // Business team
+  },
+  { 
+    id: 3, 
+    title: "Mở rộng mạng lưới", 
+    description: "Kết nối trực tiếp với hơn 1000 khu công nghiệp trên toàn quốc",
+    image: "https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?w=800&q=80" // Industrial buildings
+  },
+  { 
+    id: 4, 
+    title: "An toàn, thông tin minh bạch", 
+    description: "Hệ thống bảo mật đa lớp đảm bảo an toàn thông tin tuyệt đối",
+    image: "https://images.unsplash.com/photo-1563986768609-322da13575f3?w=800&q=80" // Security/lock
+  },
+  { 
+    id: 5, 
+    title: "Trải nghiệm người dùng tốt nhất", 
+    description: "Cơ sở dữ liệu số hóa toàn diện với thông tin cập nhật liên tục",
+    image: "https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=800&q=80" // Data analytics
+  },
+  { 
+    id: 6, 
+    title: "Liên tục nâng cấp và phát triển", 
+    description: "Đồng hành cùng doanh nghiệp trong suốt hành trình đầu tư và phát triển",
+    image: "https://images.unsplash.com/photo-1521791136064-7986c2920216?w=800&q=80" // Handshake/partnership
+  },
 ]
 
 export const PARTNERS_DATA = [

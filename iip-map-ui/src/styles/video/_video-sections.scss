@@ -2804,3 +2804,26 @@
     }
   }
 }
+
+
+// ============================================
+// VIDEO CARD - ADDITIONAL UTILITY CLASSES
+// ============================================
+// Classes để thay thế inline styles
+
+.video-card-clickable {
+  cursor: pointer;
+}
+
+.video-card-play-hidden {
+  opacity: 0;
+}
+
+.video-card-play-visible {
+  opacity: 1;
+}
+
+.video-card-author-avatar-image {
+  object-fit: cover;
+  border-radius: 50%;
+}

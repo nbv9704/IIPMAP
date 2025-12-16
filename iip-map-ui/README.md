@@ -152,12 +152,13 @@ import LoadingSpinner from '@/components/common/LoadingSpinner'
 />
 ```
 
-**VideoLoadingSpinner** (Cho video routes)
+**LoadingSpinner** (Component chung cho toàn app - đã migrate từ VideoLoadingSpinner)
 ```tsx
-import VideoLoadingSpinner from '@/components/video/VideoLoadingSpinner'
+import LoadingSpinner from '@/components/common/LoadingSpinner'
 
-<VideoLoadingSpinner />
-// Hiển thị: "Loading videos..." với medium size
+<LoadingSpinner />
+<LoadingSpinner text="Đang tải..." size="large" />
+// Flexible với props: text, size (small/medium/large), className
 ```
 
 **NavbarLoadingSpinner** (Cho navbar buttons)

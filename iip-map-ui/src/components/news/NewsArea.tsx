@@ -11,7 +11,7 @@ import { formatDate } from "@/utils/formatters";
 import { getTranslation } from "@/utils/translations";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
-import VideoLoadingSpinner from "../video/VideoLoadingSpinner";
+import LoadingSpinner from "../common/LoadingSpinner";
 import NewsCard from "./NewsCard";
 import NewsHeroBanner from "./NewsHeroBanner";
 import NewsListHorizontal from "./NewsListHorizontal";
@@ -84,7 +84,7 @@ const NewsArea = () => {
   if (isLoading || isFetching) {
     return (
       <div className="tw-w-full tw-min-h-screen tw-flex tw-items-center tw-justify-center tw-bg-white">
-        <VideoLoadingSpinner />
+        <LoadingSpinner />
       </div>
     );
   }
@@ -179,7 +179,7 @@ const NewsArea = () => {
 
         {mvLoading || mvIsFetching ? (
           <div className="tw-flex tw-justify-center tw-items-center">
-            <VideoLoadingSpinner />
+            <LoadingSpinner />
           </div>
         ) : (
           <div className="tw-grid tw-grid-cols-1 sm:tw-grid-cols-2 lg:tw-grid-cols-3 tw-gap-8 tw-mb-12">

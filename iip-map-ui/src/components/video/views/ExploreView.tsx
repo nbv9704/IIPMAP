@@ -67,7 +67,7 @@ const ExploreView = ({ section }: ExploreViewProps) => {
       <div className="video-section">
         <div className="video-section-header">
           <div>
-            <p className="video-section-label" style={{ visibility: "hidden" }}>
+            <p className="video-section-label hidden">
               &nbsp;
             </p>
             <h2 className="video-section-title">{getTranslation(currentLang, "video.featuredVideos")}</h2>
@@ -83,7 +83,7 @@ const ExploreView = ({ section }: ExploreViewProps) => {
       <div className="video-section video-section--accent">
         <div className="video-section-header">
           <div>
-            <p className="video-section-label" style={{ visibility: "hidden" }}>
+            <p className="video-section-label hidden">
               &nbsp;
             </p>
             <h2 className="video-section-title">{getTranslation(currentLang, "video.dailyVideos")}</h2>

@@ -15,25 +15,25 @@ import "@/styles/video.scss"
 // ============================================
 // DYNAMIC IMPORTS (Code Splitting)
 // ============================================
-import VideoLoadingSpinner from "@/components/video/VideoLoadingSpinner"
+import LoadingSpinner from "@/components/common/LoadingSpinner"
 
 const ExploreView = dynamic(() => import("@/components/video/views/ExploreView"), {
-  loading: () => <VideoLoadingSpinner />
+  loading: () => <LoadingSpinner />
 })
 const SavedVideosView = dynamic(() => import("@/components/video/views/SavedVideosView"), {
-  loading: () => <VideoLoadingSpinner />
+  loading: () => <LoadingSpinner />
 })
 const FollowingView = dynamic(() => import("@/components/video/views/FollowingView"), {
-  loading: () => <VideoLoadingSpinner />
+  loading: () => <LoadingSpinner />
 })
 const NotificationsView = dynamic(() => import("@/components/video/views/NotificationsView"), {
-  loading: () => <VideoLoadingSpinner />
+  loading: () => <LoadingSpinner />
 })
 const ProfileView = dynamic(() => import("@/components/video/views/ProfileView"), {
-  loading: () => <VideoLoadingSpinner />
+  loading: () => <LoadingSpinner />
 })
 const MessagesView = dynamic(() => import("@/components/video/views/MessagesView"), {
-  loading: () => <VideoLoadingSpinner />
+  loading: () => <LoadingSpinner />
 })
 
 // ============================================

@@ -1,7 +1,7 @@
 "use client"
 import { useEffect } from "react"
 import { useRouter } from "next/navigation"
-import VideoLoadingSpinner from "@/components/video/VideoLoadingSpinner"
+import LoadingSpinner from "@/components/common/LoadingSpinner"
 
 const VideoRedirectClient = () => {
   const router = useRouter()
@@ -11,16 +11,8 @@ const VideoRedirectClient = () => {
   }, [router])
 
   return (
-    <div
-      style={{
-        display: "flex",
-        justifyContent: "center",
-        alignItems: "center",
-        minHeight: "100vh",
-        background: "#f5f8ff",
-      }}
-    >
-      <VideoLoadingSpinner />
+    <div className="redirect-loading">
+      <LoadingSpinner />
     </div>
   )
 }

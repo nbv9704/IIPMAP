@@ -4,7 +4,7 @@
 "use client"
 
 import { useState, useEffect } from "react"
-import { useParams } from "next/navigation"
+import { useParams, useRouter } from "next/navigation"
 import Wrapper from "@/layouts/Wrapper"
 import VideoSidebar from "@/components/video/VideoSidebar"
 import VideoPlayerTikTok from "@/components/video/VideoPlayerTikTok"
@@ -21,6 +21,7 @@ export default function VideoDetailPageClient() {
   // GET PARAMS & HOOKS
   // ============================================
   const params = useParams()
+  const router = useRouter()
   const postId = params.postId as string
   const { currentLang } = useLanguage()
 
@@ -171,7 +172,13 @@ export default function VideoDetailPageClient() {
                     </svg>
                     <span>{getTranslation(currentLang, "video.email")}</span>
                   </button>
-                  <button className="dropdown-item schedule-item" type="button">
+                  <button 
+                    className="dropdown-item schedule-item" 
+                    type="button"
+                    onClick={() => {
+                      router.push('/booking')
+                    }}
+                  >
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                       <rect width="18" height="18" x="3" y="4" rx="2" ry="2"/>
                       <line x1="16" x2="16" y1="2" y2="6"/>
@@ -465,7 +472,7 @@ export default function VideoDetailPageClient() {
               </div>
             ) : (
               <div className="chat-view-v2">
-                <p style={{ textAlign: 'center', padding: '20px', color: '#999' }}>
+                <p className="chat-empty-state">
                   {getTranslation(currentLang, "video.chatFeatureComingSoon")}
                 </p>
               </div>
@@ -508,7 +515,7 @@ export default function VideoDetailPageClient() {
                     setShowShareModal(false)
                   }}
                 >
-                  <div className="share-icon" style={{background: '#3B82F6'}}>
+                  <div className="share-icon copy-link">
                     <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
                       <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>
                       <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
@@ -517,7 +524,7 @@ export default function VideoDetailPageClient() {
                   <span>{getTranslation(currentLang, "video.copy")}</span>
                 </button>
                 <button className="share-option-circle">
-                  <div className="share-icon" style={{background: '#14B8A6'}}>
+                  <div className="share-icon whatsapp">
                     <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
                       <polyline points="16 18 22 12 16 6"/>
                       <polyline points="8 6 2 12 8 18"/>
@@ -526,7 +533,7 @@ export default function VideoDetailPageClient() {
                   <span>{getTranslation(currentLang, "video.embed")}</span>
                 </button>
                 <button className="share-option-circle">
-                  <div className="share-icon" style={{background: '#1877F2'}}>
+                  <div className="share-icon facebook">
                     <svg width="28" height="28" viewBox="0 0 24 24" fill="white">
                       <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/>
                     </svg>
@@ -534,7 +541,7 @@ export default function VideoDetailPageClient() {
                   <span>Facebook</span>
                 </button>
                 <button className="share-option-circle">
-                  <div className="share-icon" style={{background: '#EA4335'}}>
+                  <div className="share-icon email">
                     <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
                       <rect width="20" height="16" x="2" y="4" rx="2"/>
                       <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>

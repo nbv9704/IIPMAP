@@ -30,7 +30,11 @@ const ProfileView = ({ section, isOwnProfile = true }: ProfileViewProps) => {
   const { currentLang } = useLanguage()
   
   // ✅ RTK Query API calls (following VNG004's pattern)
-  // TODO: Get actual userId from auth/context
+  /**
+   * TODO: Get actual userId from authentication context
+   * Currently using mock userId - waiting for auth implementation
+   * Should be replaced with: const { userId } = useAuth()
+   */
   const userId = "current-user-id"
   const { data: apiProfile, error: errorProfile } = useGetUserProfileQuery(userId)
   const { data: apiVideos, error: errorVideos } = useGetVideosByUserQuery(userId)

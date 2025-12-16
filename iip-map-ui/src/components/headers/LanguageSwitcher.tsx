@@ -40,15 +40,7 @@ export default function LanguageSwitcher() {
         <button className="lang-btn active" type="button">
           <span 
             className="flag-icon"
-            style={{
-              backgroundImage: `url(https://flagcdn.com/w40/vn.png)`,
-              backgroundSize: 'cover',
-              backgroundPosition: 'center',
-              width: '24px',
-              height: '24px',
-              display: 'block',
-              borderRadius: '50%'
-            }}
+            style={{ backgroundImage: `url(https://flagcdn.com/w40/vn.png)` }}
           />
         </button>
       </div>
@@ -67,15 +59,7 @@ export default function LanguageSwitcher() {
         >
           <span 
             className="flag-icon"
-            style={{
-              backgroundImage: `url(https://flagcdn.com/w40/${lang.flagCode}.png)`,
-              backgroundSize: 'cover',
-              backgroundPosition: 'center',
-              width: '24px',
-              height: '24px',
-              display: 'block',
-              borderRadius: '50%'
-            }}
+            style={{ backgroundImage: `url(https://flagcdn.com/w40/${lang.flagCode}.png)` }}
           />
         </button>
       ))}

@@ -3,7 +3,7 @@
 import { useState, useRef, useEffect } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import dynamic from "next/dynamic";
 
 const InteractiveMap = dynamic(() => import("./InteractiveMap"), {
@@ -25,10 +25,10 @@ import { BsBuilding } from "react-icons/bs";
 import { PROVINCES, AREA_OPTIONS, PRICE_OPTIONS } from "@/constants";
 import { useZones } from "@/hooks/useZones";
 import type { Zone } from "@/types/zone.types";
+import { filterZones } from "@/utils/zoneFilters";
 
 function ZonesSection() {
   const { currentLang } = useLanguage();
-  const router = useRouter();
   const searchParams = useSearchParams();
   const mapFlyToRef = useRef<((coordinates: [number, number], name: string, address: string) => void) | null>(null);
   const zoneCardsRef = useRef<{ [key: string]: HTMLDivElement | null }>({});
@@ -49,34 +49,12 @@ function ZonesSection() {
     limit: 100, // Hiển thị 100 zones (có thể tăng thêm nếu cần)
   });
 
-  // Client-side filtering cho Area và Price
-  const zones = rawZones.filter((zone) => {
-    // Area filter
-    if (selectedArea && selectedArea !== "Quy mô") {
-      const zoneArea = parseFloat(zone.area.replace(" ha", ""));
-      
-      if (selectedArea === "< 50 ha" && zoneArea >= 50) return false;
-      if (selectedArea === "50 - 100 ha" && (zoneArea < 50 || zoneArea > 100)) return false;
-      if (selectedArea === "100 - 200 ha" && (zoneArea < 100 || zoneArea > 200)) return false;
-      if (selectedArea === "200 - 500 ha" && (zoneArea < 200 || zoneArea > 500)) return false;
-      if (selectedArea === "500 - 1.000 ha" && (zoneArea < 500 || zoneArea > 1000)) return false;
-      if (selectedArea === "> 1.000 ha" && zoneArea <= 1000) return false;
-    }
-
-    // Price filter (convert VND to USD)
-    if (selectedPrice && selectedPrice !== "Giá thuê") {
-      const zonePriceUSD = zone.priceRaw / 26.36; // Convert to USD
-      
-      if (selectedPrice === "< $2/m²/năm" && zonePriceUSD >= 2) return false;
-      if (selectedPrice === "$2 - $3/m²/năm" && (zonePriceUSD < 2 || zonePriceUSD > 3)) return false;
-      if (selectedPrice === "$3 - $4/m²/năm" && (zonePriceUSD < 3 || zonePriceUSD > 4)) return false;
-      if (selectedPrice === "$4 - $5/m²/năm" && (zonePriceUSD < 4 || zonePriceUSD > 5)) return false;
-      if (selectedPrice === "$5 - $7/m²/năm" && (zonePriceUSD < 5 || zonePriceUSD > 7)) return false;
-      if (selectedPrice === "> $7/m²/năm" && zonePriceUSD <= 7) return false;
-    }
-
-    return true;
-  });
+  // Client-side filtering cho Area và Price using utility functions
+  const zones = filterZones(
+    rawZones,
+    selectedArea && selectedArea !== "Quy mô" ? selectedArea : undefined,
+    selectedPrice && selectedPrice !== "Giá thuê" ? selectedPrice : undefined
+  );
 
   // Đếm số lượng theo loại (chỉ lấy total, không cần zones data)
   const { total: allTotal } = useZones({ limit: 1 });
@@ -93,12 +71,18 @@ function ZonesSection() {
     if (selectedPrice && selectedPrice !== "Giá thuê") params.set("price", selectedPrice);
     
     const queryString = params.toString();
-    const newUrl = queryString ? `/?${queryString}#zones` : "/#zones";
+    
+    // Chỉ thêm #zones khi có filter, nếu không có filter thì giữ URL gốc "/"
+    const hasFilters = queryString.length > 0;
+    const newUrl = hasFilters ? `/?${queryString}#zones` : "/";
     
     // Update URL without page reload
     window.history.replaceState({}, "", newUrl);
   }, [activeZoneTab, selectedProvince, selectedArea, selectedPrice]);
 
+  /**
+   * Copy zone detail page link to clipboard
+   */
   const handleCopyLink = (code: string, e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
@@ -107,6 +91,9 @@ function ZonesSection() {
     alert("Đã copy link!");
   };
 
+  /**
+   * Fly to zone location on map
+   */
   const handleFlyToZone = (zone: Zone, e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
@@ -115,6 +102,10 @@ function ZonesSection() {
     }
   };
 
+  /**
+   * Show zone in list by adjusting filters and scrolling to it
+   * Called from map when user clicks on a zone marker
+   */
   const handleShowInList = (zoneCode: string, zoneKind: string, zoneProvince: string) => {
     console.log('🎯 Show in list:', zoneCode, zoneKind, zoneProvince);
     
@@ -208,16 +199,19 @@ function ZonesSection() {
           <CustomSelect
             placeholder="Địa điểm"
             options={["Địa điểm", ...PROVINCES]}
+            value={selectedProvince || "Địa điểm"}
             onChange={(value) => setSelectedProvince(value === "Địa điểm" ? "" : value)}
           />
           <CustomSelect
             placeholder="Quy mô"
             options={AREA_OPTIONS}
+            value={selectedArea || "Quy mô"}
             onChange={(value) => setSelectedArea(value)}
           />
           <CustomSelect
             placeholder="Giá thuê"
             options={PRICE_OPTIONS}
+            value={selectedPrice || "Giá thuê"}
             onChange={(value) => setSelectedPrice(value)}
           />
         </div>
@@ -290,10 +284,7 @@ function ZonesSection() {
                       </div>
                       {availableStats.length > 0 && (
                         <div 
-                          className="zone-card-info" 
-                          style={{
-                            gridTemplateColumns: availableStats.length === 1 ? '1fr' : 'repeat(2, 1fr)'
-                          }}
+                          className={`zone-card-info ${availableStats.length === 1 ? 'zone-card-info-single' : 'zone-card-info-double'}`}
                         >
                           {availableStats.map((stat, idx) => (
                             <div key={idx} className="zone-info-item">

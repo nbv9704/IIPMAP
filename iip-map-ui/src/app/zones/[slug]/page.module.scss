@@ -175,11 +175,11 @@
   }
 
   &::-webkit-scrollbar-thumb {
-    background: #0051CB;
+    background: #1187f3;
     border-radius: 10px;
     
     &:hover {
-      background: #003d99;
+      background: #0d6ec7;
     }
   }
 
@@ -216,7 +216,53 @@
     margin: 0;
     display: flex;
     align-items: center;
-    gap: 20px;
+    gap: 16px;
+
+    .verificationBadge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 14px;
+      border-radius: 20px;
+      font-family: 'Montserrat', sans-serif;
+      font-size: 14px;
+      font-weight: 600;
+      transition: all 0.3s ease;
+
+      svg {
+        width: 18px;
+        height: 18px;
+      }
+
+      span {
+        font-size: 14px;
+      }
+
+      &.verified {
+        background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+        color: #ffffff;
+        box-shadow: 0 2px 8px rgba(16, 185, 129, 0.3);
+
+        svg {
+          color: #ffffff;
+        }
+      }
+
+      &.unverified {
+        background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+        color: #ffffff;
+        box-shadow: 0 2px 8px rgba(239, 68, 68, 0.3);
+
+        svg {
+          color: #ffffff;
+        }
+      }
+
+      &:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+      }
+    }
 
     .viewCount {
       display: inline-flex;
@@ -231,6 +277,11 @@
         height: 22px;
       }
     }
+  }
+
+  // Old status badges - removed
+  .statusBadges {
+    display: none;
   }
 }
 
@@ -379,10 +430,14 @@
   margin-bottom: 40px;
 }
 
-.detailInfo {
-  flex: 0 0 674px;
-  width: 674px;
+.leftColumn {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 30px;
+}
 
+.detailInfo {
   h2 {
     font-family: 'Montserrat', sans-serif;
     font-weight: 800;
@@ -439,6 +494,74 @@
       }
     }
 
+    // Zone content from backend (HTML content)
+    .zoneContent {
+      margin-top: 15px;
+      
+      // Style for HTML content from backend
+      :global(h1), :global(h2), :global(h3), :global(h4), :global(h5), :global(h6) {
+        font-family: 'Montserrat', sans-serif;
+        font-weight: 700;
+        color: #0051CB;
+        margin: 20px 0 12px;
+      }
+
+      :global(p) {
+        margin-bottom: 15px;
+        line-height: 24px;
+        color: #333;
+      }
+
+      :global(ul), :global(ol) {
+        margin: 15px 0;
+        padding-left: 25px;
+
+        :global(li) {
+          margin-bottom: 10px;
+          line-height: 24px;
+          color: #333;
+        }
+      }
+
+      :global(strong), :global(b) {
+        font-weight: 700;
+        color: #000;
+      }
+
+      :global(a) {
+        color: #0051CB;
+        text-decoration: underline;
+        
+        &:hover {
+          color: #003d99;
+        }
+      }
+
+      :global(img) {
+        max-width: 100%;
+        height: auto;
+        border-radius: 8px;
+        margin: 15px 0;
+      }
+
+      :global(table) {
+        width: 100%;
+        border-collapse: collapse;
+        margin: 15px 0;
+
+        :global(th), :global(td) {
+          border: 1px solid #ddd;
+          padding: 8px 12px;
+          text-align: left;
+        }
+
+        :global(th) {
+          background: #f5f5f5;
+          font-weight: 700;
+        }
+      }
+    }
+
     // Custom scrollbar
     &::-webkit-scrollbar {
       width: 6px;
@@ -450,11 +573,103 @@
     }
 
     &::-webkit-scrollbar-thumb {
-      background: #0051CB;
+      background: #1187f3;
       border-radius: 10px;
       
       &:hover {
-        background: #003d99;
+        background: #0d6ec7;
+      }
+    }
+  }
+}
+
+// Contact Info Section - Outside mainContainer
+.contactInfoSection {
+  padding: 60px 51px;
+  margin-bottom: 40px;
+
+  h2 {
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 800;
+    font-size: 25px;
+    color: #0051CB;
+    margin-bottom: 20px;
+  }
+
+  .contactInfoContainer {
+
+    .contactContent {
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+      font-family: 'Montserrat', sans-serif;
+      background: #ffffff;
+      border-radius: 8px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+      border: 1px solid #f0f0f0;
+      overflow: hidden;
+
+      .contactItem {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        padding: 18px 24px;
+        border-bottom: 1px solid #f5f5f5;
+        transition: background 0.2s ease;
+
+        &:last-child {
+          border-bottom: none;
+        }
+
+        &:hover {
+          background: #f8fbff;
+        }
+
+        strong {
+          font-weight: 600;
+          font-size: 14px;
+          color: #333;
+          min-width: 140px;
+          flex-shrink: 0;
+        }
+
+        span {
+          color: #666;
+          font-weight: 400;
+          font-size: 15px;
+          display: inline-flex;
+          align-items: center;
+          gap: 8px;
+
+          svg {
+            flex-shrink: 0;
+            width: 16px;
+            height: 16px;
+            color: #999;
+          }
+        }
+      }
+
+      .contactLink {
+        color: #0051CB;
+        text-decoration: none;
+        transition: all 0.2s ease;
+        font-weight: 400;
+        font-size: 15px;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+
+        svg {
+          flex-shrink: 0;
+          width: 16px;
+          height: 16px;
+        }
+
+        &:hover {
+          color: #003d99;
+          text-decoration: underline;
+        }
       }
     }
   }
@@ -462,6 +677,30 @@
 
 .mapSection {
   flex: 0 0 auto;
+  width: 550px;
+  height: 500px;
+  border: 3px solid #1187f3;
+  border-radius: 10px;
+  overflow: hidden;
+  box-shadow: 0px 4px 12px rgba(17, 135, 243, 0.15);
+
+  :global(.interactive-map-container) {
+    width: 100%;
+    height: 100%;
+    min-height: 500px;
+    border-radius: 10px;
+  }
+
+  // Đẩy navigation controls lên cao hơn và căn chuẩn
+  :global(.mapboxgl-ctrl-bottom-right) {
+    bottom: 23px !important; // Thay vì 10px mặc định
+    right: -3px !important; // Căn chuẩn từ bên phải
+  }
+
+  // Override popup padding bottom cho zone detail
+  :global(.map-popup-content) {
+    padding: 16px 16px 8px 16px !important; // Giảm bottom padding
+  }
 
   .mapPlaceholder {
     width: 550px;
@@ -511,11 +750,11 @@
     }
 
     &::-webkit-scrollbar-thumb {
-      background: #0051CB;
+      background: #1187f3;
       border-radius: 10px;
       
       &:hover {
-        background: #003d99;
+        background: #0d6ec7;
       }
     }
 
@@ -539,15 +778,6 @@
         h3 {
           color: #003d99;
         }
-        
-        .zoneActions button {
-          background: #0051CB;
-          transform: scale(1.15);
-          
-          svg {
-            color: #FFFFFF;
-          }
-        }
       }
 
       h3 {
@@ -556,7 +786,6 @@
         font-size: 14px;
         color: #0051CB;
         margin: 0 0 10px 0;
-        padding-right: 70px;
         padding-bottom: 10px;
         text-transform: uppercase;
         counter-increment: zone-counter;
@@ -591,7 +820,7 @@
 
       .zoneDistance {
         position: absolute;
-        top: 18px;
+        bottom: 18px;
         right: 20px;
         font-size: 12px;
         font-weight: 600;
@@ -606,42 +835,13 @@
         }
       }
 
-      .zoneActions {
-        position: absolute;
-        bottom: 18px;
-        right: 20px;
-        display: flex;
-        gap: 8px;
 
-        button {
-          width: 28px;
-          height: 28px;
-          background: #F0F0F0;
-          border: none;
-          border-radius: 6px;
-          cursor: pointer;
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          transition: all 0.2s ease;
-
-          svg {
-            font-size: 14px;
-            color: #999999;
-            transition: color 0.2s ease;
-          }
-          
-          &:hover {
-            transform: scale(1.1);
-          }
-        }
-      }
     }
   }
 }
 
 .compareSection {
-  padding: 60px 51px;
+  padding: 30px 51px 60px;
   margin-bottom: 60px;
 
   h2 {
@@ -872,7 +1072,7 @@
     margin-bottom: 20px;
   }
 
-  a {
+  .downloadButton {
     display: inline-flex;
     align-items: center;
     gap: 30px;
@@ -883,6 +1083,8 @@
     padding: 15px 30px;
     border-radius: 8px;
     background: #f8f9fa;
+    border: none;
+    cursor: pointer;
     transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
     position: relative;
     overflow: hidden;
@@ -898,7 +1100,7 @@
       transition: left 0.5s ease;
     }
 
-    &:hover {
+    &:hover:not(:disabled) {
       color: #0051CB;
       background: #e3f2fd;
       transform: translateX(5px);
@@ -914,9 +1116,215 @@
       }
     }
 
+    &:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
     svg {
       font-size: 30px;
       transition: all 0.3s ease;
     }
   }
+
+  .downloadInfo {
+    margin-top: 12px;
+    font-family: 'Montserrat', sans-serif;
+    font-size: 14px;
+    color: #666;
+    font-style: italic;
+  }
+}
+
+// ============================================
+// CALL MODAL
+// ============================================
+.callModalOverlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.6);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 10000;
+  animation: fadeIn 0.2s ease;
+}
+
+.callModal {
+  position: relative;
+  background: #ffffff;
+  border-radius: 16px;
+  padding: 32px;
+  width: 90%;
+  max-width: 420px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+  animation: slideUp 0.3s ease;
+  text-align: center;
+  font-family: 'Montserrat', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+}
+
+.modalClose {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  background: transparent;
+  border: none;
+  font-size: 24px;
+  color: #666;
+  cursor: pointer;
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  transition: all 0.2s;
+
+  &:hover {
+    background: #f5f5f5;
+    color: #333;
+  }
+}
+
+.modalIcon {
+  width: 80px;
+  height: 80px;
+  margin: 0 auto 20px;
+  background: linear-gradient(135deg, #0051cb 0%, #0066ff 100%);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+}
+
+.modalTitle {
+  font-size: 24px;
+  font-weight: 600;
+  color: #1a1a1a;
+  margin-bottom: 12px;
+}
+
+.modalPhone {
+  font-size: 20px;
+  font-weight: 600;
+  color: #0051cb;
+  margin-bottom: 12px;
+  letter-spacing: 0.5px;
+}
+
+.modalDescription {
+  font-size: 15px;
+  color: #666;
+  margin-bottom: 28px;
+  line-height: 1.5;
+}
+
+.modalActions {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+}
+
+.cancelBtn,
+.confirmBtn {
+  padding: 12px 28px;
+  border-radius: 8px;
+  font-size: 15px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s;
+  border: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  justify-content: center;
+  min-width: 120px;
+}
+
+.cancelBtn {
+  background: #f5f5f5;
+  color: #666;
+
+  &:hover {
+    background: #e8e8e8;
+    color: #333;
+  }
+}
+
+.confirmBtn {
+  background: linear-gradient(135deg, #0051cb 0%, #0066ff 100%);
+  color: white;
+
+  &:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(0, 81, 203, 0.3);
+  }
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes slideUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+// Responsive
+@media (max-width: 768px) {
+  .callModal {
+    padding: 24px;
+    max-width: 340px;
+  }
+
+  .modalIcon {
+    width: 64px;
+    height: 64px;
+  }
+
+  .modalTitle {
+    font-size: 20px;
+  }
+
+  .modalPhone {
+    font-size: 18px;
+  }
+
+  .modalActions {
+    flex-direction: column;
+  }
+
+  .cancelBtn,
+  .confirmBtn {
+    width: 100%;
+  }
+}
+
+
+// ============================================
+// CHAT SIDEBAR TITLE
+// ============================================
+.chatSidebarTitle {
+  font-size: 16px;
+  font-weight: 600;
+  color: #1a1a1a;
+  margin: 0;
+  padding: 12px 0;
+  flex: 1;
+  text-align: center;
 }

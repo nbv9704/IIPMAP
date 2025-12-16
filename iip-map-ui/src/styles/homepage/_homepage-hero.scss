@@ -168,9 +168,12 @@
 }
 
 .stat-card-3 {
-  max-width: 400px; // Card 3: Diện tích đất
+  max-width: 240px; // Card 3: Diện tích đất - Vừa đủ cho value 1 dòng
+  min-width: 240px; // Đảm bảo không bị co lại
 }
 
 .stat-card-4 {
   max-width: 200px; // Card 4: Angel AI
+  min-width: 200px; // Đảm bảo không bị co lại
+  margin-left: 60px; // Tạo khoảng cách với card 3
 }

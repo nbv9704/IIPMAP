@@ -3,24 +3,62 @@
 import { useEffect, useRef, useState } from "react"
 import mapboxgl from "mapbox-gl"
 import "mapbox-gl/dist/mapbox-gl.css"
+import {
+  DEFAULT_MAP_CENTER,
+  DEFAULT_MAP_ZOOM,
+  REGION_COLORS,
+  ZONE_COLOR_NORMAL,
+  ZONE_COLOR_HIGHLIGHTED,
+} from "@/constants/mapConstants"
+import {
+  calculateDistanceKm,
+  makeCircleGeoJSON,
+  ensureLayerOnTop,
+  findZonesInRadius,
+} from "@/utils/mapHelpers"
+import { fetchZonesGeoJSON } from "@/services/zoneService"
 
 const MAPBOX_TOKEN = process.env.NEXT_PUBLIC_MAPBOX_TOKEN || 'pk.eyJ1IjoiZ2lhdXRlbmJhbnRvYW4iLCJhIjoiY21oa2NqYTFnMDM4djJrcHFiYWszbDYyZSJ9.5ZQzIvVgVYD_SdtKBvxRRg'
 
-const REGION_COLORS = [
-  '#e74c3c', '#9b59b6', '#3498db', '#16a085', '#f39c12', '#d35400', '#1abc9c', '#2ecc71',
-  '#e67e22', '#f1c40f', '#8e44ad', '#2980b9', '#c0392b', '#27ae60', '#d68910', '#8e6ca7',
-  '#58bfc0', '#e17055', '#6c5ce7', '#fd79a8', '#00b894', '#fdcb6e', '#6c757d', '#0984e3',
-  '#b2bec3', '#fab1a0', '#e17055', '#74b9ff', '#ffeaa7', '#a29bfe', '#55efc4', '#e84393',
-  '#00cec9', '#ff7675',
-]
-
+/**
+ * Props for InteractiveMap component
+ */
 interface InteractiveMapProps {
+  /** Callback when a zone is clicked on the map */
   onZoneClick?: (zone: any) => void
+  /** Callback when map is ready, provides flyTo function */
   onMapReady?: (flyToFn: (coordinates: [number, number], name: string, address: string) => void) => void
+  /** Callback to show zone in list */
   onShowInList?: (zoneCode: string, zoneKind: string, zoneProvince: string) => void
+  /** Initial map center coordinates */
+  initialCenter?: [number, number]
+  /** Initial map zoom level */
+  initialZoom?: number
+  /** Zone code to highlight on map */
+  highlightedZone?: string
+  /** Show search box */
+  showSearch?: boolean
+  /** Show radius search controls */
+  showRadius?: boolean
+  /** Show "Show in List" button in popups */
+  showListButton?: boolean
 }
 
-export default function InteractiveMap({ onZoneClick, onMapReady, onShowInList }: InteractiveMapProps) {
+/**
+ * Interactive map component using Mapbox GL JS
+ * Displays industrial zones and provinces with search and radius filtering
+ */
+export default function InteractiveMap({ 
+  onZoneClick, 
+  onMapReady, 
+  onShowInList,
+  initialCenter = DEFAULT_MAP_CENTER,
+  initialZoom = DEFAULT_MAP_ZOOM,
+  highlightedZone,
+  showSearch = true,
+  showRadius = true,
+  showListButton = true
+}: InteractiveMapProps) {
   const mapContainer = useRef<HTMLDivElement>(null)
   const map = useRef<mapboxgl.Map | null>(null)
   const searchBoxRef = useRef<HTMLDivElement>(null)
@@ -43,12 +81,24 @@ export default function InteractiveMap({ onZoneClick, onMapReady, onShowInList }
       map.current = new mapboxgl.Map({
         container: mapContainer.current,
         style: 'mapbox://styles/mapbox/streets-v12',
-        center: [105.8342, 21.0278],
-        zoom: 5.3,
+        center: initialCenter,
+        zoom: initialZoom,
         pitch: 0,
+        attributionControl: false, // Ẩn attribution/info button
       })
 
-      map.current.addControl(new mapboxgl.NavigationControl(), 'bottom-right')
+      // Add navigation control with custom options
+      // showCompass: false - Ẩn compass/bearing button
+      // showZoom: true - Giữ zoom buttons (+/-)
+      // visualizePitch: false - Ẩn pitch visualization
+      map.current.addControl(
+        new mapboxgl.NavigationControl({
+          showCompass: false,
+          showZoom: true,
+          visualizePitch: false
+        }), 
+        'bottom-right'
+      )
 
       // Ensure industrial zones always on top after any style/render changes
       map.current.on('styledata', ensureIndustrialOnTop)
@@ -114,11 +164,7 @@ export default function InteractiveMap({ onZoneClick, onMapReady, onShowInList }
   }, [])
 
   const ensureIndustrialOnTop = () => {
-    if (!map.current) return
-    const layerId = 'industrial-zones-circles'
-    if (map.current.getLayer(layerId)) {
-      map.current.moveLayer(layerId) // Move to top (no beforeId parameter)
-    }
+    ensureLayerOnTop(map.current, 'industrial-zones-circles')
   }
 
   const loadProvinces = async () => {
@@ -184,10 +230,7 @@ export default function InteractiveMap({ onZoneClick, onMapReady, onShowInList }
     
     try {
       console.log('🏭 Loading industrial zones...')
-      const response = await fetch('/data/industrial_zones.geojson')
-      if (!response.ok) throw new Error(`HTTP ${response.status}`)
-      
-      const data = await response.json()
+      const data = await fetchZonesGeoJSON()
       setIndustrialData(data) // Store for search
       console.log('✅ Industrial zones loaded:', data.features?.length || 0)
       
@@ -205,9 +248,19 @@ export default function InteractiveMap({ onZoneClick, onMapReady, onShowInList }
           source: 'industrial-zones',
           paint: {
             'circle-radius': ['interpolate', ['linear'], ['zoom'], 4, 4, 12, 10],
-            'circle-color': '#ff9f1c',
+            'circle-color': [
+              'case',
+              ['==', ['get', 'code'], highlightedZone || ''],
+              ZONE_COLOR_HIGHLIGHTED,
+              ZONE_COLOR_NORMAL
+            ],
             'circle-stroke-color': '#fff',
-            'circle-stroke-width': 2,
+            'circle-stroke-width': [
+              'case',
+              ['==', ['get', 'code'], highlightedZone || ''],
+              3, // Thicker stroke for highlighted
+              2
+            ],
             'circle-pitch-alignment': 'map'
           }
         }) // No beforeId - will be moved to top by ensureIndustrialOnTop()
@@ -243,9 +296,9 @@ export default function InteractiveMap({ onZoneClick, onMapReady, onShowInList }
               </svg>
               <span>${fullLocation}</span>
             </p>` : ''}
-            <button class="map-popup-btn" id="show-in-list-btn">
+            ${showListButton ? `<button class="map-popup-btn" id="show-in-list-btn">
               Xem trong danh sách
-            </button>
+            </button>` : ''}
           `
 
           const popup = new mapboxgl.Popup({ 
@@ -341,28 +394,31 @@ export default function InteractiveMap({ onZoneClick, onMapReady, onShowInList }
       return
     }
 
-    const [centerLng, centerLat] = lastSearchPoint
-    const nearby: any[] = []
+    // Convert GeoJSON features to zones format for findZonesInRadius
+    interface ZoneWithFeature {
+      coordinates: [number, number]
+      feature: any
+    }
+    
+    const zones: ZoneWithFeature[] = industrialData.features.map((feature: any) => ({
+      coordinates: feature.geometry?.coordinates as [number, number],
+      feature,
+    }))
 
-    industrialData.features.forEach((feature: any) => {
-      const coords = feature.geometry?.coordinates
-      if (!coords || coords.length !== 2) return
-
-      const dist = distanceKm(centerLat, centerLng, coords[1], coords[0])
-      if (dist <= radiusKm) {
-        nearby.push({ feature, dist })
-      }
-    })
+    // Find zones in radius using utility function
+    const nearby = findZonesInRadius<ZoneWithFeature>(lastSearchPoint, zones, radiusKm)
 
     console.log(`Found ${nearby.length} zones within ${radiusKm}km`)
 
-    // Add circle layer
+    // Add circle layer using utility function
+    const circleGeoJSON = makeCircleGeoJSON(lastSearchPoint, radiusKm)
+    
     if (map.current.getSource('search-circle')) {
-      (map.current.getSource('search-circle') as mapboxgl.GeoJSONSource).setData(makeCircle(lastSearchPoint, radiusKm))
+      (map.current.getSource('search-circle') as mapboxgl.GeoJSONSource).setData(circleGeoJSON)
     } else {
       map.current.addSource('search-circle', {
         type: 'geojson',
-        data: makeCircle(lastSearchPoint, radiusKm)
+        data: circleGeoJSON
       })
       map.current.addLayer({
         id: 'search-circle-layer',
@@ -380,14 +436,14 @@ export default function InteractiveMap({ onZoneClick, onMapReady, onShowInList }
     if (map.current.getSource('nearby-zones')) {
       (map.current.getSource('nearby-zones') as mapboxgl.GeoJSONSource).setData({
         type: 'FeatureCollection',
-        features: nearby.map(item => item.feature)
+        features: nearby.map(item => item.zone.feature)
       })
     } else {
       map.current.addSource('nearby-zones', {
         type: 'geojson',
         data: {
           type: 'FeatureCollection',
-          features: nearby.map(item => item.feature)
+          features: nearby.map(item => item.zone.feature)
         }
       })
       map.current.addLayer({
@@ -409,46 +465,7 @@ export default function InteractiveMap({ onZoneClick, onMapReady, onShowInList }
     alert(`Tìm thấy ${nearby.length} KCN/CCN trong bán kính ${radiusKm}km`)
   }
 
-  const distanceKm = (lat1: number, lon1: number, lat2: number, lon2: number) => {
-    const toRad = (deg: number) => (deg * Math.PI) / 180
-    const R = 6371
-    const dLat = toRad(lat2 - lat1)
-    const dLon = toRad(lon2 - lon1)
-    const a = Math.sin(dLat / 2) ** 2 +
-      Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon / 2) ** 2
-    return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a))
-  }
 
-  const makeCircle = (center: [number, number], radiusKm: number, points = 64): any => {
-    const [lng, lat] = center
-    const coords: number[][] = []
-    const d = radiusKm / 6371
-    const latRad = (lat * Math.PI) / 180
-    const lngRad = (lng * Math.PI) / 180
-
-    for (let i = 0; i <= points; i++) {
-      const bearing = (i * 360) / points
-      const bearingRad = (bearing * Math.PI) / 180
-      const lat2 = Math.asin(
-        Math.sin(latRad) * Math.cos(d) +
-        Math.cos(latRad) * Math.sin(d) * Math.cos(bearingRad)
-      )
-      const lng2 = lngRad + Math.atan2(
-        Math.sin(bearingRad) * Math.sin(d) * Math.cos(latRad),
-        Math.cos(d) - Math.sin(latRad) * Math.sin(lat2)
-      )
-      coords.push([(lng2 * 180) / Math.PI, (lat2 * 180) / Math.PI])
-    }
-
-    return {
-      type: 'Feature',
-      properties: {},
-      geometry: {
-        type: 'LineString',
-        coordinates: coords
-      }
-    }
-  }
 
   return (
     <div className="interactive-map-container">
@@ -460,7 +477,7 @@ export default function InteractiveMap({ onZoneClick, onMapReady, onShowInList }
       )}
       
       {/* Search Box - Top Left */}
-      <div className="map-search-box" ref={searchBoxRef}>
+      {showSearch && <div className="map-search-box" ref={searchBoxRef}>
         <input
           type="text"
           placeholder="🔍 Tìm KCN/CCN..."
@@ -486,10 +503,10 @@ export default function InteractiveMap({ onZoneClick, onMapReady, onShowInList }
             ))}
           </div>
         )}
-      </div>
+      </div>}
 
       {/* Radius Search - Top Right */}
-      <div className="map-radius-panel">
+      {showRadius && <div className="map-radius-panel">
         <div className="radius-input-group">
           <input
             type="number"
@@ -503,7 +520,7 @@ export default function InteractiveMap({ onZoneClick, onMapReady, onShowInList }
             📍
           </button>
         </div>
-      </div>
+      </div>}
 
       <div ref={mapContainer} className="map-canvas" />
     </div>

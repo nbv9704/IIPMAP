@@ -12,15 +12,7 @@ const ZonesRedirectClient = () => {
   }, [router])
 
   return (
-    <div
-      style={{
-        display: "flex",
-        justifyContent: "center",
-        alignItems: "center",
-        minHeight: "100vh",
-        background: "#f5f8ff",
-      }}
-    >
+    <div className="redirect-loading">
       <LoadingSpinner text="Loading zones..." size="medium" />
     </div>
   )

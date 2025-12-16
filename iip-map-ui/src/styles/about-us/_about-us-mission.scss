@@ -8,26 +8,39 @@
   height: 778px;
   background: linear-gradient(97.62deg, #0149BE 0%, #810CC4 100%);
   overflow: hidden;
+  padding-top: 60px;
+  
+  // Section title
+  h2.section-title {
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 700;
+    font-size: 32px;
+    color: #FFFFFF;
+    text-align: center;
+    margin: 0 0 -20px 0;
+    position: relative;
+    z-index: 10;
+  }
   
   .mission-content {
     position: relative;
     width: 1440px;
     height: 778px;
     margin: 0 auto;
-    left: 50%;
-    transform: translateX(-50%);
     
     // Title
     .mission-heading {
       position: absolute;
-      width: 194px;
+      width: auto;
       height: 22px;
-      left: 613px;
-      top: 157px;
+      left: 50%;
+      transform: translateX(-50%);
+      top: 70px;
       font-family: 'Montserrat', sans-serif;
       font-weight: 600;
       font-size: 18px;
       line-height: 22px;
+      text-align: center;
       color: #FFFFFF;
       z-index: 10;
     }
@@ -36,9 +49,10 @@
     .mission-description {
       position: absolute;
       width: 752px;
-      height: 54px;
-      left: 344px;
-      top: 211px;
+      height: auto;
+      left: 50%;
+      transform: translateX(-50%);
+      top: 110px;
       font-family: 'Montserrat', sans-serif;
       font-weight: 600;
       font-size: 15px;
@@ -54,7 +68,7 @@
       width: 928px;
       height: 985px;
       left: 256px;
-      top: 300px;
+      top: 260px;
       border: 3px solid #FFFFFF;
       border-radius: 50%;
       box-sizing: border-box;
@@ -102,7 +116,7 @@
       position: absolute;
       width: 100%;
       height: 100%;
-      top: 0;
+      top: -30px;
       left: 0;
       pointer-events: none;
       z-index: 3;

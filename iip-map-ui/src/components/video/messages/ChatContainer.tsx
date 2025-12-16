@@ -141,7 +141,7 @@ const ChatContainer = ({ conversation, conversationId }: ChatContainerProps) => 
               </button>
             </div>
             <div className="video-popup-content">
-              <p style={{ textAlign: 'center', padding: '40px', color: '#999' }}>
+              <p className="popup-empty-state">
                 {filesPopupTab === 'files' && getTranslation(currentLang, "video.noFiles")}
                 {filesPopupTab === 'media' && getTranslation(currentLang, "video.noMedia")}
                 {filesPopupTab === 'links' && getTranslation(currentLang, "video.noLinks")}
@@ -174,7 +174,7 @@ const ChatContainer = ({ conversation, conversationId }: ChatContainerProps) => 
                   </div>
                 </div>
               ) : (
-                <p style={{ textAlign: 'center', padding: '40px', color: '#999' }}>
+                <p className="popup-empty-state">
                   {getTranslation(currentLang, "video.noPinnedMessages")}
                 </p>
               )}

@@ -1,0 +1,121 @@
+// =============================================
+// LISTING CARD
+// =============================================
+
+.listing-card {
+  position: relative;
+  display: flex;
+  gap: 19px;
+  padding: 20px;
+  background: #FFFFFF;
+  border-radius: 10px;
+  box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.15);
+  transition: transform 0.2s, box-shadow 0.2s;
+
+  &:hover {
+    transform: translateY(-2px);
+    box-shadow: 0px 6px 15px rgba(0, 0, 0, 0.2);
+  }
+
+  &__image {
+    flex-shrink: 0;
+  }
+
+  &__img {
+    width: 150px;
+    height: 89px;
+    object-fit: cover;
+    border-radius: 10px;
+    box-shadow: 0px 0px 8px rgba(0, 0, 0, 0.25);
+  }
+
+  &__content {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  &__title {
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 800;
+    font-size: 13px;
+    line-height: 16px;
+    color: #0051CB;
+    margin: 0;
+  }
+
+  &__address {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 500;
+    font-size: 10px;
+    line-height: 12px;
+    color: #000000;
+
+    svg {
+      width: 15px;
+      height: 15px;
+      flex-shrink: 0;
+      color: #000000;
+    }
+  }
+
+  &__info-row {
+    display: flex;
+    gap: 63px;
+  }
+
+  &__info-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 500;
+    font-size: 10px;
+    line-height: 12px;
+    color: #000000;
+  }
+
+  &__info-icon {
+    width: 16px;
+    height: 16px;
+    flex-shrink: 0;
+    color: #000000;
+  }
+
+  &__actions {
+    position: absolute;
+    bottom: 20px;
+    right: 20px;
+    display: flex;
+    gap: 8px;
+  }
+
+  &__action-btn {
+    width: 15px;
+    height: 15px;
+    padding: 0;
+    border: none;
+    background: transparent;
+    cursor: pointer;
+    color: #000000;
+    transition: color 0.2s, transform 0.2s;
+
+    &:hover {
+      transform: scale(1.1);
+      color: #0051CB;
+    }
+
+    &.active {
+      color: #FFD700;
+    }
+
+    svg {
+      width: 100%;
+      height: 100%;
+    }
+  }
+}

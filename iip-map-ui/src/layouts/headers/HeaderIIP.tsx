@@ -46,10 +46,10 @@ const HeaderIIP = () => {
                </div>
                <nav className="nav-iip">
                   {/* Skeleton loader for menu */}
-                  <div style={{ width: '400px', height: '40px', background: '#f0f0f0', borderRadius: '4px' }} />
+                  <div className="skeleton-loader menu" />
                </nav>
                <div className="header-iip-right">
-                  <div style={{ width: '200px', height: '40px', background: '#f0f0f0', borderRadius: '4px' }} />
+                  <div className="skeleton-loader language" />
                </div>
             </div>
          </header>
@@ -95,15 +95,7 @@ const HeaderIIP = () => {
                      >
                         <span 
                            className="flag-icon"
-                           style={{
-                              backgroundImage: `url(https://flagcdn.com/w40/${lang.flagCode}.png)`,
-                              backgroundSize: 'cover',
-                              backgroundPosition: 'center',
-                              width: '24px',
-                              height: '24px',
-                              display: 'block',
-                              borderRadius: '50%'
-                           }}
+                           style={{ backgroundImage: `url(https://flagcdn.com/w40/${lang.flagCode}.png)` }}
                         />
                      </button>
                   ))}
