@@ -38,19 +38,36 @@ const NewsArea = ({ category }: NewsAreaProps = {}) => {
    const USE_MOCK_FEATURED = !apiFeatured || errorFeatured
    const USE_MOCK_MOST_READ = !apiMostRead || errorMostRead
    
-   // ✅ Transform API data (when backend ready)
+   // ✅ Transform API data to match frontend format
    const transformApiToNews = (news: typeof apiFeatured) => {
      if (!news) return []
-     return news.map(n => ({
-       id: parseInt(n.id) || 0,
-       title: n.title,
-       image: n.thumbnail || n.images?.[0] || "/assets/images/listing/img_01.jpg",
-       date: new Date(n.publishedAt).toLocaleDateString('vi-VN'),
-       excerpt: n.excerpt,
-       category: n.category,
-       likes: n.likes,
-       comments: n.comments,
-     }))
+     return news.map(n => {
+       // Fix image URL: backend returns filename, need to construct full URL
+       let imageUrl = "/assets/images/listing/img_01.jpg" // default fallback
+       if (n.image) {
+         // If image is already a full URL (http/https), use it as-is
+         if (n.image.startsWith('http://') || n.image.startsWith('https://')) {
+           imageUrl = n.image
+         } 
+         // If it's a filename, construct the full URL to backend uploads folder
+         else if (n.image.includes('.')) {
+           // Backend serves static files from wwwroot/uploads/
+           const baseUrl = process.env.NEXT_PUBLIC_API_BASE_URL?.replace('/api', '') || 'https://localhost:44304'
+           imageUrl = `${baseUrl}/uploads/${n.image}`
+         }
+       }
+       
+       return {
+         id: parseInt(n.id, 16) || 0, // Convert GUID to number for frontend
+         title: n.title,
+         image: imageUrl,
+         date: n.approvedTime ? new Date(n.approvedTime).toLocaleDateString('vi-VN') : new Date().toLocaleDateString('vi-VN'),
+         excerpt: n.subContent || "",
+         category: n.categoryCode || "",
+         likes: 0, // Backend doesn't have likes yet
+         comments: 0, // Backend doesn't have comment count in list
+       }
+     })
    }
    
    // ✅ Select data to display

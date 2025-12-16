@@ -11,6 +11,7 @@ import { fetchNews, fetchNewsBySlug, fetchFeaturedNews, fetchNewsCategories } fr
  */
 interface UseNewsOptions extends NewsQueryParams {
   enabled?: boolean // Auto-fetch on mount
+  languageCode?: string // Language code (vi, en, etc.)
 }
 
 /**
@@ -46,9 +47,8 @@ export function useNews(options: UseNewsOptions = {}): UseNewsResult {
     pageSize = 10,
     search,
     category,
-    tags,
-    featured,
     sortBy,
+    languageCode = 'vi',
     enabled = true,
   } = options
 
@@ -70,27 +70,28 @@ export function useNews(options: UseNewsOptions = {}): UseNewsResult {
       const params: NewsQueryParams = {
         page,
         pageSize,
-        search,
-        category,
-        tags,
-        featured,
+        keyword: search,
+        categoryCode: category,
         sortBy,
+        languageCode,
       }
 
       const data = await fetchNews(params)
       
-      setNews(data.data)
-      setTotal(data.total)
-      setCurrentPage(data.page)
-      setTotalPages(data.totalPages)
-      setHasMore(data.hasMore)
+      // Backend returns PagedResultDto<T> with items and totalCount
+      setNews(data.items)
+      setTotal(data.totalCount)
+      setCurrentPage(page)
+      const calculatedTotalPages = Math.ceil(data.totalCount / pageSize)
+      setTotalPages(calculatedTotalPages)
+      setHasMore(page < calculatedTotalPages)
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to fetch news")
       console.error("Error in useNews:", err)
     } finally {
       setIsLoading(false)
     }
-  }, [page, pageSize, search, category, tags, featured, sortBy, enabled])
+  }, [page, pageSize, search, category, sortBy, languageCode, enabled])
 
   useEffect(() => {
     fetchNewsData()

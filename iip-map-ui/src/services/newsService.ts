@@ -77,17 +77,14 @@ export const fetchNews = async (params: NewsQueryParams = {}): Promise<Paginated
   const baseUrl = getBaseUrl()
   const useExternal = NEWS_SERVICE_CONFIG.USE_EXTERNAL_API
   
-  // Build query string
+  // Build query string matching backend PublicNewsListInput
   const queryParams = new URLSearchParams()
   if (params.page) queryParams.append("page", params.page.toString())
   if (params.pageSize) queryParams.append("pageSize", params.pageSize.toString())
-  if (params.search) queryParams.append("search", params.search)
-  if (params.category) queryParams.append("category", params.category)
-  if (params.featured !== undefined) queryParams.append("featured", params.featured.toString())
+  if (params.keyword) queryParams.append("keyword", params.keyword)
+  if (params.categoryCode) queryParams.append("categoryCode", params.categoryCode)
   if (params.sortBy) queryParams.append("sortBy", params.sortBy)
-  if (params.tags && params.tags.length > 0) {
-    params.tags.forEach(tag => queryParams.append("tags", tag))
-  }
+  if (params.languageCode) queryParams.append("languageCode", params.languageCode)
 
   const endpoint = `${baseUrl}/news?${queryParams.toString()}`
   logApiCall(endpoint, useExternal)
@@ -106,6 +103,7 @@ export const fetchNews = async (params: NewsQueryParams = {}): Promise<Paginated
     }
 
     const data = await response.json()
+    // Backend returns PagedResultDto<T> with items and totalCount
     return data as PaginatedNewsResponse
   } catch (error) {
     console.error("❌ [NewsService] Error fetching news:", error)

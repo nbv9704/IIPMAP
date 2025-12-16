@@ -1,0 +1,21 @@
+// =============================================
+// LISTINGS GRID
+// =============================================
+
+.listings-content {
+  padding: 50px 0 80px;
+  background: #FFFFFF;
+}
+
+.listings-container {
+  max-width: 1313px;
+  margin: 0 auto;
+  padding: 0 20px;
+}
+
+.listings-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 30px 45px;
+  margin-bottom: 60px;
+}

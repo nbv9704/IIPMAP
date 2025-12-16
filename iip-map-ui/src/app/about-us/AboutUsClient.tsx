@@ -3,13 +3,14 @@
 // ============================================
 "use client"
 import "@/styles/about-us.scss"
+import "@/styles/services.scss"
 import HeroSection from "@/components/about-us/HeroSection"
 import IntroSection from "@/components/about-us/IntroSection"
 import MissionSection from "@/components/about-us/MissionSection"
 import CustomersSection from "@/components/about-us/CustomersSection"
 import PartnersSection from "@/components/about-us/PartnersSection"
 import WhyChooseSection from "@/components/about-us/WhyChooseSection"
-import ContactSection from "@/components/about-us/ContactSection"
+import ContactForm from "@/components/services/ContactForm"
 
 // ============================================
 // COMPONENT: AboutUsClient
@@ -24,7 +25,7 @@ const AboutUsClient = () => {
       <CustomersSection />
       <PartnersSection />
       <WhyChooseSection />
-      <ContactSection />
+      <ContactForm />
     </div>
   )
 }

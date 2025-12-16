@@ -1,70 +1,54 @@
 // ============================================
 // NEWS API TYPES
 // ============================================
-// Following VNG004's pattern for API types
+// Matching backend DTOs from admin.iipmap.Application.Contracts/News/Public
 
 export interface NewsDto {
   id: string;
+  image?: string;
   title: string;
-  slug: string;
-  excerpt?: string;
-  content: string;
-  category: string;
-  categorySlug?: string;
-  author?: string;
-  authorId?: string;
-  thumbnail?: string;
-  images?: string[];
-  tags?: string[];
-  views: number;
-  likes: number;
-  comments: number;
-  isFeatured?: boolean;
-  isPublished?: boolean;
-  publishedAt: string;
-  createdAt: string;
-  updatedAt?: string;
+  subContent?: string;
+  content?: string;
+  description?: string;
+  keywords?: string;
+  pageTitle?: string;
+  approvedTime?: string;
+  code: string;
+  viewCount: number;
+  categoryCode?: string;
+  categoryName?: string;
 }
 
 export interface NewsCategoryDto {
   id: string;
-  name: string;
-  slug: string;
-  description?: string;
-  newsCount?: number;
+  code: string;
+  name?: string;
 }
 
 export interface NewsCommentDto {
   id: string;
   newsId: string;
-  userId: string;
-  userName?: string;
-  userAvatar?: string;
+  userName: string;
   content: string;
-  likes: number;
-  replies?: NewsCommentDto[];
-  createdAt: string;
-  updatedAt?: string;
+  status: number;
+  creationTime: string;
 }
 
-// Query params
+// Query params matching backend PublicNewsListInput
 export interface NewsQueryParams {
-  top?: number;
-  skip?: number;
+  languageCode?: string;
+  categoryCode?: string;
+  sortBy?: string;
+  keyword?: string;
   page?: number;
   pageSize?: number;
+  // Legacy support
   search?: string;
   category?: string;
-  tags?: string[];
-  featured?: boolean;
-  sortBy?: "latest" | "popular" | "trending";
 }
 
+// Backend returns PagedResultDto<T>
 export interface PaginatedNewsResponse {
-  data: NewsDto[];
-  total: number;
-  page: number;
-  pageSize: number;
-  totalPages: number;
-  hasMore: boolean;
+  items: NewsDto[];
+  totalCount: number;
 }
