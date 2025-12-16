@@ -13,7 +13,7 @@ const WhyChooseSection = () => {
           {WHY_CHOOSE_DATA.map((item) => (
             <div key={item.id} className={`why-circle circle-${item.id}`}>
               <div className="flip-card-inner">
-                {/* Front - Image */}
+                {/* Front - Image Only */}
                 <div className="flip-card-front">
                   <Image
                     src={item.image}
@@ -21,16 +21,12 @@ const WhyChooseSection = () => {
                     fill
                     style={{ objectFit: 'cover' }}
                   />
-                  <div className="front-overlay">
-                    <h3>{item.title}</h3>
-                  </div>
                 </div>
                 
-                {/* Back - Text */}
+                {/* Back - Title */}
                 <div className="flip-card-back">
                   <div className="back-content">
                     <h3>{item.title}</h3>
-                    <p>{item.description}</p>
                   </div>
                 </div>
               </div>
