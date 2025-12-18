@@ -6,6 +6,7 @@ import { newsApiSlice } from "./slice/newsApiSlice";
 import { menuApiSlice } from "./slice/menuApiSlice";
 import { bannerApiSlice } from "./slice/bannerApiSlice";
 import { commentApiSlice } from "./slice/commentApiSlice";
+import { bookingApiSlice } from "./slice/bookingApiSlice";
 
 export const store = configureStore({
   reducer: rootReducer,
@@ -16,7 +17,8 @@ export const store = configureStore({
       newsApiSlice.middleware,
       menuApiSlice.middleware,
       bannerApiSlice.middleware,
-      commentApiSlice.middleware
+      commentApiSlice.middleware,
+      bookingApiSlice.middleware
     ),
 });
 export type RootState = ReturnType<typeof store.getState>;

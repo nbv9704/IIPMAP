@@ -14,7 +14,10 @@ import { useParams, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import NewsCard from "./NewsCard";
 import LoadingSpinner from "../common/LoadingSpinner";
-import { useCreateCommentMutation, useGetCommentsByNewsIdQuery } from "@/redux/slice/commentApiSlice";
+import {
+  useCreateCommentMutation,
+  useGetCommentsByNewsIdQuery,
+} from "@/redux/slice/commentApiSlice";
 import { toast } from "react-toastify";
 
 interface Comment {
@@ -79,7 +82,6 @@ const NewsDetailArea = () => {
   };
 
   const handleCommentSubmit = async () => {
-
     try {
       await createComment({
         newsId: id,
@@ -105,7 +107,7 @@ const NewsDetailArea = () => {
 
   if (isLoading || isFetching) {
     return (
-      <div className="tw-w-full tw-min-h-screen tw-flex tw-items-center tw-justify-center tw-bg-white">
+      <div className="w-full min-h-screen flex items-center justify-center bg-white">
         <LoadingSpinner />
       </div>
     );
@@ -229,17 +231,17 @@ const NewsDetailArea = () => {
       </div>
 
       {/* Related news */}
-      <div className="tw-pt-[40px] tw-px-[80px] tw-pb-[50px]">
-        <div className="tw-font-extrabold tw-text-xl tw-leading-snug tw-text-[#0051cb] tw-m-0">
+      <div className="pt-[40px] px-[80px] pb-[50px]">
+        <div className="font-extrabold text-xl leading-snug text-[#0051cb] m-0">
           <p>{getTranslation(currentLang, "news.relatedNews")}</p>
         </div>
 
         {rnLoading || rnIsFetching ? (
-          <div className="tw-flex tw-justify-center tw-items-center">
+          <div className="flex justify-center items-center">
             <LoadingSpinner />
           </div>
         ) : (
-          <div className="tw-grid tw-grid-cols-1 sm:tw-grid-cols-2 lg:tw-grid-cols-3 tw-gap-8 tw-mb-12">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8 mb-12">
             {relatedNews?.items.map((item) => (
               <NewsCard
                 key={item.id}

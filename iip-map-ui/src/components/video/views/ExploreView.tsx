@@ -36,20 +36,45 @@ const ExploreView = ({ section }: ExploreViewProps) => {
   const USE_MOCK_FEATURED = !apiFeatured || errorFeatured
   const USE_MOCK_DAILY = !apiDaily || errorDaily
   
-  // ✅ Transform API data to VideoCardItemProps format (when backend ready)
-  const transformApiToCard = (videos: typeof apiFeatured): VideoCardItemProps[] => {
-    if (!videos) return []
-    return videos.map(v => ({
-      id: parseInt(v.id) || 0,
+  // ✅ Transform API data (when backend ready)
+  // ✅ Transform API data (when backend ready)
+  // const transformApiToCard = (videos: typeof apiFeatured): VideoCardItemProps[] => {
+  //   if (!videos) return []
+  //   return videos.map(v => ({
+  //     id: parseInt(v.id) || 0,
+  //     title: v.title,
+  //     location: v.location || "",
+  //     thumbnail: v.thumbnailUrl || v.videoUrl,
+  //     badge: v.isFeatured ? "Xu huong" : "Moi",
+  //     views: `${Math.floor(v.views / 1000)}k`,
+  //     duration: `00:${v.duration.toString().padStart(2, "0")}`,
+  //     author: v.title,
+  //   }))
+  // }
+
+  const transformApiToCard = (apiData: any): VideoCardItemProps[] => {
+    if (!apiData) return [];
+
+    // 👇 lấy đúng mảng video từ response
+    const videos = Array.isArray(apiData)
+      ? apiData
+      : apiData.items || apiData.data || [];
+
+    if (!Array.isArray(videos)) return [];
+
+    return videos.map((v: any) => ({
+      id: Number(v.id) || 0,
       title: v.title,
       location: v.location || "",
-      thumbnail: v.thumbnailUrl || v.videoUrl,
-      badge: v.isFeatured ? "Xu huong" : "Moi",
-      views: `${Math.floor(v.views / 1000)}k`,
-      duration: `00:${v.duration.toString().padStart(2, "0")}`,
-    }))
-  }
-  
+      thumbnail: v.thumbnailUrl || v.videoUrl || "",
+      badge: v.isFeatured ? "Xu hướng" : "Mới",
+      views: v.views ? `${Math.floor(v.views / 1000)}k` : "0",
+      duration: v.duration
+        ? `00:${String(v.duration).padStart(2, "0")}`
+        : "00:00",
+      author: v.title,
+    }));
+  };
   // ✅ Select data to display
   const featuredVideos: VideoCardItemProps[] = USE_MOCK_FEATURED 
     ? mockFeatured 
