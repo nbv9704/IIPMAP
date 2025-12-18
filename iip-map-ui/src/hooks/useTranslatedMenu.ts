@@ -6,9 +6,6 @@ import { useLanguage } from "@/hooks/useLanguage";
 import { getTranslation } from "@/utils/translations";
 import { useGetMenusQuery } from "@/redux/slice/menuApiSlice";
 
-// ============================================
-// TYPES
-// ============================================
 interface SubMenuItem {
   title: string;
   link: string;
@@ -22,37 +19,37 @@ interface TranslatedMenuItem {
   sub_menus?: SubMenuItem[];
 }
 
-// ============================================
-// HOOK: useTranslatedMenu
-// ============================================
-/**
- * Custom hook for managing translated menu items
- * Automatically updates menu translations when language changes
- * 
- * @returns Object containing translated menu data
- */
+
 export const useTranslatedMenu = () => {
-  // ========== Hooks ==========
   const { currentLang } = useLanguage();
 
-  const { data: menuApi } = useGetMenusQuery({
-    // CategoryType: 1,
+  const { data: menuNew } = useGetMenusQuery({
+    CategoryType: 1,
     // GetChildren: true,
-    // LanguageCode: currentLang,
+    LanguageCode: currentLang,
     // SortOrder: 0,
+  });
+  const { data: menuListing } = useGetMenusQuery({
+    CategoryType: 3,
+    LanguageCode: currentLang,
   });
 
   // ========== State ==========
   const [menuData, setMenuData] = useState<TranslatedMenuItem[]>([]);
 
-  // ========== Effects ==========
-  // Update menuData whenever currentLang changes
   useEffect(() => {
-    const qnaSubMenus: SubMenuItem[] =
-      menuApi?.map((item) => ({
+    const newSubMenus: SubMenuItem[] =
+      menuNew?.map((item) => ({
         title: item.currentLanguageName,
         link: `/news/${item.code}`,
       })) || [];
+
+    const listingSubMenus: SubMenuItem[] =
+      menuListing?.map((item) => ({
+        title: item.currentLanguageName,
+        link: `/listings/${item.code}`,
+      })) || [];
+
     const newMenuData: TranslatedMenuItem[] = [
       {
         id: 2,
@@ -62,9 +59,10 @@ export const useTranslatedMenu = () => {
       },
       {
         id: 3,
-        has_dropdown: false,
+        has_dropdown: true,
         title: getTranslation(currentLang, "menu.listings"),
         link: "/listings",
+        sub_menus: listingSubMenus,
       },
       {
         id: 4,
@@ -77,7 +75,7 @@ export const useTranslatedMenu = () => {
         has_dropdown: true,
         title: getTranslation(currentLang, "menu.qna"),
         link: "/news",
-        sub_menus: qnaSubMenus,
+        sub_menus: newSubMenus,
       },
       {
         id: 6,
@@ -92,8 +90,9 @@ export const useTranslatedMenu = () => {
         link: "/services",
       },
     ];
+
     setMenuData(newMenuData);
-  }, [currentLang]);
+  }, [currentLang, menuNew, menuListing]);
 
   return { menuData, currentLang };
 };

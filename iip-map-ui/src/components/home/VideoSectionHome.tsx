@@ -1,17 +1,17 @@
-"use client"
+"use client";
 
 // ============================================
 // IMPORTS
 // ============================================
-import { useState, useCallback, useMemo } from "react"
-import Link from "next/link"
-import { useLanguage } from "@/hooks/useLanguage"
-import { getTranslation } from "@/utils/translations"
-import VideoCardItem from "@/components/video/VideoCardItem"
-import { HiChevronLeft, HiChevronRight } from "react-icons/hi2"
-import { VIDEO_DATA, VIDEOS_PER_PAGE } from "@/constants"
-import { useGetFeaturedVideosQuery } from "@/redux/slice/videoApiSlice"
-import { VideoCardItemProps } from "@/components/video/VideoCardItem"
+import { useState, useCallback, useMemo } from "react";
+import Link from "next/link";
+import { useLanguage } from "@/hooks/useLanguage";
+import { getTranslation } from "@/utils/translations";
+import VideoCardItem from "@/components/video/VideoCardItem";
+import { HiChevronLeft, HiChevronRight } from "react-icons/hi2";
+import { VIDEO_DATA, VIDEOS_PER_PAGE } from "@/constants";
+import { useGetFeaturedVideosQuery } from "@/redux/slice/videoApiSlice";
+import { VideoCardItemProps } from "@/components/video/VideoCardItem";
 
 // ============================================
 // COMPONENT
@@ -20,79 +20,118 @@ function VideoSectionHome() {
   // ============================================
   // STATE & HOOKS
   // ============================================
-  const { currentLang } = useLanguage()
-  const [videoPage, setVideoPage] = useState(0)
-  const [isAnimating, setIsAnimating] = useState(false)
-  const [slideDirection, setSlideDirection] = useState<"left" | "right">("right")
+  const { currentLang } = useLanguage();
+  const [videoPage, setVideoPage] = useState(0);
+  const [isAnimating, setIsAnimating] = useState(false);
+  const [slideDirection, setSlideDirection] = useState<"left" | "right">(
+    "right"
+  );
 
   // ✅ RTK Query API call (following VNG004's pattern)
-  const { data: apiFeatured, error: errorFeatured } = useGetFeaturedVideosQuery(8)
-  
+  const { data: apiFeatured, error: errorFeatured } =
+    useGetFeaturedVideosQuery(8);
+
   // ✅ Mock data fallback (for testing phase)
-  const mockVideos = VIDEO_DATA
-  
+  const mockVideos = VIDEO_DATA;
+
   // ✅ Determine data source
-  const USE_MOCK = !apiFeatured || errorFeatured
-  
+  const USE_MOCK = !apiFeatured || errorFeatured;
+
   // ✅ Transform API data (when backend ready)
-  const transformApiToCard = (videos: typeof apiFeatured): VideoCardItemProps[] => {
-    if (!videos) return []
-    return videos.map(v => ({
-      id: parseInt(v.id) || 0,
+  // ✅ Transform API data (when backend ready)
+  // const transformApiToCard = (videos: typeof apiFeatured): VideoCardItemProps[] => {
+  //   if (!videos) return []
+  //   return videos.map(v => ({
+  //     id: parseInt(v.id) || 0,
+  //     title: v.title,
+  //     location: v.location || "",
+  //     thumbnail: v.thumbnailUrl || v.videoUrl,
+  //     badge: v.isFeatured ? "Xu huong" : "Moi",
+  //     views: `${Math.floor(v.views / 1000)}k`,
+  //     duration: `00:${v.duration.toString().padStart(2, "0")}`,
+  //     author: v.title,
+  //   }))
+  // }
+
+  const transformApiToCard = (apiData: any): VideoCardItemProps[] => {
+    if (!apiData) return [];
+
+    // 👇 lấy đúng mảng video từ response
+    const videos = Array.isArray(apiData)
+      ? apiData
+      : apiData.items || apiData.data || [];
+
+    if (!Array.isArray(videos)) return [];
+
+    return videos.map((v: any) => ({
+      id: Number(v.id) || 0,
       title: v.title,
       location: v.location || "",
-      thumbnail: v.thumbnailUrl || v.videoUrl,
-      badge: v.isFeatured ? "Xu huong" : "Moi",
-      views: `${Math.floor(v.views / 1000)}k`,
-      duration: `00:${v.duration.toString().padStart(2, "0")}`,
+      thumbnail: v.thumbnailUrl || v.videoUrl || "",
+      badge: v.isFeatured ? "Xu hướng" : "Mới",
+      views: v.views ? `${Math.floor(v.views / 1000)}k` : "0",
+      duration: v.duration
+        ? `00:${String(v.duration).padStart(2, "0")}`
+        : "00:00",
       author: v.title,
-    }))
-  }
-  
-  // ✅ Select data to display
-  const videos = USE_MOCK ? mockVideos : transformApiToCard(apiFeatured)
-  const videosPerPage = VIDEOS_PER_PAGE
-  
-  // 🔍 Debug logging
-  console.log("🎬 VideoSectionHome - Using:", USE_MOCK ? "📦 Mock" : "🌐 API")
-  const totalPages = useMemo(() => Math.ceil(videos.length / videosPerPage), [videos.length, videosPerPage])
-  const currentVideos = useMemo(
-    () => videos.slice(videoPage * videosPerPage, (videoPage + 1) * videosPerPage),
-    [videos, videoPage, videosPerPage]
-  )
+    }));
+  };
 
-  const handleVideoPageChange = useCallback((direction: "prev" | "next") => {
-    if (isAnimating) return
-    setIsAnimating(true)
-    setSlideDirection(direction === "next" ? "right" : "left")
-    
-    setTimeout(() => {
-      if (direction === "next") {
-        setVideoPage((prev) => (prev + 1) % totalPages)
-      } else {
-        setVideoPage((prev) => (prev - 1 + totalPages) % totalPages)
-      }
-      setIsAnimating(false)
-    }, 300)
-  }, [isAnimating, totalPages])
+  // ✅ Select data to display
+  const videos = USE_MOCK ? mockVideos : transformApiToCard(apiFeatured);
+  const videosPerPage = VIDEOS_PER_PAGE;
+
+  // 🔍 Debug logging
+  console.log("🎬 VideoSectionHome - Using:", USE_MOCK ? "📦 Mock" : "🌐 API");
+  const totalPages = useMemo(
+    () => Math.ceil(videos.length / videosPerPage),
+    [videos.length, videosPerPage]
+  );
+  const currentVideos = useMemo(
+    () =>
+      videos.slice(videoPage * videosPerPage, (videoPage + 1) * videosPerPage),
+    [videos, videoPage, videosPerPage]
+  );
+
+  const handleVideoPageChange = useCallback(
+    (direction: "prev" | "next") => {
+      if (isAnimating) return;
+      setIsAnimating(true);
+      setSlideDirection(direction === "next" ? "right" : "left");
+
+      setTimeout(() => {
+        if (direction === "next") {
+          setVideoPage((prev) => (prev + 1) % totalPages);
+        } else {
+          setVideoPage((prev) => (prev - 1 + totalPages) % totalPages);
+        }
+        setIsAnimating(false);
+      }, 300);
+    },
+    [isAnimating, totalPages]
+  );
 
   return (
     <section className="video-section-home">
       <header className="video-section-home-header">
-        <h2>{getTranslation(currentLang, 'home.video.title')}</h2>
+        <h2>{getTranslation(currentLang, "home.video.title")}</h2>
         <Link href="/video" className="video-section-home-link">
-          {getTranslation(currentLang, 'home.video.viewMore')} →
+          {getTranslation(currentLang, "home.video.viewMore")} →
         </Link>
       </header>
       <div className="video-carousel-wrapper">
-        <button 
-          className="video-carousel-btn video-carousel-btn--prev" 
+        <button
+          className="video-carousel-btn video-carousel-btn--prev"
           onClick={() => handleVideoPageChange("prev")}
           aria-label="Previous page"
         >
           <HiChevronLeft />
         </button>
-        <div className={`video-cards-home ${isAnimating ? `slide-out-${slideDirection}` : "slide-in"}`}>
+        <div
+          className={`video-cards-home ${
+            isAnimating ? `slide-out-${slideDirection}` : "slide-in"
+          }`}
+        >
           {currentVideos.map((video) => (
             <VideoCardItem
               key={video.id}
@@ -107,8 +146,8 @@ function VideoSectionHome() {
             />
           ))}
         </div>
-        <button 
-          className="video-carousel-btn video-carousel-btn--next" 
+        <button
+          className="video-carousel-btn video-carousel-btn--next"
           onClick={() => handleVideoPageChange("next")}
           aria-label="Next page"
         >
@@ -119,15 +158,17 @@ function VideoSectionHome() {
         {Array.from({ length: totalPages }).map((_, index) => (
           <button
             key={index}
-            className={`video-carousel-dot ${videoPage === index ? "active" : ""}`}
+            className={`video-carousel-dot ${
+              videoPage === index ? "active" : ""
+            }`}
             onClick={() => {
               if (!isAnimating) {
-                setSlideDirection(index > videoPage ? "right" : "left")
-                setIsAnimating(true)
+                setSlideDirection(index > videoPage ? "right" : "left");
+                setIsAnimating(true);
                 setTimeout(() => {
-                  setVideoPage(index)
-                  setIsAnimating(false)
-                }, 300)
+                  setVideoPage(index);
+                  setIsAnimating(false);
+                }, 300);
               }
             }}
             aria-label={`Go to page ${index + 1}`}
@@ -135,7 +176,7 @@ function VideoSectionHome() {
         ))}
       </div>
     </section>
-  )
+  );
 }
 
-export default VideoSectionHome
+export default VideoSectionHome;
