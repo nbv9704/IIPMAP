@@ -4,7 +4,7 @@ import { useState, useEffect, useRef } from "react"
 
 // Vị trí chính xác đã được điều chỉnh thủ công
 const POSITIONS = {
-  1: { left: 268, top: 577 },   // Tìm kiếm nhà đầu tư (left)
+  1: { left: 270, top: 577 },   // Tìm kiếm nhà đầu tư (left)
   2: { left: 464, top: 320 },   // Tư vấn đầu tư (top-left)
   3: { left: 949, top: 318 },   // Cầu nối các bên (top-right)
   4: { left: 1142, top: 579 }   // Cung cấp thông tin (right)
@@ -193,28 +193,28 @@ const MissionSection = () => {
               {/* Path 1: Tìm kiếm nhà đầu tư */}
               <path 
                 id="path1" 
-                d="M 240 689 A 200 200 0 0 1 302 531"
+                d="M 245 700 A 200 200 1 0 1 305 520"
                 fill="none"
               />
               
               {/* Path 2: Tư vấn đầu tư */}
               <path 
                 id="path2" 
-                d="M 396 414 A 200 200 0 0 1 560 322" 
+                d="M 400 405 A 200 200 0 0 1 540 305" 
                 fill="none"
               />
               
               {/* Path 3: Cầu nối các bên */}
               <path 
                 id="path3" 
-                d="M 896 312 A 200 200 0 0 1 1031 396" 
+                d="M 920 312 A 200 200 0 0 1 1025 380" 
                 fill="none"
               />
               
               {/* Path 4: Cung cấp thông tin */}
               <path 
                 id="path4" 
-                d="M 1140 531 A 200 200 0 0 1 1204 689" 
+                d="M 1150 531 A 200 200 0 0 1 1200 690" 
                 fill="none"
               />
             </defs>

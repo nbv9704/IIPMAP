@@ -3,8 +3,10 @@
 // =============================================
 
 .about-customers-section {
+  position: relative;
   padding: $spacing-3xl 0;
   background: linear-gradient(180deg, #ffffff 0%, #f7f9ff 100%);
+  z-index: 10; // Đẩy lên trên để đè lên nửa dưới của ellipse
 
   .customers-content {
     max-width: $container-max-width;
