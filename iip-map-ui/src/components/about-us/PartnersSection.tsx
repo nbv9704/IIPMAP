@@ -1,41 +1,55 @@
-"use client"
+"use client";
+import { Banner } from "@/types/banner";
 
-import Image from "next/image"
-import { PARTNERS_DATA } from "@/constants"
+const PartnersSection = ({ data }: { data: Banner[] }) => {
+  const IMAGE_BASE_URL = process.env.NEXT_PUBLIC_IMG_BASE_URL;
 
-const PartnersSection = () => {
+  const images =
+    data && data.length > 0
+      ? (() => {
+          const dynamic = data[0].dynamics?.[0];
+
+          if (!dynamic) return [];
+
+          let parsedImages: string[] = [];
+
+          if (typeof dynamic.images === "string") {
+            try {
+              parsedImages = JSON.parse(dynamic.images);
+            } catch (e) {
+              console.error("Images JSON parse error:", e);
+            }
+          }
+
+          return parsedImages;
+        })()
+      : [];
   return (
     <section className="about-partners-section">
       <div className="partners-content">
         <h2 className="section-title">Đối tác</h2>
         <div className="partners-slider">
           <div className="partners-track">
-            {[...PARTNERS_DATA, ...PARTNERS_DATA, ...PARTNERS_DATA].map((partner, index) => {
-              const logoSrc = partner.logo?.startsWith("/")
-                ? partner.logo
-                : `/company/${partner.logo}`
+            {[...images, ...images, ...images].map((img, index) => {
+              const imgUrl = `${IMAGE_BASE_URL}/${img}`;
 
               return (
-                <div key={`${partner.name}-${index}`} className="partner-logo">
-                  {partner.logo ? (
-                    <Image
-                      src={logoSrc}
-                      alt={partner.name}
-                      width={200}
-                      height={80}
-                      style={{ objectFit: "contain", height: "100%", width: "auto" }}
-                    />
-                  ) : (
-                    <div className="partner-placeholder">{partner.name}</div>
-                  )}
+                <div key={index} className="partner-logo">
+                  <img
+                    src={imgUrl}
+                    alt={`partner-${index}`}
+                    width={140}
+                    height={60}
+                    style={{ objectFit: "contain" }}
+                  />
                 </div>
-              )
+              );
             })}
           </div>
         </div>
       </div>
     </section>
-  )
-}
+  );
+};
 
-export default PartnersSection
+export default PartnersSection;

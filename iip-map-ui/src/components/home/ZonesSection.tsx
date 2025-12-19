@@ -8,7 +8,7 @@ import dynamic from "next/dynamic";
 
 const InteractiveMap = dynamic(() => import("./InteractiveMap"), {
   ssr: false,
-  loading: () => <div className="map-loading">Đang tải bản đồ...</div>
+  loading: () => <div className="map-loading">Đang tải bản đồ...</div>,
 });
 import { useLanguage } from "@/hooks/useLanguage";
 import { getTranslation } from "@/utils/translations";
@@ -30,20 +30,34 @@ import { filterZones } from "@/utils/zoneFilters";
 function ZonesSection() {
   const { currentLang } = useLanguage();
   const searchParams = useSearchParams();
-  const mapFlyToRef = useRef<((coordinates: [number, number], name: string, address: string) => void) | null>(null);
+  const mapFlyToRef = useRef<
+    | ((coordinates: [number, number], name: string, address: string) => void)
+    | null
+  >(null);
   const zoneCardsRef = useRef<{ [key: string]: HTMLDivElement | null }>({});
-  
+
   // Initialize from URL params
   const [activeZoneTab, setActiveZoneTab] = useState<"ALL" | "KCN" | "CCN">(
     (searchParams.get("kind") as "ALL" | "KCN" | "CCN") || "ALL"
   );
-  const [selectedProvince, setSelectedProvince] = useState(searchParams.get("province") || "");
-  const [selectedArea, setSelectedArea] = useState(searchParams.get("area") || "");
-  const [selectedPrice, setSelectedPrice] = useState(searchParams.get("price") || "");
+  const [selectedProvince, setSelectedProvince] = useState(
+    searchParams.get("province") || ""
+  );
+  const [selectedArea, setSelectedArea] = useState(
+    searchParams.get("area") || ""
+  );
+  const [selectedPrice, setSelectedPrice] = useState(
+    searchParams.get("price") || ""
+  );
   const [highlightedZone, setHighlightedZone] = useState<string | null>(null);
-  
+
   // Fetch zones từ API
-  const { zones: rawZones, total, isLoading, error } = useZones({
+  const {
+    zones: rawZones,
+    total,
+    isLoading,
+    error,
+  } = useZones({
     kind: activeZoneTab,
     province: selectedProvince,
     limit: 100, // Hiển thị 100 zones (có thể tăng thêm nếu cần)
@@ -64,18 +78,21 @@ function ZonesSection() {
   // Update URL when filters change
   useEffect(() => {
     const params = new URLSearchParams();
-    
+
     if (activeZoneTab !== "ALL") params.set("kind", activeZoneTab);
-    if (selectedProvince && selectedProvince !== "Địa điểm") params.set("province", selectedProvince);
-    if (selectedArea && selectedArea !== "Quy mô") params.set("area", selectedArea);
-    if (selectedPrice && selectedPrice !== "Giá thuê") params.set("price", selectedPrice);
-    
+    if (selectedProvince && selectedProvince !== "Địa điểm")
+      params.set("province", selectedProvince);
+    if (selectedArea && selectedArea !== "Quy mô")
+      params.set("area", selectedArea);
+    if (selectedPrice && selectedPrice !== "Giá thuê")
+      params.set("price", selectedPrice);
+
     const queryString = params.toString();
-    
+
     // Chỉ thêm #zones khi có filter, nếu không có filter thì giữ URL gốc "/"
     const hasFilters = queryString.length > 0;
     const newUrl = hasFilters ? `/?${queryString}#zones` : "/";
-    
+
     // Update URL without page reload
     window.history.replaceState({}, "", newUrl);
   }, [activeZoneTab, selectedProvince, selectedArea, selectedPrice]);
@@ -106,31 +123,35 @@ function ZonesSection() {
    * Show zone in list by adjusting filters and scrolling to it
    * Called from map when user clicks on a zone marker
    */
-  const handleShowInList = (zoneCode: string, zoneKind: string, zoneProvince: string) => {
-    console.log('🎯 Show in list:', zoneCode, zoneKind, zoneProvince);
-    
+  const handleShowInList = (
+    zoneCode: string,
+    zoneKind: string,
+    zoneProvince: string
+  ) => {
+    console.log("🎯 Show in list:", zoneCode, zoneKind, zoneProvince);
+
     // Check if zone is in current list
-    const isInCurrentList = zones.some(z => z.code === zoneCode);
-    
+    const isInCurrentList = zones.some((z) => z.code === zoneCode);
+
     if (isInCurrentList) {
       // Zone is already visible, just scroll to it
       setTimeout(() => {
         setHighlightedZone(zoneCode);
-        
+
         const zoneElement = zoneCardsRef.current[zoneCode];
         if (zoneElement) {
-          zoneElement.scrollIntoView({ 
-            behavior: 'smooth', 
-            block: 'center' 
+          zoneElement.scrollIntoView({
+            behavior: "smooth",
+            block: "center",
           });
-          
+
           setTimeout(() => setHighlightedZone(null), 3000);
         }
       }, 100);
     } else {
       // Zone is not visible, need to adjust filters
-      console.log('Zone not in current list, adjusting filters...');
-      
+      console.log("Zone not in current list, adjusting filters...");
+
       // 1. Switch to correct tab
       if (zoneKind === "KCN") {
         setActiveZoneTab("KCN");
@@ -139,35 +160,37 @@ function ZonesSection() {
       } else {
         setActiveZoneTab("ALL");
       }
-      
+
       // 2. Set province filter to match zone's province
       setSelectedProvince(zoneProvince);
-      
+
       // 3. Reset other filters
       setSelectedArea("");
       setSelectedPrice("");
-      
+
       // 4. Wait for re-render and scroll
       setTimeout(() => {
         setHighlightedZone(zoneCode);
-        
+
         const zoneElement = zoneCardsRef.current[zoneCode];
         if (zoneElement) {
-          zoneElement.scrollIntoView({ 
-            behavior: 'smooth', 
-            block: 'center' 
+          zoneElement.scrollIntoView({
+            behavior: "smooth",
+            block: "center",
           });
-          
+
           setTimeout(() => setHighlightedZone(null), 3000);
         } else {
-          console.warn('Zone still not found after filter adjustment:', zoneCode);
+          console.warn(
+            "Zone still not found after filter adjustment:",
+            zoneCode
+          );
         }
       }, 500);
     }
   };
 
   // const { data: apiData} = useGetIndustrialAreaQuery(5);
-
 
   return (
     <section className="zones-section">
@@ -200,7 +223,9 @@ function ZonesSection() {
             placeholder="Địa điểm"
             options={["Địa điểm", ...PROVINCES]}
             value={selectedProvince || "Địa điểm"}
-            onChange={(value) => setSelectedProvince(value === "Địa điểm" ? "" : value)}
+            onChange={(value) =>
+              setSelectedProvince(value === "Địa điểm" ? "" : value)
+            }
           />
           <CustomSelect
             placeholder="Quy mô"
@@ -222,49 +247,85 @@ function ZonesSection() {
           {isLoading ? (
             <div className="zones-loading">Đang tải dữ liệu...</div>
           ) : error ? (
-            <div className="zones-error">Không thể tải dữ liệu khu công nghiệp</div>
+            <div className="zones-error">
+              Không thể tải dữ liệu khu công nghiệp
+            </div>
           ) : zones.length === 0 ? (
-            <div className="zones-empty">Không tìm thấy khu công nghiệp nào</div>
+            <div className="zones-empty">
+              Không tìm thấy khu công nghiệp nào
+            </div>
           ) : (
             <>
               <div className="zones-list-header">
                 <span className="zones-count">
                   {/* Nếu có filter thì hiển thị message "thỏa mãn nhu cầu", nếu không thì hiển thị "Hiển thị X / Y" */}
-                  {selectedProvince || selectedArea !== "" && selectedArea !== "Quy mô" || selectedPrice !== "" && selectedPrice !== "Giá thuê" ? (
+                  {selectedProvince ||
+                  (selectedArea !== "" && selectedArea !== "Quy mô") ||
+                  (selectedPrice !== "" && selectedPrice !== "Giá thuê") ? (
                     <>
-                      Có <strong>{zones.length}</strong> {activeZoneTab === "KCN" ? "khu công nghiệp" : activeZoneTab === "CCN" ? "cụm công nghiệp" : "khu/cụm công nghiệp"} dưới đây thỏa mãn nhu cầu của bạn.
+                      Có <strong>{zones.length}</strong>{" "}
+                      {activeZoneTab === "KCN"
+                        ? "khu công nghiệp"
+                        : activeZoneTab === "CCN"
+                        ? "cụm công nghiệp"
+                        : "khu/cụm công nghiệp"}{" "}
+                      dưới đây thỏa mãn nhu cầu của bạn.
                     </>
                   ) : (
                     <>
-                      Hiển thị <strong>{zones.length}</strong> / {total} {activeZoneTab === "KCN" ? "khu công nghiệp" : activeZoneTab === "CCN" ? "cụm công nghiệp" : "khu/cụm công nghiệp"}
+                      Hiển thị <strong>{zones.length}</strong> / {total}{" "}
+                      {activeZoneTab === "KCN"
+                        ? "khu công nghiệp"
+                        : activeZoneTab === "CCN"
+                        ? "cụm công nghiệp"
+                        : "khu/cụm công nghiệp"}
                     </>
                   )}
                 </span>
               </div>
               {zones.map((zone) => {
                 // Tính toán các stats có sẵn
-                const availableStats: Array<{ icon: JSX.Element; label: string }> = [];
-                
+                const availableStats: Array<{
+                  icon: JSX.Element;
+                  label: string;
+                }> = [];
+
                 if (zone.kind) {
-                  availableStats.push({ icon: <BsBuilding />, label: zone.kind });
+                  availableStats.push({
+                    icon: <BsBuilding />,
+                    label: zone.kind,
+                  });
                 }
                 if (zone.area) {
-                  availableStats.push({ icon: <TbRulerMeasure />, label: zone.area });
+                  availableStats.push({
+                    icon: <TbRulerMeasure />,
+                    label: zone.area,
+                  });
                 }
                 if (zone.priceRaw > 0) {
-                  availableStats.push({ icon: <HiOutlineCurrencyDollar />, label: zone.price });
+                  availableStats.push({
+                    icon: <HiOutlineCurrencyDollar />,
+                    label: zone.price,
+                  });
                 }
                 if (zone.landStatus) {
-                  availableStats.push({ icon: <MdOutlineLandscape />, label: `Quỹ đất: ${zone.landStatus}` });
+                  availableStats.push({
+                    icon: <MdOutlineLandscape />,
+                    label: `Quỹ đất: ${zone.landStatus}`,
+                  });
                 }
 
                 const isHighlighted = highlightedZone === zone.code;
 
                 return (
-                  <div 
-                    key={zone.code} 
-                    ref={(el) => { zoneCardsRef.current[zone.code] = el; }}
-                    className={`zone-card ${isHighlighted ? 'zone-card-highlighted' : ''}`}
+                  <div
+                    key={zone.code}
+                    ref={(el) => {
+                      zoneCardsRef.current[zone.code] = el;
+                    }}
+                    className={`zone-card ${
+                      isHighlighted ? "zone-card-highlighted" : ""
+                    }`}
                   >
                     <div className="zone-card-image">
                       <Image
@@ -275,7 +336,10 @@ function ZonesSection() {
                       />
                     </div>
                     <div className="zone-card-content">
-                      <Link href={`/zones/${zone.code}`} className="zone-card-title">
+                      <Link
+                        href={`/zones/${zone.code}`}
+                        className="zone-card-title"
+                      >
                         <h3>{zone.name}</h3>
                       </Link>
                       <div className="zone-card-address">
@@ -283,8 +347,12 @@ function ZonesSection() {
                         <span>{zone.address}</span>
                       </div>
                       {availableStats.length > 0 && (
-                        <div 
-                          className={`zone-card-info ${availableStats.length === 1 ? 'zone-card-info-single' : 'zone-card-info-double'}`}
+                        <div
+                          className={`zone-card-info ${
+                            availableStats.length === 1
+                              ? "zone-card-info-single"
+                              : "zone-card-info-double"
+                          }`}
                         >
                           {availableStats.map((stat, idx) => (
                             <div key={idx} className="zone-info-item">
@@ -297,7 +365,7 @@ function ZonesSection() {
                     </div>
                     <div className="zone-card-actions">
                       <button
-                        className="zone-action-btn" 
+                        className="zone-action-btn"
                         aria-label="Xem trên bản đồ"
                         title="Xem trên bản đồ"
                         onClick={(e) => handleFlyToZone(zone, e)}
@@ -326,14 +394,14 @@ function ZonesSection() {
               })}
             </>
           )}
-          // API public data source 
+          // API public data source
           {/* {apiData?.map((data) => (
             <Link
               href={`/zones/${data.slug}`}
               key={data.slug}
               className="zone-card"
             >
-              <div className="zone-card-image tw-border-2">
+              <div className="zone-card-image border-2">
                 <img
                   src={`${process.env.NEXT_PUBLIC_IMG_BASE_URL}/${data.images}`}
                   alt={data.name}
@@ -392,8 +460,8 @@ function ZonesSection() {
           ))} */}
         </div>
         <div className="zones-map">
-          <InteractiveMap 
-            onZoneClick={(zone) => console.log('Zone clicked:', zone)}
+          <InteractiveMap
+            onZoneClick={(zone) => console.log("Zone clicked:", zone)}
             onMapReady={(flyToFn) => {
               mapFlyToRef.current = flyToFn;
             }}

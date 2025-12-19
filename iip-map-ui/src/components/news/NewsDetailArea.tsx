@@ -7,14 +7,18 @@ import {
   useGetNewsQuery,
   useIncrementViewCountMutation,
 } from "@/redux/slice/newsApiSlice";
-import { formatDate } from "@/utils/formatters";
+import { formatDate, formatDateTime } from "@/utils/formatters";
 import { getTranslation } from "@/utils/translations";
 import Link from "next/link";
-import { useParams } from "next/navigation";
-import { useEffect, useMemo, useState } from "react";
-import VideoLoadingSpinner from "../video/VideoLoadingSpinner";
+import { useParams, useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
 import NewsCard from "./NewsCard";
-import { useRouter } from "next/navigation";
+import LoadingSpinner from "../common/LoadingSpinner";
+import {
+  useCreateCommentMutation,
+  useGetCommentsByNewsIdQuery,
+} from "@/redux/slice/commentApiSlice";
+import { toast } from "react-toastify";
 
 interface Comment {
   id: string | number;
@@ -30,22 +34,7 @@ const NewsDetailArea = () => {
   const [bookmarked, setBookmarked] = useState(false);
   const [commentText, setCommentText] = useState("");
   const [bookmarkedItems, setBookmarkedItems] = useState<string[]>([]);
-  const [comments, setComments] = useState<Comment[]>([
-    {
-      id: 1,
-      user: "User1",
-      content: "Perfect for watching",
-      date: "11/10/2025",
-      likes: 2,
-    },
-    {
-      id: 2,
-      user: "User1",
-      content: "Perfect for watching",
-      date: "11/10/2025",
-      likes: 2,
-    },
-  ]);
+  const [createComment] = useCreateCommentMutation();
   const params = useParams();
   const router = useRouter();
   const rawCode = params.code as string;
@@ -57,17 +46,16 @@ const NewsDetailArea = () => {
     code: decodedCode,
     languageCode: currentLang,
   });
-
+  const id = code?.id as string;
   const {
     data: detail,
     isLoading,
     isFetching,
   } = useGetNewsDetailQuery({
-    id: code?.id as string,
+    id,
     languageCode: currentLang,
   });
-
-  console.log(detail);
+  const { data: cmts } = useGetCommentsByNewsIdQuery(id);
 
   useEffect(() => {
     if (detail?.code) {
@@ -93,17 +81,19 @@ const NewsDetailArea = () => {
     );
   };
 
-  const handleCommentSubmit = () => {
-    if (commentText.trim()) {
-      const newComment: Comment = {
-        id: comments.length + 1,
-        user: "User" + (comments.length + 1),
+  const handleCommentSubmit = async () => {
+    try {
+      await createComment({
+        newsId: id,
+        userName: "Linh",
         content: commentText,
-        date: new Date().toLocaleDateString("vi-VN"),
-        likes: 0,
-      };
-      setComments([...comments, newComment]);
+      }).unwrap();
+
       setCommentText("");
+      toast.success("Bình luận đang được chờ duyệt");
+    } catch (error) {
+      toast.error("Gửi bình luận thất bại");
+      console.error(error);
     }
   };
 
@@ -117,8 +107,8 @@ const NewsDetailArea = () => {
 
   if (isLoading || isFetching) {
     return (
-      <div className="tw-w-full tw-min-h-screen tw-flex tw-items-center tw-justify-center tw-bg-white">
-        <VideoLoadingSpinner />
+      <div className="w-full min-h-screen flex items-center justify-center bg-white">
+        <LoadingSpinner />
       </div>
     );
   }
@@ -192,14 +182,16 @@ const NewsDetailArea = () => {
 
         {/* Comment list */}
         <div className="comments-list">
-          {comments.map((comment) => (
-            <div key={comment.id} className="comment-item">
+          {cmts?.map((cmt) => (
+            <div key={cmt.id} className="comment-item">
               <div className="comment-avatar"></div>
               <div className="comment-content">
-                <h3 className="comment-user">{comment.user}</h3>
-                <p className="comment-text">{comment.content}</p>
+                <h3 className="comment-user">{cmt.userName}</h3>
+                <p className="comment-text">{cmt.content}</p>
                 <div className="comment-meta">
-                  <span className="comment-date">{comment.date}</span>
+                  <span className="comment-date">
+                    {formatDateTime(cmt.creationTime)}
+                  </span>
                   <button className="comment-reply">
                     {getTranslation(currentLang, "news.reply")}
                   </button>
@@ -208,7 +200,11 @@ const NewsDetailArea = () => {
               <div className="comment-actions">
                 <button className="comment-like">
                   <i className="bi bi-heart"></i>
-                  <span>{comment.likes}</span>
+                  {/* <span>{cmt.likes}</span> */}
+                </button>
+                <button className="comment-menu">
+                  <i className="bi bi-three-dots"></i>
+                  {/* <span>{comment?.likes}</span> */}
                 </button>
                 <button className="comment-menu">
                   <i className="bi bi-three-dots"></i>
@@ -235,17 +231,17 @@ const NewsDetailArea = () => {
       </div>
 
       {/* Related news */}
-      <div className="tw-pt-[40px] tw-px-[80px] tw-pb-[50px]">
-        <div className="tw-font-extrabold tw-text-xl tw-leading-snug tw-text-[#0051cb] tw-m-0">
+      <div className="pt-[40px] px-[80px] pb-[50px]">
+        <div className="font-extrabold text-xl leading-snug text-[#0051cb] m-0">
           <p>{getTranslation(currentLang, "news.relatedNews")}</p>
         </div>
 
         {rnLoading || rnIsFetching ? (
-          <div className="tw-flex tw-justify-center tw-items-center">
-            <VideoLoadingSpinner />
+          <div className="flex justify-center items-center">
+            <LoadingSpinner />
           </div>
         ) : (
-          <div className="tw-grid tw-grid-cols-1 sm:tw-grid-cols-2 lg:tw-grid-cols-3 tw-gap-8 tw-mb-12">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8 mb-12">
             {relatedNews?.items.map((item) => (
               <NewsCard
                 key={item.id}

@@ -1,6 +1,5 @@
 /** @type {import('tailwindcss').Config} */
 module.exports = {
-  prefix: 'tw-',           // Tránh xung đột với các lớp CSS khác
   content: [
     "./app/**/*.{js,ts,jsx,tsx}",
     "./pages/**/*.{js,ts,jsx,tsx}",
@@ -29,12 +28,6 @@ module.exports = {
         md: "20px",
         lg: "24px",
         xl: "40px",
-      },
-      borderRadius: {
-        sm: "10px",
-        md: "20px",
-        lg: "25px",
-        full: "60px",
       },
       boxShadow: {
         "iip-sm": "0px 2px 10px rgba(0, 0, 0, 0.2)",

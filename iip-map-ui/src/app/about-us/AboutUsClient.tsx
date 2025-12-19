@@ -11,19 +11,25 @@ import CustomersSection from "@/components/about-us/CustomersSection"
 import PartnersSection from "@/components/about-us/PartnersSection"
 import WhyChooseSection from "@/components/about-us/WhyChooseSection"
 import ContactForm from "@/components/services/ContactForm"
+import { useLanguage } from "@/hooks/useLanguage"
+import { useGetBannerQuery } from "@/redux/slice/bannerApiSlice"
 
 // ============================================
 // COMPONENT: AboutUsClient
 // ============================================
 const AboutUsClient = () => {
-  // ========== Render ==========
-  return (
+  const { currentLang } = useLanguage();
+
+  const { data } = useGetBannerQuery({
+    Type: 8,
+    LanguageCode: currentLang,
+  });  return (
     <div className="about-us-page">
       <HeroSection />
       <IntroSection />
       <MissionSection />
       <CustomersSection />
-      <PartnersSection />
+      <PartnersSection data={data ?? []} />
       <WhyChooseSection />
       <ContactForm />
     </div>
@@ -31,3 +37,4 @@ const AboutUsClient = () => {
 }
 
 export default AboutUsClient;
+

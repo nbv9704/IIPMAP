@@ -19,49 +19,49 @@ export default function NewsCard({
     <Link
       href={`/news/read/${item.code}`}
       onClick={() => handleViewCount(item.id)}
-      className="tw-group tw-block tw-rounded-2xl tw-overflow-hidden tw-bg-white tw-shadow-md hover:tw-shadow-xl tw-transition-all tw-duration-500 tw-ease-out hover:-tw-translate-y-3 tw-cursor-pointer"
+      className="group block rounded-2xl overflow-hidden bg-white shadow-md hover:shadow-xl transition-all duration-500 ease-out hover:-translate-y-3 cursor-pointer"
     >
       {/* Image */}
-      <div className="tw-relative tw-overflow-hidden tw-rounded-t-2xl">
-        <div className="tw-w-full tw-aspect-[4/3] tw-bg-gray-100 tw-relative">
+      <div className="relative overflow-hidden rounded-t-2xl">
+        <div className="w-full aspect-[4/3] bg-gray-100 relative">
           <img
             src={`${process.env.NEXT_PUBLIC_IMG_BASE_URL}/${item.image}`}
             alt={item.title}
             className="
-              tw-absolute tw-inset-0 
-              tw-w-full tw-h-full 
-              tw-object-cover 
-              tw-transition-transform tw-duration-700 tw-ease-out 
-              group-hover:tw-scale-110
+              absolute inset-0 
+              w-full h-full 
+              object-cover 
+              transition-transform duration-700 ease-out 
+              group-hover:scale-110
             "
           />
         </div>
       </div>
 
       {/* Content */}
-      <div className="tw-p-4 tw-pb-5">
-        <span className="tw-text-xs tw-text-gray-500 tw-font-medium tw-mb-1">
+      <div className="p-4 pb-5">
+        <span className="text-xs text-gray-500 font-medium mb-1">
           {item.categoryName || "N/A"}
         </span>
 
         {/* Title */}
         <h3
           className="
-          tw-font-bold tw-text-base tw-leading-tight tw-text-[#0051cb]
-          tw-line-clamp-3 tw-h-[72px] tw-flex tw-items-start
+          font-bold text-base leading-tight text-[#0051cb]
+          line-clamp-3 h-[72px] flex items-start
         "
         >
           {item.title}
         </h3>
 
         {/* Sub-content */}
-        <p className="tw-mt-2 tw-text-sm tw-text-gray-600 tw-line-clamp-2 tw-leading-snug tw-h-[40px]">
+        <p className="mt-2 text-sm text-gray-600 line-clamp-2 leading-snug h-[40px]">
           {item.subContent}
         </p>
 
         {/* Footer */}
-        <div className="tw-mt-4 tw-flex tw-justify-between tw-items-center">
-          <span className="tw-text-sm tw-text-gray-500">
+        <div className="mt-4 flex justify-between items-center">
+          <span className="text-sm text-gray-500">
             {formatDate(item.approvedTime)}
           </span>
 
@@ -70,14 +70,14 @@ export default function NewsCard({
               e.preventDefault();
               toggleBookmark(String(item.id));
             }}
-            className="tw-rounded-full tw-transition-all tw-duration-300 hover:tw-bg-blue-50 hover:tw-scale-110"
+            className="rounded-full transition-all duration-300 hover:bg-blue-50 hover:scale-110"
           >
             <i
-              className={`bi tw-text-xl ${
+              className={`bi text-xl ${
                 bookmarkedItems.includes(String(item.id))
-                  ? "bi-bookmark-fill tw-text-[#0051cb]"
-                  : "bi-bookmark tw-text-gray-400"
-              } hover:tw-text-[#0051cb]`}
+                  ? "bi-bookmark-fill text-[#0051cb]"
+                  : "bi-bookmark text-gray-400"
+              } hover:text-[#0051cb]`}
             />
           </button>
         </div>
