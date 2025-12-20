@@ -1,12 +1,15 @@
 "use client";
 import { useState, useEffect } from "react";
 import Link from "next/link";
+import { useLanguage } from "@/hooks/useLanguage";
+import { getTranslation } from "@/utils/translations";
 
 interface Props {
   items: any[];
 }
 
 function NewsHeroBanner({ items }: Props) {
+  const { currentLang } = useLanguage();
   const [currentBannerIndex, setCurrentBannerIndex] = useState(0);
 
   useEffect(() => {
@@ -22,34 +25,45 @@ function NewsHeroBanner({ items }: Props) {
   const current = items[currentBannerIndex];
 
   return (
-    <Link
-      href={`/news/read/${current?.code}`}
-      className="tw-relative tw-block tw-w-full tw-h-[320px] lg:tw-h-[473px] tw-bg-cover tw-bg-center tw-transition-all tw-duration-500 tw-ease-in-out tw-cursor-pointer hover:tw-opacity-95"
+    <div
+      className="relative w-full h-[320px] lg:h-[473px] bg-cover bg-center flex items-end px-6 py-10 lg:py-16 lg:px-20 transition-all duration-500 ease-in-out"
       style={{
         backgroundImage: `url(${process.env.NEXT_PUBLIC_IMG_BASE_URL}/${current?.image})`,
       }}
     >
       {/* Overlay */}
-      <div className="tw-absolute tw-inset-0 tw-bg-gradient-to-t tw-from-black/60 tw-to-transparent" />
+      <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent" />
+
+      {/* Text */}
+      <div className="relative z-10 max-w-[1084px] w-full mx-auto">
+        <h1 className="text-2xl md:text-4xl lg:text-5xl leading-tight font-extrabold text-white mb-6">
+          {current?.title}
+        </h1>
+
+        <Link
+          href={`/news/read/${current?.code}`}
+          className="inline-flex items-center gap-3 px-6 py-3 bg-white text-black font-semibold text-[15px] leading-snug rounded-xl shadow-lg hover:shadow-xl hover:-translate-y-1 transition-all duration-300"
+        >
+          {getTranslation(currentLang, "news.readMore")}
+          <i className="bi bi-arrow-right text-sm" />
+        </Link>
+      </div>
 
       {/* Dots */}
-      <div className="tw-absolute tw-bottom-7 tw-left-0 tw-right-0 tw-flex tw-justify-center tw-gap-3 tw-z-20">
+      <div className="absolute bottom-7 left-0 right-0 flex justify-center gap-3 z-20">
         {items.map((_, index) => (
           <button
             key={index}
-            onClick={(e) => {
-              e.preventDefault();
-              setCurrentBannerIndex(index);
-            }}
-            className={`tw-h-1 tw-rounded-full tw-transition-all tw-duration-300 ${
+            onClick={() => setCurrentBannerIndex(index)}
+            className={`h-1 rounded-full transition-all duration-300 ${
               index === currentBannerIndex
-                ? "tw-w-16 tw-bg-white"
-                : "tw-w-10 tw-bg-white/40 hover:tw-bg-white/70"
+                ? "w-16 bg-white"
+                : "w-10 bg-white/40 hover:bg-white/70"
             }`}
           />
         ))}
       </div>
-    </Link>
+    </div>
   );
 }
 

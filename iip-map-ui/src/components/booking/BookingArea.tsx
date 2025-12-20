@@ -5,6 +5,7 @@ import { useLanguage } from "@/hooks/useLanguage";
 import { getTranslation } from "@/utils/translations";
 import ScheduleTable from "./ScheduleTable";
 import ShareModal from "./ShareModal";
+import { useGetBookingByIdQuery } from "@/redux/slice/bookingApiSlice";
 
 interface ScheduleItem {
   id: number;
@@ -17,7 +18,6 @@ interface ScheduleItem {
   endTime: string;
   note: string;
 }
-
 
 const BookingArea = () => {
   const { currentLang } = useLanguage();
@@ -40,7 +40,10 @@ const BookingArea = () => {
       note: "",
     },
   ]);
-
+  const { data } = useGetBookingByIdQuery({
+    userId: "3a1da981-dea0-c215-d495-917ca647f78d",
+  });
+  console.log(data);
   // Pagination logic
   const totalPages = Math.ceil(scheduleItems.length / itemsPerPage);
   const startIndex = (currentPage - 1) * itemsPerPage;

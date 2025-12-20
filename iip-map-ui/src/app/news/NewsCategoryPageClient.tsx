@@ -2,7 +2,7 @@
 // IMPORTS
 // ============================================
 "use client";
-import { useEffect, ReactNode } from "react";
+import { useEffect, ReactNode, Suspense } from "react";
 import Wrapper from "@/layouts/Wrapper";
 import HeaderIIP from "@/layouts/headers/HeaderIIP";
 import FooterIIP from "@/layouts/footers/FooterIIP";
@@ -39,7 +39,11 @@ const NewsCategoryPageClient = ({
   }, [currentLang, titleKey]);
 
   // ========== Render ==========
-  const content: ReactNode = <NewsArea />;
+  const content: ReactNode = (
+    <Suspense fallback={<div>Loading...</div>}>
+      <NewsArea />
+    </Suspense>
+  );
 
   if (useWrapper) {
     return <Wrapper>{content}</Wrapper>;

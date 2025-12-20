@@ -1,65 +1,46 @@
+// ============================================
+// NEWS API TYPES
+// ============================================
+
 export interface NewsDto {
   id: string;
+  image: string;
   title: string;
-  slug: string;
-  excerpt?: string;
-  content: string;
-  category: string;
-  categorySlug?: string;
-  author?: string;
-  authorId?: string;
-  thumbnail?: string;
-  images?: string[];
-  tags?: string[];
-  views: number;
-  likes: number;
-  comments: number;
-  isFeatured?: boolean;
-  isPublished?: boolean;
-  publishedAt: string;
-  createdAt: string;
-  updatedAt?: string;
+  subContent: string | null;
+  approvedTime: string;
+  code: string;
+  viewCount: number;
+  categoryCode: string;
+  categoryName: string;
+  content?: string;
+  description?: string;
+  keywords?: string;
+  pageTitle?: string;
+  likes?: number;
+  comments?: number;
 }
 
 export interface NewsCategoryDto {
   id: string;
   name: string;
-  slug: string;
+  code: string;
   description?: string;
-  newsCount?: number;
 }
 
-export interface NewsCommentDto {
-  id: string;
-  newsId: string;
-  userId: string;
-  userName?: string;
-  userAvatar?: string;
-  content: string;
-  likes: number;
-  replies?: NewsCommentDto[];
-  createdAt: string;
-  updatedAt?: string;
-}
-
-// Query params
 export interface NewsQueryParams {
-  top?: number;
-  skip?: number;
   page?: number;
   pageSize?: number;
-  search?: string;
-  category?: string;
-  tags?: string[];
-  featured?: boolean;
-  sortBy?: "latest" | "popular" | "trending";
+  languageCode?: string;
+  categoryCode?: string;
+  keyword?: string;
+  sortBy?: "MostViewed" | "Newest";
 }
 
 export interface PaginatedNewsResponse {
-  data: NewsDto[];
-  total: number;
-  page: number;
-  pageSize: number;
-  totalPages: number;
-  hasMore: boolean;
+  totalCount: number;
+  items: NewsDto[];
+  pageNumber?: number;
+  pageSize?: number;
+  hasNextPage?: boolean;
+  hasPreviousPage?: boolean;
 }

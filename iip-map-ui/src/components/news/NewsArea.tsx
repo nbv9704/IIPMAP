@@ -30,57 +30,13 @@ const NewsArea = () => {
 
   const [incrementViewCount] = useIncrementViewCountMutation();
 
-  const { data, isLoading, isFetching, error } = useGetNewsQuery({
+  const { data, isLoading, isFetching } = useGetNewsQuery({
     keyword: keywordFromUrl,
     page: currentPage,
     pageSize: perPage,
     languageCode: currentLang,
     categoryCode: code,
   });
-
-  // Debug logging
-  useEffect(() => {
-    console.group("📰 News API Debug");
-    console.log("Query Parameters:", {
-      keyword: keywordFromUrl,
-      page: currentPage,
-      pageSize: perPage,
-      languageCode: currentLang,
-      categoryCode: code,
-    });
-    console.log("Response Data:", data);
-    console.log("Error:", error);
-    
-    if (data) {
-      console.log(`✅ Found ${data.totalCount} news items`);
-      
-      // Log first item fields for debugging
-      if (data.items && data.items.length > 0) {
-        console.log("🔍 First Item Fields:", data.items[0]);
-        console.log("📋 Available Fields:", Object.keys(data.items[0]));
-      }
-      
-      if (data.totalCount === 0) {
-        console.warn("⚠️ No news found. Check:");
-        console.warn("  1. News Status = Approved in admin UI");
-        console.warn("  2. ValidFrom/ValidTo dates are correct");
-        console.warn("  3. News has Vietnamese (vi) translation");
-        console.warn("  4. News has CategoryId assigned");
-        console.warn("  📖 See NEWS_QUICK_FIX_GUIDE.md for help");
-      }
-    }
-    
-    if (error) {
-      console.error("❌ API Error:", error);
-      console.error("  Check:");
-      console.error("  1. Backend is running at https://localhost:44304");
-      console.error("  2. SSL certificate is trusted");
-      console.error("  3. CORS is configured correctly");
-      console.error("  📖 See NEWS_DEBUG_CHECKLIST.md for help");
-    }
-    
-    console.groupEnd();
-  }, [data, error, keywordFromUrl, currentPage, currentLang, code]);
 
   const {
     data: mostViewed,
@@ -127,26 +83,8 @@ const NewsArea = () => {
 
   if (isLoading || isFetching) {
     return (
-      <div className="tw-w-full tw-min-h-screen tw-flex tw-items-center tw-justify-center">
+      <div className="w-full min-h-screen flex items-center justify-center bg-white">
         <LoadingSpinner />
-      </div>
-    );
-  }
-
-  if (error) {
-    return (
-      <div className="tw-w-full tw-min-h-screen tw-flex tw-items-center tw-justify-center">
-        <div className="tw-text-center tw-p-8">
-          <h2 className="tw-text-2xl tw-font-bold tw-text-red-600 tw-mb-4">
-            {getTranslation(currentLang, "common.error") || "Lỗi"}
-          </h2>
-          <p className="tw-text-gray-600 tw-mb-4">
-            Không thể tải tin tức. Vui lòng kiểm tra kết nối backend.
-          </p>
-          <pre className="tw-text-left tw-bg-gray-100 tw-p-4 tw-rounded tw-text-sm tw-overflow-auto">
-            {JSON.stringify(error, null, 2)}
-          </pre>
-        </div>
       </div>
     );
   }
@@ -157,27 +95,27 @@ const NewsArea = () => {
 
       <div className="container">
         {/* Search + title */}
-        <div className="md:tw-flex md:tw-justify-between md:tw-items-center tw-my-8 tw-mt-10 lg:tw-mt-12">
-          <div className="tw-m-0">
-            <h2 className="tw-font-extrabold tw-text-sm tw-mb-5 md:tw-mb-0 md:tw-text-xl tw-leading-snug tw-text-[#0051cb]">
+        <div className="md:flex md:justify-between md:items-center my-8 mt-10 lg:mt-12">
+          <div className="m-0">
+            <h2 className="font-extrabold text-sm mb-5 md:mb-0 md:text-xl leading-snug text-[#0051cb]">
               {getTranslation(currentLang, "news.latest")}
             </h2>
           </div>
 
           <form
             onSubmit={handleSearch}
-            className="tw-relative tw-w-full md:tw-w-[450px]"
+            className="relative w-full md:w-[450px]"
           >
             <input
               type="text"
               placeholder={getTranslation(currentLang, "common.search")}
               value={inputKeyword}
               onChange={(e) => setInputKeyword(e.target.value)}
-              className="tw-w-full tw-py-3 tw-pl-7 tw-pr-14 tw-bg-white tw-border-2 tw-border-gray-200 tw-rounded-full tw-font-montserrat tw-text-[15px] tw-leading-5 tw-text-gray-900 focus:tw-outline-none focus:tw-border-[#0051cb]  hover:tw-border-gray-300 hover:tw-shadow-md tw-transition-all tw-duration-300 placeholder:tw-text-gray-400"
+              className="w-full py-3 pl-7 pr-14 bg-white border-2 border-gray-200 rounded-full font-montserrat text-[15px] leading-5 text-gray-900 focus:outline-none focus:border-[#0051cb]  hover:border-gray-300 hover:shadow-md transition-all duration-300 placeholder:text-gray-400"
             />
             <button
               type="submit"
-              className="tw-absolute tw-right-4 tw-top-1/2 -tw-translate-y-1/2 tw-text-gray-500 hover:tw-text-gray-700 tw-text-2xl"
+              className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-500 hover:text-gray-700 text-2xl"
             >
               <i className="bi bi-search" />
             </button>
@@ -185,9 +123,9 @@ const NewsArea = () => {
         </div>
 
         {/* Danh sách tin */}
-        <div className="tw-grid tw-grid-cols-1 sm:tw-grid-cols-2 lg:tw-grid-cols-1 tw-gap-8 tw-mb-12 tw-mt-10">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-8 mb-12 mt-10">
           {data?.items.length === 0 ? (
-            <div className="tw-text-center tw-py-16 tw-text-gray-500 tw-text-lg">
+            <div className="text-center py-16 text-gray-500 text-lg">
               {getTranslation(currentLang, "common.noResults") ||
                 "Không tìm thấy kết quả phù hợp"}
             </div>
@@ -235,16 +173,16 @@ const NewsArea = () => {
         </div>
 
         {/* Được đọc nhiều nhất */}
-        <div className="tw-font-extrabold tw-text-xl tw-leading-snug tw-text-[#0051cb] tw-m-0">
+        <div className="font-extrabold text-xl leading-snug text-[#0051cb] m-0">
           <p>{getTranslation(currentLang, "news.mostRead")}</p>
         </div>
 
         {mvLoading || mvIsFetching ? (
-          <div className="tw-flex tw-justify-center tw-items-center">
+          <div className="flex justify-center items-center">
             <LoadingSpinner />
           </div>
         ) : (
-          <div className="tw-grid tw-grid-cols-1 sm:tw-grid-cols-2 lg:tw-grid-cols-3 tw-gap-8 tw-mb-12">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8 mb-12">
             {mostViewed?.items.map((item) => (
               <NewsCard
                 key={item.id}

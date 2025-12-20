@@ -142,7 +142,7 @@
   .comment-input {
     flex: 1;
     height: 38px;
-    background: rgba(217, 217, 217, 0.5);
+    background: #dfdfdf;
     border-radius: 8px;
     border: none;
     padding: 0 16px;
@@ -151,7 +151,7 @@
 
     &:focus {
       outline: none;
-      background: rgba(217, 217, 217, 0.7);
+      background: #f0f0f0;
     }
   }
 
@@ -159,7 +159,7 @@
     width: 34px;
     height: 34px;
     background: none;
-    border: 1px solid #000000;
+    border: 1px solid #dfdfdf;
     border-radius: 4px;
     cursor: pointer;
     display: flex;
