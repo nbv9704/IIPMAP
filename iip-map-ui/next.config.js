@@ -23,7 +23,16 @@ const nextConfig = {
         hostname: 'api.iipvietnam.vn',
       },
       {
+        protocol: 'http',
+        hostname: 'api.iipvietnam.vn',
+      },
+      {
         protocol: 'https',
+        hostname: 'localhost',
+        port: '44304',
+      },
+      {
+        protocol: 'http',
         hostname: 'localhost',
         port: '44304',
       },

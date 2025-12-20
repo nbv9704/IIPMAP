@@ -4,7 +4,7 @@ export const pageTitle = {
   listings: 'Tin Mua Bán',
   video: 'Video',
   news: 'Tin Tức',
-  qna: 'Hỏi Đáp',
+  qna: 'Tin Tức',
   market: 'Tin Thị Trường',
   planning: 'Tin Quy Hoạch',
   activity: 'Hoạt Động IIP',

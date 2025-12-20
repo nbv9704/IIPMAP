@@ -1,5 +1,5 @@
 ﻿// =============================================
-// ABOUT US - PARTNERS SECTION
+// ABOUT US - PARTNERS SECTION (REFACTORED)
 // =============================================
 
 .about-partners-section {
@@ -22,17 +22,28 @@
     
     .partners-slider {
       overflow: hidden;
+      position: relative;
       
       .partners-track {
         display: flex;
-        gap: $spacing-2xl;
-        animation: scroll 30s linear infinite;
+        align-items: center;
+        gap: $spacing-lg;
+        animation: infiniteScroll 40s linear infinite;
+        will-change: transform;
         
-        .partner-logo {
+        .partner-item {
           flex-shrink: 0;
           display: flex;
           align-items: center;
           justify-content: center;
+          width: 180px; // Fixed width để spacing đều nhau
+          height: 100px;
+          
+          .partner-logo {
+            height: 80px;
+            width: auto;
+            object-fit: contain;
+          }
           
           .partner-placeholder {
             padding: $spacing-md $spacing-lg;
@@ -42,14 +53,6 @@
             font-weight: 600;
             font-size: $font-size-base;
             color: $color-navy;
-            transition: all $transition-base;
-            
-            &:hover {
-              background: $gradient-card;
-              color: $color-white;
-              transform: translateY(-4px);
-              box-shadow: $shadow-lg;
-            }
           }
         }
       }
@@ -57,11 +60,44 @@
   }
 }
 
-@keyframes scroll {
+// Animation vô hạn mượt mà - không bị giật
+@keyframes infiniteScroll {
   0% {
     transform: translateX(0);
   }
   100% {
-    transform: translateX(-50%);
+    transform: translateX(-33.333%);
   }
+}
+
+// =============================================
+// INDIVIDUAL PARTNER LOGO SCALES
+// =============================================
+// Điều chỉnh scale cho từng logo - chỉ thay đổi kích thước, không di chuyển vị trí
+// Giá trị mặc định: 1.0 (100%)
+// Tăng: > 1.0 (ví dụ: 1.2 = to hơn 20%)
+// Giảm: < 1.0 (ví dụ: 0.8 = nhỏ hơn 20%)
+
+.partner-viglacera .partner-logo {
+  transform: scale(1.1);
+}
+
+.partner-amata .partner-logo {
+  transform: scale(0.9);
+}
+
+.partner-idico .partner-logo {
+  transform: scale(0.8) translateX(30px);
+}
+
+.partner-licogi .partner-logo {
+  transform: scale(1.2);
+}
+
+.partner-hud .partner-logo {
+  transform: scale(1.2);
+}
+
+.partner-western .partner-logo {
+  transform: scale(1.2);
 }

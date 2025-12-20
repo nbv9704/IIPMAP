@@ -2,7 +2,7 @@
 // ============================================
 // CONTACT FORM COMPONENT
 // ============================================
-import { useState } from "react";
+import { useState, useRef, useEffect } from "react";
 import { ContactFormData } from "@/types/service.types";
 import { serviceOptions } from "@/data/servicesData";
 
@@ -15,6 +15,19 @@ const ContactForm = () => {
     service: "",
   });
   const [showDropdown, setShowDropdown] = useState(false);
+  const dropdownRef = useRef<HTMLDivElement>(null);
+
+  // Close dropdown when clicking outside
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
+        setShowDropdown(false);
+      }
+    };
+
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, []);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -76,15 +89,23 @@ const ContactForm = () => {
             {/* Service Dropdown */}
             <div className="contact-form__field">
               <label className="contact-form__label">Dịch vụ</label>
-              <div className="contact-form__dropdown">
+              <div className="contact-form__dropdown" ref={dropdownRef}>
                 <button
                   type="button"
-                  className="contact-form__dropdown-btn"
+                  className={`contact-form__dropdown-btn ${showDropdown ? 'active' : ''}`}
                   onClick={() => setShowDropdown(!showDropdown)}
                 >
-                  <span>{formData.service || "Chọn dịch vụ"}</span>
-                  <svg width="12" height="6" viewBox="0 0 12 6" fill="none">
-                    <path d="M1 1L6 5L11 1" stroke="currentColor" strokeWidth="2" />
+                  <span className={formData.service ? 'selected' : ''}>
+                    {formData.service || "Chọn dịch vụ"}
+                  </span>
+                  <svg 
+                    width="12" 
+                    height="8" 
+                    viewBox="0 0 12 8" 
+                    fill="none"
+                    className={`dropdown-icon ${showDropdown ? 'rotate' : ''}`}
+                  >
+                    <path d="M1 1L6 6L11 1" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
                   </svg>
                 </button>
                 {showDropdown && (
@@ -93,10 +114,15 @@ const ContactForm = () => {
                       <button
                         key={i}
                         type="button"
-                        className="contact-form__dropdown-item"
+                        className={`contact-form__dropdown-item ${formData.service === option ? 'selected' : ''}`}
                         onClick={() => handleServiceSelect(option)}
                       >
                         {option}
+                        {formData.service === option && (
+                          <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                            <path d="M13.3333 4L6 11.3333L2.66666 8" stroke="#0051CB" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+                          </svg>
+                        )}
                       </button>
                     ))}
                   </div>

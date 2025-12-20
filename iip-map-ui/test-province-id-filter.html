@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Province ID Filter</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            max-width: 1200px;
+            margin: 20px auto;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #2c3e50;
+            border-bottom: 3px solid #3498db;
+            padding-bottom: 10px;
+        }
+        .test-section {
+            background: #ecf0f1;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 8px;
+            border-left: 4px solid #3498db;
+        }
+        .test-section h3 {
+            margin-top: 0;
+            color: #2980b9;
+        }
+        button {
+            background: #3498db;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+            margin: 5px;
+        }
+        button:hover {
+            background: #2980b9;
+        }
+        .result {
+            background: #fff;
+            padding: 15px;
+            border-radius: 4px;
+            margin-top: 15px;
+            border: 1px solid #bdc3c7;
+        }
+        .success {
+            color: #27ae60;
+            font-weight: bold;
+        }
+        .error {
+            color: #e74c3c;
+            font-weight: bold;
+        }
+        .warning {
+            color: #f39c12;
+            font-weight: bold;
+        }
+        .zone-card {
+            background: #f8f9fa;
+            padding: 10px;
+            margin: 5px 0;
+            border-radius: 4px;
+            border-left: 3px solid #3498db;
+        }
+        .info-box {
+            background: #d4edda;
+            border: 1px solid #c3e6cb;
+            color: #155724;
+            padding: 12px;
+            border-radius: 4px;
+            margin: 15px 0;
+        }
+        pre {
+            background: #2c3e50;
+            color: #ecf0f1;
+            padding: 15px;
+            border-radius: 4px;
+            overflow-x: auto;
+            font-size: 12px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🗺️ Test Province ID Filter</h1>
+        
+        <div class="info-box">
+            <strong>📋 Test Status:</strong> This test uses <strong>locationName</strong> as fallback since province IDs are not yet populated in <code>provinceMapping.ts</code>.<br>
+            <strong>Next Step:</strong> Run <code>get-province-ids-helper.html</code> to populate the mapping, then this will use <strong>locationId</strong> for accurate filtering.
+        </div>
+
+        <div class="test-section">
+            <h3>Test 1: Filter by Province Name (Current Behavior)</h3>
+            <p>Testing with locationName parameter (fallback mode):</p>
+            <button onclick="testProvince('An Giang')">Test "An Giang"</button>
+            <button onclick="testProvince('Kiên Giang')">Test "Kiên Giang"</button>
+            <button onclick="testProvince('Hà Nội')">Test "Hà Nội"</button>
+            <button onclick="testProvince('TP Hồ Chí Minh')">Test "TP Hồ Chí Minh"</button>
+            <div id="result1" class="result">Click a button to test...</div>
+        </div>
+
+        <div class="test-section">
+            <h3>Test 2: Compare Results</h3>
+            <p>Compare "An Giang" vs "Kiên Giang" to verify no cross-contamination:</p>
+            <button onclick="compareProvinces()">🔍 Compare Provinces</button>
+            <div id="result2" class="result">Click to compare...</div>
+        </div>
+
+        <div class="test-section">
+            <h3>Test 3: API Response Structure</h3>
+            <p>Check what parameters the API receives:</p>
+            <button onclick="testApiStructure()">📊 Test API Structure</button>
+            <div id="result3" class="result">Click to test...</div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = 'https://localhost:44304/api';
+
+        // Province ID mapping (same as frontend)
+        const PROVINCE_ID_MAP = {
+            "An Giang": "25730f43-d3f2-11f0-b224-86042f359f9d",
+            "Bắc Ninh": "2572e714-d3f2-11f0-b224-86042f359f9d",
+            "Cà Mau": "25731306-d3f2-11f0-b224-86042f359f9d",
+            "Cao Bằng": "2572d070-d3f2-11f0-b224-86042f359f9d",
+            "Cần Thơ": "25731149-d3f2-11f0-b224-86042f359f9d",
+            "Đà Nẵng": "2572f9b0-d3f2-11f0-b224-86042f359f9d",
+            "Đắk Lắk": "2573010c-d3f2-11f0-b224-86042f359f9d",
+            "Điện Biên": "2572d620-d3f2-11f0-b224-86042f359f9d",
+            "Đồng Nai": "2573046d-d3f2-11f0-b224-86042f359f9d",
+            "Đồng Tháp": "25730b50-d3f2-11f0-b224-86042f359f9d",
+            "Gia Lai": "2572fda4-d3f2-11f0-b224-86042f359f9d",
+            "Hà Nội": "25728a9d-d3f2-11f0-b224-86042f359f9d",
+            "Hà Tĩnh": "2572f421-d3f2-11f0-b224-86042f359f9d",
+            "Hải Phòng": "2572eaf5-d3f2-11f0-b224-86042f359f9d",
+            "Hưng Yên": "2572ecd3-d3f2-11f0-b224-86042f359f9d",
+            "Khánh Hòa": "2572ff6f-d3f2-11f0-b224-86042f359f9d",
+            "Lai Châu": "2572d7f9-d3f2-11f0-b224-86042f359f9d",
+            "Lâm Đồng": "257302d8-d3f2-11f0-b224-86042f359f9d",
+            "Lạng Sơn": "2572e353-d3f2-11f0-b224-86042f359f9d",
+            "Lào Cai": "2572de9f-d3f2-11f0-b224-86042f359f9d",
+            "Nghệ An": "2572f264-d3f2-11f0-b224-86042f359f9d",
+            "Ninh Bình": "2572ee8e-d3f2-11f0-b224-86042f359f9d",
+            "Phú Thọ": "2572e8f4-d3f2-11f0-b224-86042f359f9d",
+            "Quảng Ngãi": "2572fbf4-d3f2-11f0-b224-86042f359f9d",
+            "Quảng Ninh": "2572e553-d3f2-11f0-b224-86042f359f9d",
+            "Quảng Trị": "2572f600-d3f2-11f0-b224-86042f359f9d",
+            "Sơn La": "2572d9a0-d3f2-11f0-b224-86042f359f9d",
+            "Tây Ninh": "2573099e-d3f2-11f0-b224-86042f359f9d",
+            "Thái Nguyên": "2572e13e-d3f2-11f0-b224-86042f359f9d",
+            "Thanh Hóa": "2572f02d-d3f2-11f0-b224-86042f359f9d",
+            "Thừa Thiên Huế": "2572f7d1-d3f2-11f0-b224-86042f359f9d",
+            "TP Hồ Chí Minh": "257305f3-d3f2-11f0-b224-86042f359f9d",
+            "Tuyên Quang": "2572d460-d3f2-11f0-b224-86042f359f9d",
+            "Vĩnh Long": "25730d0d-d3f2-11f0-b224-86042f359f9d",
+        };
+
+        function getProvinceId(provinceName) {
+            return PROVINCE_ID_MAP[provinceName];
+        }
+
+        async function testProvince(provinceName) {
+            const resultDiv = document.getElementById('result1');
+            resultDiv.innerHTML = `<p>🔄 Testing province: <strong>${provinceName}</strong>...</p>`;
+
+            try {
+                // Get province ID from mapping (same as frontend)
+                const locationId = getProvinceId(provinceName);
+                
+                let url;
+                if (locationId) {
+                    // Use locationId (accurate filtering)
+                    url = `${API_BASE}/app/industrial-area-public/public-featured?skipCount=0&maxResultCount=20&locationId=${locationId}`;
+                    console.log('✅ Using locationId:', locationId);
+                } else {
+                    // Fallback to locationName
+                    url = `${API_BASE}/app/industrial-area-public/public-featured?skipCount=0&maxResultCount=20&locationName=${encodeURIComponent(provinceName)}`;
+                    console.log('⚠️ Fallback to locationName (ID not found)');
+                }
+                
+                console.log('🌐 API URL:', url);
+                
+                const response = await fetch(url);
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+                }
+
+                const data = await response.json();
+                
+                console.log('📦 API Response:', data);
+
+                const totalCount = data.totalCount || 0;
+                const items = data.items || [];
+
+                let html = `<p class="success">✅ Found ${totalCount} zones in "${provinceName}"</p>`;
+                if (locationId) {
+                    html += `<p class="success">🎯 Using <strong>locationId</strong>: ${locationId}</p>`;
+                } else {
+                    html += `<p class="warning">⚠️ Using <strong>locationName</strong> (fallback - ID not in mapping)</p>`;
+                }
+                html += `<p><strong>API URL:</strong> <code>${url}</code></p>`;
+                html += `<p><strong>Total Count:</strong> ${totalCount}</p>`;
+                html += `<p><strong>Returned Items:</strong> ${items.length}</p>`;
+
+                if (items.length > 0) {
+                    html += `<h4>First 5 zones:</h4>`;
+                    items.slice(0, 5).forEach(zone => {
+                        html += `<div class="zone-card">
+                            <strong>${zone.name || zone.slug}</strong><br>
+                            Address: ${zone.addressDetail || 'N/A'}<br>
+                            Area: ${zone.totalArea || 0} ha
+                        </div>`;
+                    });
+
+                    // Check for cross-contamination
+                    const otherProvinces = items.filter(zone => {
+                        const address = (zone.addressDetail || '').toLowerCase();
+                        const searchName = provinceName.toLowerCase();
+                        return !address.includes(searchName);
+                    });
+
+                    if (otherProvinces.length > 0) {
+                        html += `<p class="warning">⚠️ Warning: Found ${otherProvinces.length} zones that may not belong to "${provinceName}"</p>`;
+                    } else {
+                        html += `<p class="success">✅ All zones appear to belong to "${provinceName}"</p>`;
+                    }
+                } else {
+                    html += `<p class="warning">⚠️ No zones found for "${provinceName}"</p>`;
+                }
+
+                resultDiv.innerHTML = html;
+
+            } catch (error) {
+                console.error('❌ Error:', error);
+                resultDiv.innerHTML = `<p class="error">❌ Error: ${error.message}</p>`;
+            }
+        }
+
+        async function compareProvinces() {
+            const resultDiv = document.getElementById('result2');
+            resultDiv.innerHTML = `<p>🔄 Comparing provinces...</p>`;
+
+            try {
+                // Fetch both provinces
+                const [anGiangResponse, kienGiangResponse] = await Promise.all([
+                    fetch(`${API_BASE}/app/industrial-area-public/public-featured?skipCount=0&maxResultCount=100&locationName=An Giang`),
+                    fetch(`${API_BASE}/app/industrial-area-public/public-featured?skipCount=0&maxResultCount=100&locationName=Kiên Giang`)
+                ]);
+
+                const anGiangData = await anGiangResponse.json();
+                const kienGiangData = await kienGiangResponse.json();
+
+                const anGiangZones = anGiangData.items || [];
+                const kienGiangZones = kienGiangData.items || [];
+
+                let html = `<h4>Comparison Results:</h4>`;
+                html += `<p><strong>An Giang:</strong> ${anGiangZones.length} zones</p>`;
+                html += `<p><strong>Kiên Giang:</strong> ${kienGiangZones.length} zones</p>`;
+
+                // Check for overlap (zones appearing in both)
+                const anGiangIds = new Set(anGiangZones.map(z => z.id));
+                const overlap = kienGiangZones.filter(z => anGiangIds.has(z.id));
+
+                if (overlap.length > 0) {
+                    html += `<p class="error">❌ PROBLEM: ${overlap.length} zones appear in BOTH provinces!</p>`;
+                    html += `<p>This indicates the filter is not working correctly.</p>`;
+                    overlap.slice(0, 3).forEach(zone => {
+                        html += `<div class="zone-card">
+                            <strong>${zone.name || zone.slug}</strong><br>
+                            Address: ${zone.addressDetail || 'N/A'}
+                        </div>`;
+                    });
+                } else {
+                    html += `<p class="success">✅ No overlap - filters are working correctly!</p>`;
+                }
+
+                // Check if An Giang results contain "Kiên Giang" in address
+                const anGiangContainsKienGiang = anGiangZones.filter(z => 
+                    (z.addressDetail || '').toLowerCase().includes('kiên giang')
+                );
+
+                if (anGiangContainsKienGiang.length > 0) {
+                    html += `<p class="error">❌ PROBLEM: "An Giang" filter returned ${anGiangContainsKienGiang.length} zones from "Kiên Giang"!</p>`;
+                } else {
+                    html += `<p class="success">✅ "An Giang" filter does not return "Kiên Giang" zones</p>`;
+                }
+
+                resultDiv.innerHTML = html;
+
+            } catch (error) {
+                console.error('❌ Error:', error);
+                resultDiv.innerHTML = `<p class="error">❌ Error: ${error.message}</p>`;
+            }
+        }
+
+        async function testApiStructure() {
+            const resultDiv = document.getElementById('result3');
+            resultDiv.innerHTML = `<p>🔄 Testing API structure...</p>`;
+
+            try {
+                // Test 1: With locationName
+                const url1 = `${API_BASE}/app/industrial-area-public/public-featured?skipCount=0&maxResultCount=5&locationName=Hà Nội`;
+                const response1 = await fetch(url1);
+                const data1 = await response1.json();
+
+                // Test 2: With locationId (dummy GUID)
+                const dummyGuid = '00000000-0000-0000-0000-000000000000';
+                const url2 = `${API_BASE}/app/industrial-area-public/public-featured?skipCount=0&maxResultCount=5&locationId=${dummyGuid}`;
+                const response2 = await fetch(url2);
+                const data2 = await response2.json();
+
+                let html = `<h4>API Structure Test:</h4>`;
+                
+                html += `<h5>Test 1: With locationName="Hà Nội"</h5>`;
+                html += `<p><strong>URL:</strong> <code>${url1}</code></p>`;
+                html += `<p><strong>Status:</strong> ${response1.status} ${response1.statusText}</p>`;
+                html += `<p><strong>Total Count:</strong> ${data1.totalCount || 0}</p>`;
+                html += `<pre>${JSON.stringify(data1, null, 2).substring(0, 500)}...</pre>`;
+
+                html += `<h5>Test 2: With locationId (dummy GUID)</h5>`;
+                html += `<p><strong>URL:</strong> <code>${url2}</code></p>`;
+                html += `<p><strong>Status:</strong> ${response2.status} ${response2.statusText}</p>`;
+                html += `<p><strong>Total Count:</strong> ${data2.totalCount || 0}</p>`;
+                html += `<pre>${JSON.stringify(data2, null, 2).substring(0, 500)}...</pre>`;
+
+                html += `<div class="info-box">
+                    <strong>📝 Note:</strong> Once you populate <code>provinceMapping.ts</code> with real GUIDs, 
+                    the frontend will send <code>locationId</code> instead of <code>locationName</code> for accurate filtering.
+                </div>`;
+
+                resultDiv.innerHTML = html;
+
+            } catch (error) {
+                console.error('❌ Error:', error);
+                resultDiv.innerHTML = `<p class="error">❌ Error: ${error.message}</p>`;
+            }
+        }
+    </script>
+</body>
+</html>

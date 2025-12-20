@@ -17,6 +17,7 @@ import {
   findZonesInRadius,
 } from "@/utils/mapHelpers"
 import { fetchZonesGeoJSON } from "@/services/zoneService"
+import { useGetZonesGeoJSONQuery } from "@/redux/slice/zonesApiSlice"
 
 const MAPBOX_TOKEN = process.env.NEXT_PUBLIC_MAPBOX_TOKEN || 'pk.eyJ1IjoiZ2lhdXRlbmJhbnRvYW4iLCJhIjoiY21oa2NqYTFnMDM4djJrcHFiYWszbDYyZSJ9.5ZQzIvVgVYD_SdtKBvxRRg'
 
@@ -70,6 +71,11 @@ export default function InteractiveMap({
   const [industrialData, setIndustrialData] = useState<any>(null)
   const [lastSearchPoint, setLastSearchPoint] = useState<[number, number] | null>(null)
   const currentPopup = useRef<mapboxgl.Popup | null>(null)
+
+  // Fetch GeoJSON data using Redux API
+  const { data: geoJSONData, isLoading: geoJSONLoading, error: geoJSONError } = useGetZonesGeoJSONQuery({
+    languageCode: 'vi',
+  })
 
   useEffect(() => {
     if (!mapContainer.current || map.current) return
@@ -148,6 +154,14 @@ export default function InteractiveMap({
       map.current = null
     }
   }, [])
+
+  // Reload map when GeoJSON data changes
+  useEffect(() => {
+    if (geoJSONData && map.current && map.current.isStyleLoaded()) {
+      console.log('🔄 Reloading map with new GeoJSON data')
+      loadIndustrialZones()
+    }
+  }, [geoJSONData])
 
   // Handle click outside to close dropdown
   useEffect(() => {
@@ -230,9 +244,29 @@ export default function InteractiveMap({
     
     try {
       console.log('🏭 Loading industrial zones...')
-      const data = await fetchZonesGeoJSON()
+      
+      // Use Redux API data if available, fallback to service
+      let data
+      if (geoJSONData) {
+        console.log('✅ Using GeoJSON from Redux API')
+        data = geoJSONData
+      } else {
+        console.log('⚠️ Fallback to service API')
+        data = await fetchZonesGeoJSON()
+      }
+      
       setIndustrialData(data) // Store for search
       console.log('✅ Industrial zones loaded:', data.features?.length || 0)
+      
+      // Debug logging
+      if (data.features && data.features.length > 0) {
+        console.log('🔍 First GeoJSON Feature:', data.features[0])
+      } else {
+        console.warn('⚠️ No GeoJSON features found. Check:')
+        console.warn('  1. GeoJSON data is imported to database')
+        console.warn('  2. Zones have coordinates (latitude/longitude)')
+        console.warn('  3. Zones are Active and Approved')
+      }
       
       if (map.current.getSource('industrial-zones')) {
         (map.current.getSource('industrial-zones') as mapboxgl.GeoJSONSource).setData(data)

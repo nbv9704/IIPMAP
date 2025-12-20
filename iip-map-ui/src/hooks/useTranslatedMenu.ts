@@ -35,24 +35,53 @@ export const useTranslatedMenu = () => {
   // ========== Hooks ==========
   const { currentLang } = useLanguage();
 
-  const { data: menuApi } = useGetMenusQuery({
-    // CategoryType: 1,
-    // GetChildren: true,
-    // LanguageCode: currentLang,
-    // SortOrder: 0,
+  const { data: menuApi, error: menuError, isLoading: menuLoading } = useGetMenusQuery({
+    CategoryType: 1, // 1 = News Category
+    GetChildren: false,
+    LanguageCode: currentLang,
+    // SortOrder: 0, // Removed - was filtering to only SortOrder=0
   });
+
+  // Debug logging
+  useEffect(() => {
+    console.group("📋 Categories API Debug");
+    console.log("Loading:", menuLoading);
+    console.log("Data:", menuApi);
+    console.log("Error:", menuError);
+    
+    if (menuApi) {
+      console.log(`✅ Found ${menuApi.length} categories`);
+      if (menuApi.length === 0) {
+        console.warn("⚠️ No categories found. Check:");
+        console.warn("  1. Categories exist with CategoryType = 1");
+        console.warn("  2. Categories are Active");
+        console.warn("  3. Backend API is responding correctly");
+        console.warn("  📖 See NEWS_QUICK_FIX_GUIDE.md for help");
+      }
+    }
+    
+    if (menuError) {
+      console.error("❌ Categories API Error:", menuError);
+      console.error("  📖 See NEWS_DEBUG_CHECKLIST.md for help");
+    }
+    
+    console.groupEnd();
+  }, [menuApi, menuError, menuLoading]);
 
   // ========== State ==========
   const [menuData, setMenuData] = useState<TranslatedMenuItem[]>([]);
 
   // ========== Effects ==========
-  // Update menuData whenever currentLang changes
+  // Update menuData whenever currentLang or menuApi changes
   useEffect(() => {
     const qnaSubMenus: SubMenuItem[] =
       menuApi?.map((item) => ({
         title: item.currentLanguageName,
         link: `/news/${item.code}`,
       })) || [];
+    
+    console.log("🔄 Building menu with", qnaSubMenus.length, "categories");
+    
     const newMenuData: TranslatedMenuItem[] = [
       {
         id: 2,
@@ -93,7 +122,7 @@ export const useTranslatedMenu = () => {
       },
     ];
     setMenuData(newMenuData);
-  }, [currentLang]);
+  }, [currentLang, menuApi]);
 
   return { menuData, currentLang };
 };

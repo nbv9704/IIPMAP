@@ -11,7 +11,7 @@ export const translations = {
       listings: 'Tin Mua Bán',
       video: 'Video',
       news: 'Tin Tức',
-      qna: 'Hỏi Đáp',
+      qna: 'Tin Tức',
       market: 'Tin Thị Trường',
       planning: 'Tin Quy Hoạch',
       activity: 'Hoạt Động IIP',
@@ -33,7 +33,7 @@ export const translations = {
       listings: 'Tin mua bán',
       video: 'Video',
       news: 'Tin tức',
-      qna: 'Hỏi đáp',
+      qna: 'Tin tức',
       services: 'Dịch vụ',
       contact: 'Liên hệ',
       servicesContact: 'Dịch vụ & Liên hệ',
@@ -131,9 +131,9 @@ export const translations = {
     },
     // Q&A / News
     qna: {
-      title: 'Hỏi đáp',
+      title: 'Tin tức',
       categories: {
-        qna: 'Hỏi đáp',
+        qna: 'Tin tức',
         market: 'Tin thị trường',
         planning: 'Tin quy hoạch',
         activity: 'Hoạt động IIP',
@@ -161,7 +161,7 @@ export const translations = {
     },
     // Booking
     booking: {
-      title: 'Đặt lịch khảo sát cùng IIPMap.com',
+      title: 'ĐẶT LỊCH KHẢO SÁT CÙNG IIPMAP.COM',
       formName: 'TÊN FORM KHẢO SÁT',
       formPlaceholder: 'VD: TẬP ĐOÀN HUAXIN KHẢO SÁT KHU CÔNG NGHIỆP TẠI THÁI BÌNH',
       table: {
@@ -325,7 +325,7 @@ export const translations = {
       listings: 'Listings',
       video: 'Video',
       news: 'News',
-      qna: 'Q&A',
+      qna: 'News',
       services: 'Services',
       contact: 'Contact',
       servicesContact: 'Services & Contact',
@@ -423,9 +423,9 @@ export const translations = {
     },
     // Q&A / News
     qna: {
-      title: 'Q&A',
+      title: 'News',
       categories: {
-        qna: 'Q&A',
+        qna: 'News',
         market: 'Market News',
         planning: 'Planning News',
         activity: 'IIP Activities',
@@ -617,7 +617,7 @@ export const translations = {
       listings: 'リスト',
       video: 'ビデオ',
       news: 'ニュース',
-      qna: 'Q&A',
+      qna: 'ニュース',
       services: 'サービス',
       contact: 'お問い合わせ',
       servicesContact: 'サービス＆お問い合わせ',
@@ -715,9 +715,9 @@ export const translations = {
     },
     // Q&A / News
     qna: {
-      title: 'Q&A',
+      title: 'ニュース',
       categories: {
-        qna: 'Q&A',
+        qna: 'ニュース',
         market: '市場ニュース',
         planning: '計画ニュース',
         activity: 'IIP活動',
@@ -909,7 +909,7 @@ export const translations = {
       listings: '목록',
       video: '비디오',
       news: '뉴스',
-      qna: 'Q&A',
+      qna: '뉴스',
       services: '서비스',
       contact: '연락처',
       servicesContact: '서비스 & 연락처',
@@ -1007,9 +1007,9 @@ export const translations = {
     },
     // Q&A / News
     qna: {
-      title: 'Q&A',
+      title: '뉴스',
       categories: {
-        qna: 'Q&A',
+        qna: '뉴스',
         market: '시장 뉴스',
         planning: '계획 뉴스',
         activity: 'IIP 활동',
@@ -1201,7 +1201,7 @@ export const translations = {
       listings: '列表',
       video: '视频',
       news: '新闻',
-      qna: '问答',
+      qna: '新闻',
       services: '服务',
       contact: '联系',
       servicesContact: '服务与联系',
@@ -1299,9 +1299,9 @@ export const translations = {
     },
     // Q&A / News
     qna: {
-      title: '问答',
+      title: '新闻',
       categories: {
-        qna: '问答',
+        qna: '新闻',
         market: '市场新闻',
         planning: '规划新闻',
         activity: 'IIP活动',

@@ -16,17 +16,32 @@ export const menuApiSlice = createApi({
         LanguageCode?: string;
       }
     >({
-      query: ({ CategoryType, GetChildren, SortOrder, LanguageCode }) => ({
-        url: `/app/category-public`,
-        method: "GET",
-        params: {
+      query: ({ CategoryType, GetChildren, SortOrder, LanguageCode }) => {
+        const params = {
           CategoryType,
           GetChildren,
           SortOrder,
           LanguageCode,
-        },
-      }),
+        };
+        console.log("🔍 Category API Request:", {
+          url: `/app/category-public`,
+          params,
+        });
+        return {
+          url: `/app/category-public`,
+          method: "GET",
+          params,
+        };
+      },
       providesTags: ["Menu"],
+      transformResponse: (response: MenuItem[]) => {
+        console.log("✅ Category API Response:", response);
+        return response;
+      },
+      transformErrorResponse: (error) => {
+        console.error("❌ Category API Error:", error);
+        return error;
+      },
     }),
   }),
 });

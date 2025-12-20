@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Auto Generate Province Mapping</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            max-width: 1200px;
+            margin: 20px auto;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #2c3e50;
+            border-bottom: 3px solid #3498db;
+            padding-bottom: 10px;
+        }
+        button {
+            background: #3498db;
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 18px;
+            margin: 10px 5px;
+        }
+        button:hover {
+            background: #2980b9;
+        }
+        button:disabled {
+            background: #95a5a6;
+            cursor: not-allowed;
+        }
+        .output {
+            background: #ecf0f1;
+            padding: 15px;
+            border-radius: 4px;
+            margin-top: 15px;
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+            white-space: pre-wrap;
+            max-height: 600px;
+            overflow-y: auto;
+        }
+        .success {
+            color: #27ae60;
+            font-weight: bold;
+        }
+        .error {
+            color: #e74c3c;
+            font-weight: bold;
+        }
+        .info {
+            background: #d4edda;
+            border: 1px solid #c3e6cb;
+            color: #155724;
+            padding: 12px;
+            border-radius: 4px;
+            margin: 15px 0;
+        }
+        .step {
+            background: #fff3cd;
+            border: 1px solid #ffeaa7;
+            color: #856404;
+            padding: 12px;
+            border-radius: 4px;
+            margin: 15px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🚀 Auto Generate Province Mapping</h1>
+        
+        <div class="info">
+            <strong>📋 What this does:</strong><br>
+            1. Calls backend API to get all province IDs<br>
+            2. Matches with frontend province list<br>
+            3. Generates TypeScript code automatically<br>
+            4. You just copy & paste into <code>src/constants/provinceMapping.ts</code>
+        </div>
+
+        <div class="step">
+            <strong>⚠️ Make sure:</strong> Backend is running on <code>https://localhost:44304</code>
+        </div>
+
+        <button onclick="generateMapping()" id="generateBtn">🔄 Generate Province Mapping</button>
+        <button onclick="copyToClipboard()" id="copyBtn" style="display:none;">📋 Copy to Clipboard</button>
+
+        <div id="output" class="output">Click "Generate Province Mapping" to start...</div>
+    </div>
+
+    <script>
+        const API_BASE = 'https://localhost:44304/api';
+        
+        const PROVINCE_NAMES = [
+            "An Giang",
+            "Bà Rịa - Vũng Tàu",
+            "Bạc Liêu",
+            "Bắc Giang",
+            "Bắc Kạn",
+            "Bắc Ninh",
+            "Bến Tre",
+            "Bình Dương",
+            "Bình Định",
+            "Bình Phước",
+            "Bình Thuận",
+            "Cà Mau",
+            "Cao Bằng",
+            "Cần Thơ",
+            "Đà Nẵng",
+            "Đắk Lắk",
+            "Đắk Nông",
+            "Điện Biên",
+            "Đồng Nai",
+            "Đồng Tháp",
+            "Gia Lai",
+            "Hà Giang",
+            "Hà Nam",
+            "Hà Nội",
+            "Hà Tĩnh",
+            "Hải Dương",
+            "Hải Phòng",
+            "Hậu Giang",
+            "Hòa Bình",
+            "Hưng Yên",
+            "Khánh Hòa",
+            "Kiên Giang",
+            "Kon Tum",
+            "Lai Châu",
+            "Lâm Đồng",
+            "Lạng Sơn",
+            "Lào Cai",
+            "Long An",
+            "Nam Định",
+            "Nghệ An",
+            "Ninh Bình",
+            "Ninh Thuận",
+            "Phú Thọ",
+            "Phú Yên",
+            "Quảng Bình",
+            "Quảng Nam",
+            "Quảng Ngãi",
+            "Quảng Ninh",
+            "Quảng Trị",
+            "Sóc Trăng",
+            "Sơn La",
+            "Tây Ninh",
+            "Thái Bình",
+            "Thái Nguyên",
+            "Thanh Hóa",
+            "Thừa Thiên Huế",
+            "Tiền Giang",
+            "TP Hồ Chí Minh",
+            "Trà Vinh",
+            "Tuyên Quang",
+            "Vĩnh Long",
+            "Vĩnh Phúc",
+            "Yên Bái",
+        ];
+
+        function normalizeProvinceName(name) {
+            return name
+                .toLowerCase()
+                .replace(/tỉnh\s+/g, '')
+                .replace(/thành phố\s+/g, '')
+                .replace(/tp\.\s+/g, '')
+                .replace(/tp\s+/g, '')
+                .trim();
+        }
+
+        function matchProvinceName(dbName) {
+            const normalized = normalizeProvinceName(dbName);
+            
+            // Try exact match first
+            for (const provinceName of PROVINCE_NAMES) {
+                if (normalizeProvinceName(provinceName) === normalized) {
+                    return provinceName;
+                }
+            }
+            
+            // Try partial match
+            for (const provinceName of PROVINCE_NAMES) {
+                const normalizedProvince = normalizeProvinceName(provinceName);
+                if (normalizedProvince.includes(normalized) || normalized.includes(normalizedProvince)) {
+                    return provinceName;
+                }
+            }
+            
+            return null;
+        }
+
+        async function generateMapping() {
+            const outputDiv = document.getElementById('output');
+            const generateBtn = document.getElementById('generateBtn');
+            const copyBtn = document.getElementById('copyBtn');
+            
+            outputDiv.innerHTML = '<p>🔄 Fetching province data from backend...</p>';
+            generateBtn.disabled = true;
+            copyBtn.style.display = 'none';
+
+            try {
+                const url = `${API_BASE}/app/industrial-area-public/location-mappings`;
+                console.log('🌐 API URL:', url);
+                
+                const response = await fetch(url);
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+                }
+
+                const locations = await response.json();
+                
+                console.log('📦 API Response:', locations);
+                outputDiv.innerHTML += `<p class="success">✅ Received ${locations.length} locations from database</p>`;
+
+                // Match provinces
+                const provinceMap = {};
+                const unmatchedLocations = [];
+                const unmatchedProvinces = [];
+
+                for (const location of locations) {
+                    const matchedName = matchProvinceName(location.name);
+                    
+                    if (matchedName) {
+                        provinceMap[matchedName] = location.id;
+                    } else {
+                        unmatchedLocations.push(location);
+                    }
+                }
+
+                // Check for unmatched provinces
+                for (const provinceName of PROVINCE_NAMES) {
+                    if (!provinceMap[provinceName]) {
+                        unmatchedProvinces.push(provinceName);
+                    }
+                }
+
+                // Generate TypeScript code
+                let tsCode = `// ============================================\n`;
+                tsCode += `// PROVINCE NAME TO ID MAPPING\n`;
+                tsCode += `// ============================================\n`;
+                tsCode += `// Maps province display names to their database IDs (locationId)\n`;
+                tsCode += `// Auto-generated on ${new Date().toLocaleString()}\n\n`;
+                tsCode += `export const PROVINCE_ID_MAP: Record<string, string> = {\n`;
+
+                // Add matched provinces
+                for (const provinceName of PROVINCE_NAMES) {
+                    const id = provinceMap[provinceName];
+                    if (id) {
+                        tsCode += `  "${provinceName}": "${id}",\n`;
+                    } else {
+                        tsCode += `  "${provinceName}": "NOT_FOUND_IN_DB", // ⚠️ TODO: Find correct ID\n`;
+                    }
+                }
+
+                tsCode += `}\n\n`;
+                tsCode += `/**\n`;
+                tsCode += ` * Get location ID from province name\n`;
+                tsCode += ` * @param provinceName - Display name of province\n`;
+                tsCode += ` * @returns Location ID (Guid) or undefined if not found\n`;
+                tsCode += ` */\n`;
+                tsCode += `export function getProvinceId(provinceName: string): string | undefined {\n`;
+                tsCode += `  return PROVINCE_ID_MAP[provinceName]\n`;
+                tsCode += `}\n`;
+
+                // Add summary
+                const matchedCount = Object.keys(provinceMap).length;
+                const totalCount = PROVINCE_NAMES.length;
+                
+                let summary = `\n// ============================================\n`;
+                summary += `// MAPPING SUMMARY\n`;
+                summary += `// ============================================\n`;
+                summary += `// ✅ Matched: ${matchedCount}/${totalCount} provinces\n`;
+                summary += `// ⚠️ Not matched: ${unmatchedProvinces.length} provinces\n`;
+                summary += `// 📍 Unmatched locations in DB: ${unmatchedLocations.length}\n`;
+                
+                if (unmatchedProvinces.length > 0) {
+                    summary += `//\n// ⚠️ Provinces not found in database:\n`;
+                    unmatchedProvinces.forEach(p => {
+                        summary += `//    - "${p}"\n`;
+                    });
+                }
+                
+                if (unmatchedLocations.length > 0) {
+                    summary += `//\n// 📍 Locations in database not matched to provinces:\n`;
+                    unmatchedLocations.forEach(loc => {
+                        summary += `//    - "${loc.name}" (${loc.id})\n`;
+                    });
+                }
+
+                outputDiv.innerHTML = `<p class="success">✅ Generation complete!</p>`;
+                outputDiv.innerHTML += `<p><strong>Matched:</strong> ${matchedCount}/${totalCount} provinces</p>`;
+                outputDiv.innerHTML += `<p><strong>Ready to copy!</strong> Paste into <code>src/constants/provinceMapping.ts</code></p>`;
+                outputDiv.innerHTML += `<hr>`;
+                outputDiv.innerHTML += tsCode + summary;
+                
+                copyBtn.style.display = 'inline-block';
+                generateBtn.disabled = false;
+
+                // Store for clipboard
+                window.generatedCode = tsCode + summary;
+
+            } catch (error) {
+                console.error('❌ Error:', error);
+                outputDiv.innerHTML = `<p class="error">❌ Error: ${error.message}</p>`;
+                outputDiv.innerHTML += `<p>Make sure backend is running on https://localhost:44304</p>`;
+                generateBtn.disabled = false;
+            }
+        }
+
+        function copyToClipboard() {
+            if (!window.generatedCode) {
+                alert('No code to copy!');
+                return;
+            }
+            
+            navigator.clipboard.writeText(window.generatedCode).then(() => {
+                alert('✅ Copied to clipboard!\n\nNow paste into:\nsrc/constants/provinceMapping.ts');
+            }).catch(err => {
+                alert('❌ Failed to copy: ' + err);
+            });
+        }
+    </script>
+</body>
+</html>

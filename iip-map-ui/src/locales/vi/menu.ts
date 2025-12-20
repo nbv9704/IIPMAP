@@ -4,7 +4,7 @@ export const menu = {
   listings: 'Tin mua bán',
   video: 'Video',
   news: 'Tin tức',
-  qna: 'Hỏi đáp',
+  qna: 'Tin tức',
   services: 'Dịch vụ',
   contact: 'Liên hệ',
   servicesContact: 'Dịch vụ & Liên hệ',

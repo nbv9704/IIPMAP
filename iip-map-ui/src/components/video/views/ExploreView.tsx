@@ -39,24 +39,46 @@ const ExploreView = ({ section }: ExploreViewProps) => {
   // ✅ Transform API data to VideoCardItemProps format (when backend ready)
   const transformApiToCard = (videos: typeof apiFeatured): VideoCardItemProps[] => {
     if (!videos) return []
-    return videos.map(v => ({
-      id: parseInt(v.id) || 0,
-      title: v.title,
-      location: v.location || "",
-      thumbnail: v.thumbnailUrl || v.videoUrl,
-      badge: v.isFeatured ? "Xu huong" : "Moi",
-      views: `${Math.floor(v.views / 1000)}k`,
-      duration: `00:${v.duration.toString().padStart(2, "0")}`,
-    }))
+    // Handle if videos is an array
+    if (Array.isArray(videos)) {
+      return videos.map(v => ({
+        id: parseInt(v.id) || 0,
+        title: v.title,
+        location: v.location || "",
+        thumbnail: v.thumbnailUrl || v.videoUrl,
+        badge: v.isFeatured ? "Xu huong" : "Moi",
+        views: `${Math.floor(v.views / 1000)}k`,
+        duration: `00:${v.duration.toString().padStart(2, "0")}`,
+      }))
+    }
+    // Handle if videos is an object with items property (ABP format)
+    if (videos && typeof videos === 'object' && 'items' in videos) {
+      const items = (videos as any).items
+      if (Array.isArray(items)) {
+        return items.map((v: any) => ({
+          id: parseInt(v.id) || 0,
+          title: v.title,
+          location: v.location || "",
+          thumbnail: v.thumbnailUrl || v.videoUrl,
+          badge: v.isFeatured ? "Xu huong" : "Moi",
+          views: `${Math.floor(v.views / 1000)}k`,
+          duration: `00:${v.duration.toString().padStart(2, "0")}`,
+        }))
+      }
+    }
+    return []
   }
   
   // ✅ Select data to display
-  const featuredVideos: VideoCardItemProps[] = USE_MOCK_FEATURED 
+  const apiFeaturedVideos = transformApiToCard(apiFeatured)
+  const apiDailyVideos = transformApiToCard(apiDaily)
+  
+  const featuredVideos: VideoCardItemProps[] = USE_MOCK_FEATURED || apiFeaturedVideos.length === 0
     ? mockFeatured 
-    : transformApiToCard(apiFeatured)
-  const dailyVideos: VideoCardItemProps[] = USE_MOCK_DAILY 
+    : apiFeaturedVideos
+  const dailyVideos: VideoCardItemProps[] = USE_MOCK_DAILY || apiDailyVideos.length === 0
     ? mockDaily 
-    : transformApiToCard(apiDaily)
+    : apiDailyVideos
   
   // 🔍 Debug logging
   console.log("🎬 ExploreView - Featured:", USE_MOCK_FEATURED ? "📦 Mock" : "🌐 API")

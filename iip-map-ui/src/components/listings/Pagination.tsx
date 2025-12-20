@@ -23,10 +23,10 @@ const Pagination = ({ currentPage, totalPages, onPageChange }: PaginationProps) 
   };
 
   return (
-    <div className="pagination">
+    <div className="pagination-wrapper">
       {/* Previous Button */}
       <button
-        className="pagination__btn"
+        className="page-btn"
         onClick={handlePrevious}
         disabled={currentPage === 1}
         aria-label="Previous page"
@@ -38,7 +38,7 @@ const Pagination = ({ currentPage, totalPages, onPageChange }: PaginationProps) 
       {Array.from({ length: totalPages }, (_, i) => i + 1).map((page) => (
         <button
           key={page}
-          className={`pagination__btn ${currentPage === page ? "active" : ""}`}
+          className={`page-btn ${currentPage === page ? "active" : ""}`}
           onClick={() => onPageChange(page)}
         >
           {page}
@@ -47,7 +47,7 @@ const Pagination = ({ currentPage, totalPages, onPageChange }: PaginationProps) 
 
       {/* Next Button */}
       <button
-        className="pagination__btn"
+        className="page-btn"
         onClick={handleNext}
         disabled={currentPage === totalPages}
         aria-label="Next page"

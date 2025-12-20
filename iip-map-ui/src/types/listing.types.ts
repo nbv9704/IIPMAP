@@ -11,6 +11,8 @@ export interface Listing {
   duration: string; // e.g., "2019 - 2030"
   price: string; // e.g., "115 USD/m2"
   image: string;
+  type: "rent" | "transfer"; // Type of listing: rent or transfer
+  verified: boolean; // Verification status
   isBookmarked?: boolean;
 }
 

@@ -23,48 +23,76 @@ export enum ZoneApprovalStatus {
 }
 
 /**
- * Backend API Response (PascalCase from ABP Framework)
- * Matches actual database schema from BACKEND_FINALIZE.md
+ * Backend API Response (camelCase from ABP Framework API)
+ * Matches actual API response structure from /api/app/industrial-areas
+ * Updated to match Industrial_Area.md schema (2024-12-19)
  */
 export interface ZoneBackendDto {
-  Id: string
-  Code: string
-  Name?: string
-  IsActive: number // 0 or 1
-  LocationId?: string
-  AddressDetail?: string
-  Latitude?: number
-  Longitude?: number
-  TotalArea: number
-  OccupiedArea: number
-  VacantArea: number
-  CategoryId?: string
-  IndustryCode?: string
-  Status: number // ZoneStatus
-  ApprovalStatus: number // ZoneApprovalStatus
-  Images?: string
-  EstablishedDate?: string
-  OperationStartDate?: string
-  InvestorName?: string
-  ManagementUnit?: string
-  ContactPhone?: string
-  ContactEmail?: string
-  Website?: string
-  ExtraProperties?: string // JSON string
-  ConcurrencyStamp?: string
-  CreationTime: string
-  CreatorId?: string
-  LastModificationTime?: string
-  LastModifierId?: string
-  IsDeleted: number // 0 or 1
-  DeleterId?: string
-  DeletionTime?: string
-  landLeasePrice?: number
-  // Additional fields from GeoJSON
-  ProvinceId?: string
-  DistrictId?: string
-  CommuneId?: string
-  Content?: string
+  // Primary Key
+  id: string // char(36) - GUID
+  code?: string // varchar(100) - Unique code (optional in /public-featured endpoint)
+  
+  // Basic Info
+  isActive?: boolean // tinyint(1) - Active status (optional in /public-featured)
+  name?: string // Direct name field (from /public-featured endpoint)
+  slug?: string // URL slug (from /public-featured endpoint)
+  
+  // Location
+  locationId?: string // char(36) - Foreign key to location table
+  locationName?: string // Populated from join
+  addressDetail?: string // varchar(500)
+  latitude?: number // decimal(10,8)
+  longitude?: number // decimal(11,8)
+  
+  // Area (hecta) - All required in DB
+  totalArea: number // decimal(18,2)
+  occupiedArea?: number // decimal(18,2) (optional in /public-featured)
+  vacantArea?: number // decimal(18,2) (optional in /public-featured)
+  occupancyRate?: number // Calculated percentage (not in DB, computed)
+  
+  // Classification
+  categoryId?: string // char(36) - Foreign key to category table
+  categoryName?: string // Populated from join
+  industryCode?: string // varchar(50)
+  
+  // Status
+  status?: number // tinyint - 0=Pending, 1=Active, 2=Inactive (optional in /public-featured)
+  approvalStatus?: number // tinyint - 0=Draft, 1=PendingReview, 2=Approved, 3=Rejected, 4=Hidden (optional in /public-featured)
+  rejectReason?: string // varchar(1000) - Reason for rejection
+  
+  // Financial
+  landLeasePrice?: number // decimal(18,2) - VND/m²/năm
+  
+  // Content
+  images?: string // varchar(1000) - Comma-separated URLs
+  
+  // Dates
+  establishedDate?: string // datetime - ISO format
+  operationStartDate?: string // datetime - ISO format
+  
+  // Contact & Management
+  investorName?: string // varchar(255)
+  managementUnit?: string // varchar(255)
+  contactPhone?: string // varchar(50)
+  contactEmail?: string // varchar(255)
+  website?: string // varchar(500)
+  
+  // ABP Framework Fields
+  extraProperties?: string // longtext - JSON string
+  concurrencyStamp?: string // varchar(40)
+  
+  // ABP Audit Fields
+  creationTime?: string // datetime(6) - ISO format (optional in /public-featured)
+  creatorId?: string // char(36)
+  lastModificationTime?: string // datetime(6)
+  lastModifierId?: string // char(36)
+  isDeleted?: boolean // tinyint(1) - Soft delete flag (optional in /public-featured)
+  deleterId?: string // char(36)
+  deletionTime?: string // datetime(6)
+  
+  // Translations (from iip_industrial_area_translation table)
+  translations?: ZoneTranslationDto[]
+  currentLanguageName?: string // Name in current language (computed)
 }
 
 /**
@@ -239,6 +267,44 @@ export interface ZonesApiResponse {
  */
 export interface ZoneDetailApiResponse {
   zone: Zone | null
+}
+
+/**
+ * Zone Translation DTO (for multilang support)
+ * Matches iip_industrial_area_translation table schema
+ */
+export interface ZoneTranslationDto {
+  id?: string // char(36) - GUID
+  industrialAreaId?: string // char(36) - Foreign key
+  languageId?: string // char(36) - Foreign key to language table
+  languageCode?: string // Computed: 'vi', 'en', 'ja', 'ko', 'zh'
+  languageName?: string // Computed: 'Tiếng Việt', 'English', etc.
+  
+  // Required fields
+  name: string // varchar(500) - Zone name in this language
+  
+  // Optional content fields
+  shortDescription?: string // text - Brief description
+  fullDescription?: string // longtext - Full HTML description
+  addressDetail?: string // varchar(500) - Address in this language
+  slug?: string // varchar(255) - URL-friendly slug
+  
+  // SEO fields
+  metaTitle?: string // varchar(255)
+  metaDescription?: string // varchar(500)
+  metaKeywords?: string // varchar(255)
+  
+  // Rich content fields (HTML)
+  investorInfo?: string // text - Investor information
+  infrastructureDetails?: string // text - Infrastructure details
+  developmentPlan?: string // text - Development plan
+  contactInfo?: string // text - Contact information
+  advantages?: string // text - Investment advantages
+  investmentPolicy?: string // text - Investment policies
+  
+  // Audit fields
+  creationTime?: string // datetime
+  lastModificationTime?: string // datetime
 }
 
 /**

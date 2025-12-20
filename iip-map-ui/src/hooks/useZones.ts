@@ -8,6 +8,12 @@ import {
 } from "@/redux/slice/industrialAreaApiSlice"
 import { transformToZones, transformToZone } from "@/utils/industrialAreaTransformers"
 import { ApprovalStatus } from "@/types/industrialArea.backend.types"
+import {
+  useGetZonesQuery,
+  useGetZoneByCodeQuery,
+} from "@/redux/slice/zonesApiSlice"
+import { transformZonesBackendToFrontend, transformZoneBackendToFrontend } from "@/utils/zoneTransformers"
+import { getProvinceId } from "@/constants/provinceMapping"
 
 interface UseZonesOptions {
   province?: string
@@ -19,6 +25,8 @@ interface UseZonesOptions {
   limit?: number
   enabled?: boolean // Cho phép tắt auto-fetch
   useBackendApi?: boolean // Toggle between backend API and mock data
+  minArea?: number // Min area filter (hectares)
+  maxArea?: number // Max area filter (hectares)
 }
 
 interface UseZonesResult {
@@ -41,23 +49,121 @@ export function useZones(options: UseZonesOptions = {}): UseZonesResult {
     page = 1,
     limit = 20,
     enabled = true,
-    useBackendApi = false, // Default to mock data for now
+    useBackendApi = true, // Changed to true - use backend by default
+    minArea,
+    maxArea,
   } = options
 
   const { currentLang } = useLanguage()
 
-  // Backend API query parameters
+  // ✅ Convert province name to locationId for accurate filtering
+  const locationId = province ? getProvinceId(province) : undefined
+  
+  // Debug: Log province mapping
+  useEffect(() => {
+    if (province) {
+      console.log(`🗺️ [useZones] Province filter: "${province}" → locationId: ${locationId || 'NOT_FOUND'}`);
+      if (!locationId) {
+        console.warn(`⚠️ [useZones] Province "${province}" not found in PROVINCE_ID_MAP. Please update provinceMapping.ts`);
+      }
+    }
+  }, [province, locationId]);
+
+  // New Zones API query parameters
+  const zonesParams = useMemo(() => ({
+    skipCount: (page - 1) * limit,
+    maxResultCount: limit,
+    filter: keyword || undefined,
+    locationId: locationId, // ✅ Use locationId (Guid) for accurate filtering
+    locationName: locationId ? undefined : province || undefined, // ✅ Fallback to name if ID not found
+    isActive: true,
+    approvalStatus: 1, // Approved
+    sorting: `${sortBy} ${order}`,
+    languageCode: currentLang,
+    minArea,
+    maxArea,
+  }), [page, limit, keyword, locationId, province, sortBy, order, currentLang, minArea, maxArea])
+
+  // New Zones API call
+  const {
+    data: zonesData,
+    isLoading: zonesLoading,
+    isFetching: zonesFetching,
+    error: zonesError,
+    refetch: zonesRefetch,
+  } = useGetZonesQuery(zonesParams, {
+    skip: !enabled || !useBackendApi,
+  })
+
+  // Debug: Log API call state
+  useEffect(() => {
+    if (!enabled || !useBackendApi) return;
+    
+    console.group("🔄 [useZones] API Call State");
+    console.log("Query Params:", zonesParams);
+    console.log("Loading:", zonesLoading);
+    console.log("Fetching:", zonesFetching);
+    console.log("Has Data:", !!zonesData);
+    console.log("Has Error:", !!zonesError);
+    
+    if (zonesData) {
+      console.log("✅ API Response:", {
+        totalCount: zonesData.totalCount,
+        itemsCount: zonesData.items?.length || 0,
+      });
+      if (zonesData.items && zonesData.items.length > 0) {
+        console.log("📦 First Backend Item (raw):", zonesData.items[0]);
+      }
+    }
+    
+    if (zonesError) {
+      console.error("❌ API Error:", zonesError);
+    }
+    
+    console.groupEnd();
+  }, [zonesData, zonesLoading, zonesFetching, zonesError, enabled, useBackendApi, zonesParams]);
+
+  // Transform zones data to Zone format
+  const zonesFromApi = useMemo(() => {
+    if (!zonesData) return []
+    
+    console.group("🔄 [useZones] Data Transformation");
+    console.log("Backend Items Count:", zonesData.items?.length || 0);
+    
+    let zones = transformZonesBackendToFrontend(zonesData.items, currentLang as any)
+    console.log("After Transform:", zones.length, "zones");
+    
+    if (zones.length > 0) {
+      console.log("📦 First Transformed Zone:", zones[0]);
+    }
+    
+    // Client-side filtering for kind (since backend doesn't have this filter)
+    if (kind !== "ALL") {
+      const beforeFilter = zones.length;
+      zones = zones.filter(z => z.kind === kind)
+      console.log(`Filter by kind "${kind}":`, beforeFilter, "→", zones.length, "zones");
+    }
+    
+    console.log("✅ Final Zones Count:", zones.length);
+    console.groupEnd();
+    
+    return zones
+  }, [zonesData, currentLang, kind])
+
+  const zonesTotal = zonesData?.totalCount || 0
+  const zonesTotalPages = Math.ceil(zonesTotal / limit)
+
+  // Legacy Backend API query parameters (fallback)
   const backendParams = useMemo(() => ({
     skipCount: (page - 1) * limit,
     maxResultCount: limit,
     filter: keyword || undefined,
-    // locationId: province ? getLocationIdByName(province) : undefined, // TODO: Implement location lookup
     isActive: true,
     approvalStatus: ApprovalStatus.Approved,
     sorting: `${sortBy} ${order}`,
-  }), [page, limit, keyword, province, sortBy, order])
+  }), [page, limit, keyword, sortBy, order])
 
-  // Backend API call
+  // Legacy Backend API call (fallback)
   const {
     data: backendData,
     isLoading: backendLoading,
@@ -127,6 +233,20 @@ export function useZones(options: UseZonesOptions = {}): UseZonesResult {
 
   // Return backend data if using backend API, otherwise return mock data
   if (useBackendApi) {
+    // Try new Zones API first, fallback to legacy if no data
+    if (zonesData || zonesLoading || zonesFetching) {
+      return {
+        zones: zonesFromApi,
+        total: zonesTotal,
+        page,
+        totalPages: zonesTotalPages,
+        isLoading: zonesLoading || zonesFetching,
+        error: zonesError ? "Failed to fetch zones from backend" : null,
+        refetch: zonesRefetch,
+      }
+    }
+    
+    // Fallback to legacy API
     return {
       zones: backendZones,
       total: backendTotal,
@@ -150,16 +270,85 @@ export function useZones(options: UseZonesOptions = {}): UseZonesResult {
 }
 
 // Hook để lấy chi tiết 1 zone
-export function useZoneDetail(code: string | null, useBackendApi: boolean = false) {
+export function useZoneDetail(code: string | null, useBackendApi: boolean = true) {
   const { currentLang } = useLanguage()
 
-  // Backend API call
+  // New Zones API call
+  const {
+    data: zoneDto,
+    isLoading: zoneLoading,
+    isFetching: zoneFetching,
+    error: zoneError,
+  } = useGetZoneByCodeQuery(
+    { code: code || "", languageCode: currentLang },
+    { skip: !code || !useBackendApi }
+  )
+
+  // Debug: Log API call state
+  useEffect(() => {
+    if (!code || !useBackendApi) return;
+    
+    console.group("🔍 [useZoneDetail] API Call State");
+    console.log("Code:", code);
+    console.log("Language:", currentLang);
+    console.log("Loading:", zoneLoading);
+    console.log("Fetching:", zoneFetching);
+    console.log("Has Data:", !!zoneDto);
+    console.log("Has Error:", !!zoneError);
+    
+    if (zoneDto) {
+      console.log("✅ API Response:", {
+        id: zoneDto.id,
+        code: zoneDto.code,
+        name: zoneDto.name || zoneDto.currentLanguageName,
+        hasTranslations: !!zoneDto.translations?.length,
+        hasCoordinates: !!(zoneDto.latitude && zoneDto.longitude),
+        hasContactInfo: !!(zoneDto.contactEmail || zoneDto.contactPhone),
+      });
+    }
+    
+    if (zoneError) {
+      console.error("❌ API Error:", zoneError);
+    }
+    
+    console.groupEnd();
+  }, [code, currentLang, zoneDto, zoneLoading, zoneFetching, zoneError, useBackendApi]);
+
+  // Transform zone DTO to Zone
+  const zoneFromApi = useMemo(() => {
+    if (!zoneDto) return null
+    
+    console.group("🔄 [useZoneDetail] Data Transformation");
+    console.log("Backend DTO:", zoneDto);
+    
+    const transformed = transformZoneBackendToFrontend(zoneDto, currentLang as any);
+    
+    console.log("✅ Transformed Zone:", {
+      code: transformed.code,
+      name: transformed.name,
+      address: transformed.address,
+      province: transformed.province,
+      coordinates: transformed.coordinates,
+      contactEmail: transformed.contactEmail,
+      contactPhone: transformed.contactPhone,
+      website: transformed.website,
+      investorName: transformed.investorName,
+      managementUnit: transformed.managementUnit,
+      content: transformed.content?.substring(0, 100) + "...",
+    });
+    
+    console.groupEnd();
+    
+    return transformed;
+  }, [zoneDto, currentLang])
+
+  // Legacy Backend API call (fallback)
   const {
     data: backendDto,
     isLoading: backendLoading,
     error: backendError,
   } = useGetIndustrialAreaByCodeQuery(code || "", {
-    skip: !code || !useBackendApi,
+    skip: !code || !useBackendApi || !!zoneDto, // Skip if new API has data
   })
 
   // Transform backend DTO to Zone
@@ -199,6 +388,16 @@ export function useZoneDetail(code: string | null, useBackendApi: boolean = fals
 
   // Return backend data if using backend API, otherwise return mock data
   if (useBackendApi) {
+    // Try new Zones API first, fallback to legacy if no data
+    if (zoneDto || zoneLoading || zoneFetching) {
+      return {
+        zone: zoneFromApi,
+        isLoading: zoneLoading || zoneFetching,
+        error: zoneError ? "Failed to fetch zone detail from backend" : null,
+      }
+    }
+    
+    // Fallback to legacy API
     return {
       zone: backendZone,
       isLoading: backendLoading,

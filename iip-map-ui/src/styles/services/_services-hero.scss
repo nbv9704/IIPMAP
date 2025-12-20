@@ -29,6 +29,9 @@
     line-height: 49px;
     color: #FFFFFF;
     text-align: center;
-    max-width: 621px;
+    max-width: 90%;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 }

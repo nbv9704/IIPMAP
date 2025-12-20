@@ -12,7 +12,7 @@ import { getTranslation } from "@/utils/translations";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
-import VideoLoadingSpinner from "../video/VideoLoadingSpinner";
+import LoadingSpinner from "../common/LoadingSpinner";
 import NewsCard from "./NewsCard";
 import { useRouter } from "next/navigation";
 
@@ -117,8 +117,8 @@ const NewsDetailArea = () => {
 
   if (isLoading || isFetching) {
     return (
-      <div className="tw-w-full tw-min-h-screen tw-flex tw-items-center tw-justify-center tw-bg-white">
-        <VideoLoadingSpinner />
+      <div className="tw-w-full tw-min-h-screen tw-flex tw-items-center tw-justify-center">
+        <LoadingSpinner />
       </div>
     );
   }
@@ -242,7 +242,7 @@ const NewsDetailArea = () => {
 
         {rnLoading || rnIsFetching ? (
           <div className="tw-flex tw-justify-center tw-items-center">
-            <VideoLoadingSpinner />
+            <LoadingSpinner />
           </div>
         ) : (
           <div className="tw-grid tw-grid-cols-1 sm:tw-grid-cols-2 lg:tw-grid-cols-3 tw-gap-8 tw-mb-12">

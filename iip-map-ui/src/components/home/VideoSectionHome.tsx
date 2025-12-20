@@ -26,35 +26,64 @@ function VideoSectionHome() {
   const [slideDirection, setSlideDirection] = useState<"left" | "right">("right")
 
   // ✅ RTK Query API call (following VNG004's pattern)
-  const { data: apiFeatured, error: errorFeatured } = useGetFeaturedVideosQuery(8)
+  const { data: apiFeatured, error: errorFeatured, isLoading } = useGetFeaturedVideosQuery(8)
   
   // ✅ Mock data fallback (for testing phase)
   const mockVideos = VIDEO_DATA
   
-  // ✅ Determine data source
-  const USE_MOCK = !apiFeatured || errorFeatured
-  
   // ✅ Transform API data (when backend ready)
   const transformApiToCard = (videos: typeof apiFeatured): VideoCardItemProps[] => {
     if (!videos) return []
-    return videos.map(v => ({
-      id: parseInt(v.id) || 0,
-      title: v.title,
-      location: v.location || "",
-      thumbnail: v.thumbnailUrl || v.videoUrl,
-      badge: v.isFeatured ? "Xu huong" : "Moi",
-      views: `${Math.floor(v.views / 1000)}k`,
-      duration: `00:${v.duration.toString().padStart(2, "0")}`,
-      author: v.title,
-    }))
+    // Handle if videos is an array
+    if (Array.isArray(videos)) {
+      return videos.map(v => ({
+        id: parseInt(v.id) || 0,
+        title: v.title,
+        location: v.location || "",
+        thumbnail: v.thumbnailUrl || v.videoUrl,
+        badge: v.isFeatured ? "Xu huong" : "Moi",
+        views: `${Math.floor(v.views / 1000)}k`,
+        duration: `00:${v.duration.toString().padStart(2, "0")}`,
+        author: v.title,
+      }))
+    }
+    // Handle if videos is an object with items property (ABP format)
+    if (videos && typeof videos === 'object' && 'items' in videos) {
+      const items = (videos as any).items
+      if (Array.isArray(items)) {
+        return items.map((v: any) => ({
+          id: parseInt(v.id) || 0,
+          title: v.title,
+          location: v.location || "",
+          thumbnail: v.thumbnailUrl || v.videoUrl,
+          badge: v.isFeatured ? "Xu huong" : "Moi",
+          views: `${Math.floor(v.views / 1000)}k`,
+          duration: `00:${v.duration.toString().padStart(2, "0")}`,
+          author: v.title,
+        }))
+      }
+    }
+    return []
   }
   
+  // ✅ Determine data source - use mock if API fails or returns empty
+  const apiVideos = transformApiToCard(apiFeatured)
+  const USE_MOCK = !apiFeatured || errorFeatured || apiVideos.length === 0
+  
   // ✅ Select data to display
-  const videos = USE_MOCK ? mockVideos : transformApiToCard(apiFeatured)
+  const videos = USE_MOCK ? mockVideos : apiVideos
   const videosPerPage = VIDEOS_PER_PAGE
   
   // 🔍 Debug logging
-  console.log("🎬 VideoSectionHome - Using:", USE_MOCK ? "📦 Mock" : "🌐 API")
+  console.log("🎬 VideoSectionHome Debug:", {
+    isLoading,
+    hasApiData: !!apiFeatured,
+    apiDataType: apiFeatured ? (Array.isArray(apiFeatured) ? 'array' : typeof apiFeatured) : 'null',
+    error: errorFeatured,
+    apiVideosCount: apiVideos.length,
+    usingMock: USE_MOCK,
+    totalVideos: videos.length
+  })
   const totalPages = useMemo(() => Math.ceil(videos.length / videosPerPage), [videos.length, videosPerPage])
   const currentVideos = useMemo(
     () => videos.slice(videoPage * videosPerPage, (videoPage + 1) * videosPerPage),

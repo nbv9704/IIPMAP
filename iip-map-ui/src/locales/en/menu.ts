@@ -4,7 +4,7 @@ export const menu = {
   listings: 'Listings',
   video: 'Video',
   news: 'News',
-  qna: 'Q&A',
+  qna: 'News',
   services: 'Services',
   contact: 'Contact',
   servicesContact: 'Services & Contact',

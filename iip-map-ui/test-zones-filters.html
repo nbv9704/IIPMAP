@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🔍 Test Zones Filters API</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 40px 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            padding: 40px;
+        }
+        
+        h1 {
+            color: #667eea;
+            margin-bottom: 10px;
+            font-size: 32px;
+        }
+        
+        .info {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            border-left: 4px solid #667eea;
+        }
+        
+        .info p {
+            margin: 5px 0;
+            color: #495057;
+        }
+        
+        .info strong {
+            color: #667eea;
+        }
+        
+        .filters {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .filter-group {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 10px;
+        }
+        
+        .filter-group label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #495057;
+        }
+        
+        .filter-group input {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+        
+        .filter-group input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        .test-section {
+            margin: 30px 0;
+        }
+        
+        button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+            margin: 10px 10px 10px 0;
+        }
+        
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.6);
+        }
+        
+        button:active {
+            transform: translateY(0);
+        }
+        
+        .result {
+            margin-top: 20px;
+            padding: 20px;
+            border-radius: 10px;
+            background: #f8f9fa;
+            border: 2px solid #e9ecef;
+        }
+        
+        .success {
+            background: #d4edda;
+            border-color: #28a745;
+            color: #155724;
+        }
+        
+        .error {
+            background: #f8d7da;
+            border-color: #dc3545;
+            color: #721c24;
+        }
+        
+        .result h3 {
+            margin-bottom: 15px;
+            font-size: 20px;
+        }
+        
+        pre {
+            background: #2d3748;
+            color: #68d391;
+            padding: 20px;
+            border-radius: 8px;
+            overflow-x: auto;
+            font-size: 14px;
+            line-height: 1.6;
+            margin-top: 10px;
+            max-height: 500px;
+            overflow-y: auto;
+        }
+        
+        .zone-card {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            border: 2px solid #667eea;
+            margin-bottom: 10px;
+        }
+        
+        .zone-card h4 {
+            color: #667eea;
+            margin-bottom: 8px;
+        }
+        
+        .zone-card p {
+            margin: 4px 0;
+            font-size: 14px;
+            color: #495057;
+        }
+        
+        .stats {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        
+        .stat {
+            background: white;
+            padding: 15px 20px;
+            border-radius: 8px;
+            border: 2px solid #667eea;
+        }
+        
+        .stat strong {
+            color: #667eea;
+            font-size: 24px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔍 Test Zones Filters API</h1>
+        
+        <div class="info">
+            <p><strong>Backend URL:</strong> <span id="backendUrl">https://localhost:44304</span></p>
+            <p><strong>Endpoint:</strong> /api/app/industrial-area-public/public-featured</p>
+            <p><strong>Filters:</strong> Location, Size (Area), Pagination</p>
+        </div>
+        
+        <div class="filters">
+            <div class="filter-group">
+                <label>📍 Location ID (GUID)</label>
+                <input type="text" id="locationId" placeholder="e.g. 3a1e132c-8fd5-663f-a98b-f2dc618df717">
+            </div>
+            
+            <div class="filter-group">
+                <label>📏 Min Area (hectares)</label>
+                <input type="number" id="minArea" placeholder="e.g. 50">
+            </div>
+            
+            <div class="filter-group">
+                <label>📏 Max Area (hectares)</label>
+                <input type="number" id="maxArea" placeholder="e.g. 500">
+            </div>
+            
+            <div class="filter-group">
+                <label>📄 Skip Count</label>
+                <input type="number" id="skipCount" value="0">
+            </div>
+            
+            <div class="filter-group">
+                <label>📄 Max Results</label>
+                <input type="number" id="maxResults" value="20">
+            </div>
+        </div>
+        
+        <div class="test-section">
+            <button onclick="testFilters()">🔍 Test Filters</button>
+            <button onclick="testNoFilters()">📋 Test No Filters (All Zones)</button>
+            <button onclick="testSizeFilter()">📏 Test Size Filter (50-200 ha)</button>
+            <button onclick="clearResults()">🗑️ Clear</button>
+        </div>
+        
+        <div id="result"></div>
+    </div>
+
+    <script>
+        const BACKEND_URL = 'https://localhost:44304';
+        
+        async function testFilters() {
+            const resultDiv = document.getElementById('result');
+            resultDiv.innerHTML = '<div class="result"><h3>⏳ Đang gọi API...</h3></div>';
+            
+            try {
+                const locationId = document.getElementById('locationId').value;
+                const minArea = document.getElementById('minArea').value;
+                const maxArea = document.getElementById('maxArea').value;
+                const skipCount = document.getElementById('skipCount').value || 0;
+                const maxResults = document.getElementById('maxResults').value || 20;
+                
+                const params = new URLSearchParams();
+                params.append('skipCount', skipCount);
+                params.append('maxResultCount', maxResults);
+                
+                if (locationId) params.append('locationId', locationId);
+                if (minArea) params.append('minArea', minArea);
+                if (maxArea) params.append('maxArea', maxArea);
+                
+                const url = `${BACKEND_URL}/api/app/industrial-area-public/public-featured?${params.toString()}`;
+                console.log('🔍 Calling:', url);
+                
+                const response = await fetch(url, {
+                    method: 'GET',
+                    headers: {
+                        'Accept': 'application/json',
+                    }
+                });
+                
+                console.log('📡 Response status:', response.status);
+                
+                if (!response.ok) {
+                    const errorText = await response.text();
+                    throw new Error(`HTTP ${response.status}: ${errorText}`);
+                }
+                
+                const data = await response.json();
+                console.log('✅ Response data:', data);
+                
+                displayResults(data, url);
+                
+            } catch (error) {
+                console.error('❌ Error:', error);
+                resultDiv.innerHTML = `
+                    <div class="result error">
+                        <h3>❌ Lỗi: ${error.message}</h3>
+                        <pre>${error.stack || 'No stack trace'}</pre>
+                    </div>
+                `;
+            }
+        }
+        
+        async function testNoFilters() {
+            document.getElementById('locationId').value = '';
+            document.getElementById('minArea').value = '';
+            document.getElementById('maxArea').value = '';
+            document.getElementById('skipCount').value = '0';
+            document.getElementById('maxResults').value = '20';
+            await testFilters();
+        }
+        
+        async function testSizeFilter() {
+            document.getElementById('locationId').value = '';
+            document.getElementById('minArea').value = '50';
+            document.getElementById('maxArea').value = '200';
+            document.getElementById('skipCount').value = '0';
+            document.getElementById('maxResults').value = '20';
+            await testFilters();
+        }
+        
+        function displayResults(data, url) {
+            const resultDiv = document.getElementById('result');
+            
+            const items = data.items || [];
+            const totalCount = data.totalCount || 0;
+            
+            let html = `
+                <div class="result success">
+                    <h3>✅ Thành công!</h3>
+                    <p><strong>URL:</strong> ${url}</p>
+                    <div class="stats">
+                        <div class="stat">
+                            <div>Total Count</div>
+                            <strong>${totalCount}</strong>
+                        </div>
+                        <div class="stat">
+                            <div>Returned</div>
+                            <strong>${items.length}</strong>
+                        </div>
+                    </div>
+            `;
+            
+            if (items.length > 0) {
+                html += '<h4>📋 Zones:</h4>';
+                items.forEach((zone, index) => {
+                    html += `
+                        <div class="zone-card">
+                            <h4>${index + 1}. ${zone.name || 'No name'}</h4>
+                            <p><strong>ID:</strong> ${zone.id}</p>
+                            <p><strong>Total Area:</strong> ${zone.totalArea} ha</p>
+                            <p><strong>Vacant Area:</strong> ${zone.vacantArea} ha</p>
+                            <p><strong>Address:</strong> ${zone.addressDetail || 'N/A'}</p>
+                        </div>
+                    `;
+                });
+            }
+            
+            html += `
+                    <h4>📄 Raw JSON:</h4>
+                    <pre>${JSON.stringify(data, null, 2)}</pre>
+                </div>
+            `;
+            
+            resultDiv.innerHTML = html;
+        }
+        
+        function clearResults() {
+            document.getElementById('result').innerHTML = '';
+        }
+        
+        console.log('🚀 Page loaded, ready to test filters!');
+    </script>
+</body>
+</html>

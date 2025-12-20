@@ -1,0 +1,435 @@
+// =============================================
+// AUTH MODAL STYLES (Login & Register)
+// Based on login.md and register.md designs
+// =============================================
+
+// Modal Overlay
+.auth-modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 9999;
+  padding: 20px;
+}
+
+// Modal Container
+.auth-modal {
+  position: relative;
+  width: 550px;
+  max-width: 100%;
+  max-height: 95vh;
+  background: #FFFFFF;
+  box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.1);
+  border-radius: 20px;
+  padding: 24px 40px;
+  overflow-y: auto;
+
+  // Register modal - auto height
+  &.auth-modal-register {
+    max-height: 95vh;
+  }
+}
+
+// Close Button
+.auth-modal-close {
+  position: absolute;
+  top: 20px;
+  right: 20px;
+  width: 40px;
+  height: 40px;
+  background: transparent;
+  border: none;
+  font-size: 32px;
+  line-height: 1;
+  color: #000000;
+  cursor: pointer;
+  transition: color 0.2s ease;
+
+  &:hover {
+    color: #0051CB;
+  }
+}
+
+// Modal Title
+.auth-modal-title {
+  font-family: 'Montserrat', sans-serif;
+  font-weight: 700;
+  font-size: 24px;
+  line-height: 30px;
+  color: #0051CB;
+  text-align: center;
+  margin: 0 0 20px 0;
+}
+
+// Form
+.auth-form {
+  display: flex;
+  flex-direction: column;
+}
+
+// Form Group
+.auth-form-group {
+  margin-bottom: 14px;
+}
+
+// Form Label
+.auth-form-label {
+  display: block;
+  font-family: 'Montserrat', sans-serif;
+  font-weight: 600;
+  font-size: 13px;
+  line-height: 16px;
+  color: #000000;
+  margin-bottom: 6px;
+}
+
+// Form Input
+.auth-form-input {
+  width: 100%;
+  height: 40px;
+  background: #FFFFFF;
+  border: 1px solid #E5E7EB;
+  border-radius: 8px;
+  padding: 0 12px;
+  font-family: 'Montserrat', sans-serif;
+  font-weight: 400;
+  font-size: 13px;
+  line-height: 16px;
+  color: #000000;
+  box-sizing: border-box;
+  transition: all 0.2s ease;
+
+  &::placeholder {
+    color: rgba(0, 0, 0, 0.5);
+  }
+
+  &:focus {
+    outline: none;
+    border-color: #0051CB;
+    box-shadow: 0 0 0 3px rgba(1, 81, 203, 0.1);
+  }
+}
+
+// Remember Me Section
+.auth-remember {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 10px;
+  margin-bottom: 20px;
+}
+
+.auth-remember-text {
+  font-family: 'Montserrat', sans-serif;
+  font-weight: 300;
+  font-size: 13px;
+  line-height: 16px;
+  color: #000000;
+}
+
+// Custom Switch (Toggle)
+.auth-switch {
+  position: relative;
+  display: inline-block;
+  width: 52px;
+  height: 26px;
+  cursor: pointer;
+
+  input {
+    opacity: 0;
+    width: 0;
+    height: 0;
+
+    &:checked + .auth-switch-slider {
+      background: #0051CB;
+
+      &:before {
+        transform: translateX(26px);
+      }
+    }
+  }
+}
+
+.auth-switch-slider {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: #E5E7EB;
+  border-radius: 100px;
+  transition: all 0.3s ease;
+
+  &:before {
+    content: "";
+    position: absolute;
+    height: 20px;
+    width: 20px;
+    left: 3px;
+    bottom: 3px;
+    background: #FFFFFF;
+    border-radius: 50%;
+    transition: all 0.3s ease;
+  }
+}
+
+// Primary Button
+.auth-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  height: 40px;
+  border-radius: 5px;
+  font-family: 'Montserrat', sans-serif;
+  font-size: 13px;
+  line-height: 16px;
+  text-align: center;
+  cursor: pointer;
+  border: none;
+}
+
+.auth-btn-primary {
+  background: #0051CB !important;
+  color: #FFFFFF !important;
+  font-weight: 600;
+  margin-bottom: 7px;
+  transition: background 0.2s ease;
+
+  &:hover {
+    background: #0066FF !important;
+  }
+
+  &:active {
+    background: #003D99 !important;
+  }
+}
+
+.auth-btn-google {
+  background: #FFFFFF;
+  border: 1px solid #A6A6A6;
+  color: #000000;
+  font-weight: 500;
+  margin-bottom: 12px;
+  margin-top: 4px;
+
+  &:hover {
+    opacity: 0.9;
+    border-color: #0051CB;
+  }
+
+  &:active {
+    opacity: 0.8;
+  }
+
+  img {
+    width: 20px;
+    height: 20px;
+  }
+}
+
+// Divider
+.auth-divider {
+  position: relative;
+  text-align: center;
+  margin: 12px 0;
+
+  span {
+    position: relative;
+    display: inline-block;
+    padding: 0 12px;
+    background: #FFFFFF;
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 300;
+    font-size: 12px;
+    line-height: 15px;
+    color: #000000;
+    z-index: 1;
+  }
+
+  &:before {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 0;
+    right: 0;
+    height: 1px;
+    background: rgba(0, 0, 0, 0.2);
+  }
+}
+
+// Footer
+.auth-footer {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin-top: 12px;
+
+  span {
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 300;
+    font-size: 13px;
+    line-height: 16px;
+    color: #000000;
+  }
+}
+
+.auth-link {
+  background: none;
+  border: none;
+  font-family: 'Montserrat', sans-serif;
+  font-weight: 600;
+  font-size: 13px;
+  line-height: 16px;
+  color: #0051CB;
+  cursor: pointer;
+  transition: color 0.2s ease;
+
+  &:hover {
+    color: #0149BE;
+    text-decoration: underline;
+  }
+}
+
+// =============================================
+// ROLE SELECTION MODAL
+// =============================================
+
+.role-selection-modal {
+  position: relative;
+  width: 520px;
+  max-width: 100%;
+  background: #FFFFFF;
+  box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.1);
+  border-radius: 16px;
+  padding: 32px;
+}
+
+.role-selection-title {
+  font-family: 'Montserrat', sans-serif;
+  font-weight: 700;
+  font-size: 24px;
+  line-height: 30px;
+  color: #0051CB;
+  text-align: center;
+  margin: 0 0 24px 0;
+}
+
+.role-selection-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 14px;
+  
+  // Center the last card (5th card) if odd number
+  & > :last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+    max-width: 50%;
+    margin: 0 auto;
+  }
+}
+
+.role-selection-card {
+  background: #FFFFFF;
+  border: 2px solid #E5E7EB;
+  border-radius: 10px;
+  padding: 20px 16px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  text-align: center;
+  min-height: 100px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  &:hover {
+    border-color: #0051CB;
+    background: rgba(0, 81, 203, 0.02);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0, 81, 203, 0.1);
+  }
+
+  &:active {
+    transform: translateY(0);
+  }
+}
+
+.role-selection-card-content {
+  width: 100%;
+}
+
+.role-selection-card-title {
+  font-family: 'Montserrat', sans-serif;
+  font-weight: 600;
+  font-size: 14px;
+  line-height: 18px;
+  color: #000000;
+  margin: 0 0 6px 0;
+}
+
+.role-selection-card-description {
+  font-family: 'Montserrat', sans-serif;
+  font-weight: 400;
+  font-size: 12px;
+  line-height: 16px;
+  color: rgba(0, 0, 0, 0.6);
+  margin: 0;
+}
+
+// Responsive
+@media (max-width: 768px) {
+  .auth-modal {
+    width: 100%;
+    height: auto;
+    max-height: 90vh;
+    padding: 30px 24px;
+
+    &.auth-modal-register {
+      height: auto;
+    }
+  }
+
+  .auth-modal-title {
+    font-size: 24px;
+    margin-bottom: 40px;
+  }
+
+  .auth-form-group {
+    margin-bottom: 24px;
+  }
+
+  .role-selection-modal {
+    width: 100%;
+    padding: 30px 20px;
+  }
+
+  .role-selection-title {
+    font-size: 24px;
+    margin-bottom: 24px;
+  }
+
+  .role-selection-grid {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+
+  .role-selection-card {
+    min-height: 120px;
+    padding: 20px;
+  }
+
+  .role-selection-card-title {
+    font-size: 16px;
+  }
+
+  .role-selection-card-description {
+    font-size: 12px;
+  }
+}

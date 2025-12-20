@@ -9,13 +9,13 @@
  */
 export const API_CONFIG = {
   // Enable/disable API calls globally
-  ENABLE_API_CALLS: false, // ← Set to true when backend is ready
+  ENABLE_API_CALLS: true, // ← Set to true when backend is ready
   
   // Module-specific flags (can override global setting)
   MODULES: {
-    INDUSTRIAL_AREA: false,
+    INDUSTRIAL_AREA: true, // Enable for zones
     VIDEO: false,
-    NEWS: false,
+    NEWS: true, // Already enabled for news
   },
   
   // Development settings

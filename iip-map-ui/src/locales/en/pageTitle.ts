@@ -4,7 +4,7 @@ export const pageTitle = {
   listings: 'Listings',
   video: 'Video',
   news: 'News',
-  qna: 'Q&A',
+  qna: 'News',
   market: 'Market News',
   planning: 'Planning News',
   activity: 'IIP Activities',

@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Zone Detail API</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 1200px;
+            margin: 20px auto;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        .container {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #333;
+            border-bottom: 2px solid #007bff;
+            padding-bottom: 10px;
+        }
+        .test-section {
+            margin: 20px 0;
+            padding: 15px;
+            background: #f8f9fa;
+            border-left: 4px solid #007bff;
+        }
+        .status {
+            display: inline-block;
+            padding: 5px 10px;
+            border-radius: 4px;
+            font-weight: bold;
+            margin-left: 10px;
+        }
+        .status.success { background: #d4edda; color: #155724; }
+        .status.error { background: #f8d7da; color: #721c24; }
+        .status.loading { background: #fff3cd; color: #856404; }
+        pre {
+            background: #f4f4f4;
+            padding: 15px;
+            border-radius: 4px;
+            overflow-x: auto;
+            max-height: 500px;
+        }
+        button {
+            background: #007bff;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            margin: 5px;
+        }
+        button:hover {
+            background: #0056b3;
+        }
+        .field-check {
+            margin: 5px 0;
+            padding: 5px;
+        }
+        .field-check.present {
+            color: #155724;
+        }
+        .field-check.missing {
+            color: #721c24;
+        }
+        input {
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            width: 300px;
+            margin-right: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🧪 Test Zone Detail API</h1>
+        
+        <div class="test-section">
+            <h2>Test 1: Get Zone by Code</h2>
+            <div>
+                <input type="text" id="zoneCode" placeholder="Enter zone code (e.g., KCN-001)" value="">
+                <button onclick="testGetByCode()">Test API</button>
+            </div>
+            <div id="result1"></div>
+        </div>
+
+        <div class="test-section">
+            <h2>Test 2: Get First Zone from List</h2>
+            <button onclick="testGetFirstZone()">Get First Zone</button>
+            <div id="result2"></div>
+        </div>
+
+        <div class="test-section">
+            <h2>Test 3: Field Completeness Check</h2>
+            <p>Required fields for zone detail page (25 fields):</p>
+            <div id="fieldCheck"></div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = 'https://localhost:44304/api';
+        
+        const REQUIRED_FIELDS = [
+            'id', 'code', 'name', 'address', 'province', 'area', 'price', 
+            'occupancy', 'kind', 'image', 'coordinates', 'contactEmail', 
+            'contactPhone', 'website', 'investorName', 'managementUnit', 
+            'content', 'approvalStatus', 'isActive', 'views', 'timeline',
+            'establishedDate', 'operationStartDate', 'latitude', 'longitude'
+        ];
+
+        async function testGetByCode() {
+            const code = document.getElementById('zoneCode').value.trim();
+            if (!code) {
+                alert('Please enter a zone code');
+                return;
+            }
+
+            const resultDiv = document.getElementById('result1');
+            resultDiv.innerHTML = '<span class="status loading">Testing multiple URL patterns...</span>';
+
+            // Try different URL patterns
+            const urlPatterns = [
+                `${API_BASE}/app/industrial-area-public/by-code/${encodeURIComponent(code)}`,
+                `${API_BASE}/app/industrial-area-public/by-code?code=${encodeURIComponent(code)}`,
+                `${API_BASE}/app/industrial-area-public/${encodeURIComponent(code)}`,
+                // Fallback: Use /list endpoint (we know this works from GetByCodeAsync implementation)
+                `${API_BASE}/app/industrial-area-public/list?SearchKeyword=${encodeURIComponent(code)}&MaxResultCount=1&ApprovalStatus=1&IsActive=true`,
+            ];
+
+            let successData = null;
+            let successUrl = null;
+            let errors = [];
+
+            for (const url of urlPatterns) {
+                try {
+                    console.log('Trying:', url);
+                    const response = await fetch(url);
+                    console.log('Response status:', response.status);
+                    
+                    if (response.ok) {
+                        let data = await response.json();
+                        
+                        // Handle PagedResult format from /list endpoint
+                        if (data.items && Array.isArray(data.items)) {
+                            if (data.items.length === 0) {
+                                errors.push(`${url}: No zone found`);
+                                continue;
+                            }
+                            data = data.items[0]; // Extract first item
+                        }
+                        
+                        console.log('✅ Success with:', url);
+                        console.log('Response data:', data);
+                        successData = data;
+                        successUrl = url;
+                        break;
+                    } else {
+                        errors.push(`${url}: HTTP ${response.status}`);
+                    }
+                } catch (error) {
+                    console.error('Error with', url, ':', error);
+                    errors.push(`${url}: ${error.message}`);
+                }
+            }
+
+            if (successData) {
+                resultDiv.innerHTML = `
+                    <span class="status success">✅ Success</span>
+                    <p><strong>Working URL:</strong> ${successUrl}</p>
+                    <h3>Response:</h3>
+                    <pre>${JSON.stringify(successData, null, 2)}</pre>
+                `;
+                checkFields(successData);
+            } else {
+                resultDiv.innerHTML = `
+                    <span class="status error">❌ All patterns failed</span>
+                    <h3>Tried URLs:</h3>
+                    <ul>
+                        ${errors.map(e => `<li>${e}</li>`).join('')}
+                    </ul>
+                    <p><strong>Suggestion:</strong> Backend might need to be rebuilt or endpoint not registered.</p>
+                `;
+            }
+        }
+
+        async function testGetFirstZone() {
+            const resultDiv = document.getElementById('result2');
+            resultDiv.innerHTML = '<span class="status loading">Loading...</span>';
+
+            try {
+                // First, get list of zones
+                const listUrl = `${API_BASE}/app/industrial-area-public/public-featured?maxResultCount=1`;
+                console.log('Fetching list:', listUrl);
+                
+                const listResponse = await fetch(listUrl);
+                if (!listResponse.ok) {
+                    throw new Error(`HTTP ${listResponse.status}: ${listResponse.statusText}`);
+                }
+
+                const listData = await listResponse.json();
+                console.log('List response:', listData);
+
+                const items = listData.items || listData;
+                if (!items || items.length === 0) {
+                    throw new Error('No zones found');
+                }
+
+                const firstZone = items[0];
+                const code = firstZone.code || firstZone.slug || firstZone.id;
+                
+                // Set the code in the input
+                document.getElementById('zoneCode').value = code;
+
+                // Now get detail by code
+                const detailUrl = `${API_BASE}/app/industrial-area-public/by-code/${encodeURIComponent(code)}`;
+                console.log('Fetching detail:', detailUrl);
+                
+                const detailResponse = await fetch(detailUrl);
+                if (!detailResponse.ok) {
+                    throw new Error(`HTTP ${detailResponse.status}: ${detailResponse.statusText}`);
+                }
+
+                const detailData = await detailResponse.json();
+                console.log('Detail response:', detailData);
+
+                resultDiv.innerHTML = `
+                    <span class="status success">✅ Success</span>
+                    <p><strong>Zone Code:</strong> ${code}</p>
+                    <h3>Response:</h3>
+                    <pre>${JSON.stringify(detailData, null, 2)}</pre>
+                `;
+
+                checkFields(detailData);
+            } catch (error) {
+                console.error('Error:', error);
+                resultDiv.innerHTML = `
+                    <span class="status error">❌ Error</span>
+                    <p>${error.message}</p>
+                `;
+            }
+        }
+
+        function checkFields(data) {
+            const fieldCheckDiv = document.getElementById('fieldCheck');
+            let html = '<div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;">';
+            
+            let presentCount = 0;
+            let missingCount = 0;
+
+            REQUIRED_FIELDS.forEach(field => {
+                let isPresent = false;
+                let value = null;
+
+                // Check different field mappings
+                switch(field) {
+                    case 'address':
+                        value = data.addressDetail;
+                        isPresent = !!value;
+                        break;
+                    case 'province':
+                        value = data.locationName;
+                        isPresent = !!value;
+                        break;
+                    case 'area':
+                        value = data.totalArea;
+                        isPresent = value !== undefined && value !== null;
+                        break;
+                    case 'price':
+                        value = data.landLeasePrice;
+                        isPresent = value !== undefined && value !== null;
+                        break;
+                    case 'occupancy':
+                        value = data.occupancyRate || (data.occupiedArea && data.totalArea ? (data.occupiedArea / data.totalArea * 100) : null);
+                        isPresent = value !== undefined && value !== null;
+                        break;
+                    case 'kind':
+                        value = data.categoryName;
+                        isPresent = !!value;
+                        break;
+                    case 'image':
+                        value = data.images;
+                        isPresent = !!value;
+                        break;
+                    case 'coordinates':
+                        value = [data.latitude, data.longitude];
+                        isPresent = data.latitude !== undefined && data.longitude !== undefined;
+                        break;
+                    case 'timeline':
+                        value = data.operationStartDate || data.establishedDate;
+                        isPresent = !!value;
+                        break;
+                    default:
+                        value = data[field];
+                        isPresent = value !== undefined && value !== null && value !== '';
+                }
+
+                if (isPresent) {
+                    presentCount++;
+                    html += `<div class="field-check present">✅ ${field}</div>`;
+                } else {
+                    missingCount++;
+                    html += `<div class="field-check missing">❌ ${field}</div>`;
+                }
+            });
+
+            html += '</div>';
+            html += `<p style="margin-top: 20px; font-weight: bold;">
+                Summary: ${presentCount}/${REQUIRED_FIELDS.length} fields present 
+                (${Math.round(presentCount/REQUIRED_FIELDS.length*100)}%)
+            </p>`;
+
+            fieldCheckDiv.innerHTML = html;
+        }
+
+        // Auto-test on load
+        window.addEventListener('load', () => {
+            console.log('Page loaded. Ready to test.');
+            console.log('API Base:', API_BASE);
+        });
+    </script>
+</body>
+</html>

@@ -320,7 +320,7 @@ const ZoneDetailPageClient = ({ params }: ZoneDetailPageClientProps) => {
                 <h2>{getTranslation(currentLang, "zoneDetail.detail.title")}</h2>
                 <div className={styles.detailContent}>
                   {/* Content from backend - Bao gồm TẤT CẢ thông tin */}
-                  {zone.content ? (
+                  {zone.content && zone.content !== zone.name ? (
                     <div 
                       className={styles.zoneContent}
                       dangerouslySetInnerHTML={{ __html: zone.content }}
@@ -368,14 +368,21 @@ const ZoneDetailPageClient = ({ params }: ZoneDetailPageClientProps) => {
 
             {/* Right Column - Map */}
             <section className={styles.mapSection}>
-              <InteractiveMap
-                initialCenter={zone.coordinates}
-                initialZoom={12}
-                highlightedZone={zone.code}
-                showSearch={false}
-                showRadius={false}
-                showListButton={false}
-              />
+              {zone.coordinates && zone.coordinates[0] !== 0 && zone.coordinates[1] !== 0 ? (
+                <InteractiveMap
+                  initialCenter={zone.coordinates}
+                  initialZoom={12}
+                  highlightedZone={zone.code}
+                  showSearch={false}
+                  showRadius={false}
+                  showListButton={false}
+                />
+              ) : (
+                <div className={styles.mapPlaceholder}>
+                  <p>📍 Tọa độ bản đồ chưa có sẵn</p>
+                  <p className={styles.mapAddress}>{zone.address}</p>
+                </div>
+              )}
             </section>
           </div>
 
@@ -383,42 +390,47 @@ const ZoneDetailPageClient = ({ params }: ZoneDetailPageClientProps) => {
           <section className={styles.nearbyZones}>
             <h2>{getTranslation(currentLang, "zoneDetail.nearby.title")}</h2>
             <div className={styles.zonesScroll}>
-              {allZones
-                .filter((z) => z.code !== zone.code) // Loại bỏ zone hiện tại
-                .map((nearbyZone) => ({
-                  ...nearbyZone,
-                  distance: calculateDistance(
-                    zone.coordinates[1],
-                    zone.coordinates[0],
-                    nearbyZone.coordinates[1],
-                    nearbyZone.coordinates[0]
-                  ),
-                }))
-                .sort((a, b) => a.distance - b.distance) // Sắp xếp theo khoảng cách
-                .slice(0, 10) // Lấy 10 zones gần nhất
-                .map((nearbyZone) => (
-                <Link href={`/zones/${nearbyZone.code}`} key={nearbyZone.code} className={styles.zoneCard}>
-                  <h3>{nearbyZone.name}</h3>
-                  <div className={styles.zoneInfo}>
-                    <span>
-                      <HiLocationMarker />
-                      {getShortAddress(nearbyZone.address)}
-                    </span>
-                    <span>
-                      <TbRulerMeasure />
-                      {nearbyZone.area}
-                    </span>
-                    <span>
-                      <BiMoney />
-                      {nearbyZone.price}
-                    </span>
-                  </div>
-                  <div className={styles.zoneDistance}>
-                    <IoAirplane />
-                    {formatDistance(nearbyZone.distance)}
-                  </div>
-                </Link>
-              ))}
+              {allZones && allZones.length > 0 ? (
+                allZones
+                  .filter((z) => z.code !== zone.code) // Loại bỏ zone hiện tại
+                  .filter((z) => z.coordinates && z.coordinates[0] !== 0 && z.coordinates[1] !== 0) // Only zones with valid coordinates
+                  .map((nearbyZone) => ({
+                    ...nearbyZone,
+                    distance: calculateDistance(
+                      zone.coordinates[1],
+                      zone.coordinates[0],
+                      nearbyZone.coordinates[1],
+                      nearbyZone.coordinates[0]
+                    ),
+                  }))
+                  .sort((a, b) => a.distance - b.distance) // Sắp xếp theo khoảng cách
+                  .slice(0, 10) // Lấy 10 zones gần nhất
+                  .map((nearbyZone) => (
+                    <Link href={`/zones/${nearbyZone.code}`} key={nearbyZone.code} className={styles.zoneCard}>
+                      <h3>{nearbyZone.name}</h3>
+                      <div className={styles.zoneInfo}>
+                        <span>
+                          <HiLocationMarker />
+                          {getShortAddress(nearbyZone.address)}
+                        </span>
+                        <span>
+                          <TbRulerMeasure />
+                          {nearbyZone.area}
+                        </span>
+                        <span>
+                          <BiMoney />
+                          {nearbyZone.price}
+                        </span>
+                      </div>
+                      <div className={styles.zoneDistance}>
+                        <IoAirplane />
+                        {formatDistance(nearbyZone.distance)}
+                      </div>
+                    </Link>
+                  ))
+              ) : (
+                <p className={styles.noZones}>Không có khu công nghiệp lân cận</p>
+              )}
             </div>
           </section>
         </div>

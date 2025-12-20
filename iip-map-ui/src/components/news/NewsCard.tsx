@@ -41,22 +41,38 @@ export default function NewsCard({
       {/* Content */}
       <div className="tw-p-4 tw-pb-5">
         <span className="tw-text-xs tw-text-gray-500 tw-font-medium tw-mb-1">
-          {item.categoryName || "N/A"}
+          {item.categoryName || item.categoryCode || "Tin tức"}
         </span>
 
         {/* Title */}
         <h3
           className="
           tw-font-bold tw-text-base tw-leading-tight tw-text-[#0051cb]
-          tw-line-clamp-3 tw-h-[72px] tw-flex tw-items-start
+          tw-overflow-hidden tw-mb-2
         "
+          style={{
+            display: '-webkit-box',
+            WebkitLineClamp: 3,
+            WebkitBoxOrient: 'vertical',
+            minHeight: '3.6em',
+            maxHeight: '3.6em'
+          }}
         >
           {item.title}
         </h3>
 
         {/* Sub-content */}
-        <p className="tw-mt-2 tw-text-sm tw-text-gray-600 tw-line-clamp-2 tw-leading-snug tw-h-[40px]">
-          {item.subContent}
+        <p 
+          className="tw-mt-2 tw-text-sm tw-text-gray-600 tw-leading-snug tw-overflow-hidden"
+          style={{
+            display: '-webkit-box',
+            WebkitLineClamp: 2,
+            WebkitBoxOrient: 'vertical',
+            minHeight: '2.4em',
+            maxHeight: '2.4em'
+          }}
+        >
+          {item.subContent?.trim() || ""}
         </p>
 
         {/* Footer */}

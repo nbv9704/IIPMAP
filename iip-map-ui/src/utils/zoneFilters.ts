@@ -156,9 +156,16 @@ export function filterByPrice(zones: Zone[], priceString: string): Zone[] {
 
     // Check if in range
     if (range.max === null) {
-      return zonePriceUSD >= range.min
+      // For "> X" filter: price must be strictly greater than X
+      return zonePriceUSD > range.min
     }
-    return zonePriceUSD >= range.min && zonePriceUSD <= range.max
+    
+    // For "< X" filter: price must be strictly less than X
+    // For "X - Y" filter: price must be >= X and <= Y
+    const minCheck = range.min === 0 ? true : zonePriceUSD >= range.min
+    const maxCheck = zonePriceUSD < range.max // Changed from <= to < for strict comparison
+    
+    return minCheck && maxCheck
   })
 }
 

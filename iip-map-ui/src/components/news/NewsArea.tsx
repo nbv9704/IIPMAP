@@ -30,13 +30,57 @@ const NewsArea = () => {
 
   const [incrementViewCount] = useIncrementViewCountMutation();
 
-  const { data, isLoading, isFetching } = useGetNewsQuery({
+  const { data, isLoading, isFetching, error } = useGetNewsQuery({
     keyword: keywordFromUrl,
     page: currentPage,
     pageSize: perPage,
     languageCode: currentLang,
     categoryCode: code,
   });
+
+  // Debug logging
+  useEffect(() => {
+    console.group("📰 News API Debug");
+    console.log("Query Parameters:", {
+      keyword: keywordFromUrl,
+      page: currentPage,
+      pageSize: perPage,
+      languageCode: currentLang,
+      categoryCode: code,
+    });
+    console.log("Response Data:", data);
+    console.log("Error:", error);
+    
+    if (data) {
+      console.log(`✅ Found ${data.totalCount} news items`);
+      
+      // Log first item fields for debugging
+      if (data.items && data.items.length > 0) {
+        console.log("🔍 First Item Fields:", data.items[0]);
+        console.log("📋 Available Fields:", Object.keys(data.items[0]));
+      }
+      
+      if (data.totalCount === 0) {
+        console.warn("⚠️ No news found. Check:");
+        console.warn("  1. News Status = Approved in admin UI");
+        console.warn("  2. ValidFrom/ValidTo dates are correct");
+        console.warn("  3. News has Vietnamese (vi) translation");
+        console.warn("  4. News has CategoryId assigned");
+        console.warn("  📖 See NEWS_QUICK_FIX_GUIDE.md for help");
+      }
+    }
+    
+    if (error) {
+      console.error("❌ API Error:", error);
+      console.error("  Check:");
+      console.error("  1. Backend is running at https://localhost:44304");
+      console.error("  2. SSL certificate is trusted");
+      console.error("  3. CORS is configured correctly");
+      console.error("  📖 See NEWS_DEBUG_CHECKLIST.md for help");
+    }
+    
+    console.groupEnd();
+  }, [data, error, keywordFromUrl, currentPage, currentLang, code]);
 
   const {
     data: mostViewed,
@@ -83,8 +127,26 @@ const NewsArea = () => {
 
   if (isLoading || isFetching) {
     return (
-      <div className="tw-w-full tw-min-h-screen tw-flex tw-items-center tw-justify-center tw-bg-white">
+      <div className="tw-w-full tw-min-h-screen tw-flex tw-items-center tw-justify-center">
         <LoadingSpinner />
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="tw-w-full tw-min-h-screen tw-flex tw-items-center tw-justify-center">
+        <div className="tw-text-center tw-p-8">
+          <h2 className="tw-text-2xl tw-font-bold tw-text-red-600 tw-mb-4">
+            {getTranslation(currentLang, "common.error") || "Lỗi"}
+          </h2>
+          <p className="tw-text-gray-600 tw-mb-4">
+            Không thể tải tin tức. Vui lòng kiểm tra kết nối backend.
+          </p>
+          <pre className="tw-text-left tw-bg-gray-100 tw-p-4 tw-rounded tw-text-sm tw-overflow-auto">
+            {JSON.stringify(error, null, 2)}
+          </pre>
+        </div>
       </div>
     );
   }

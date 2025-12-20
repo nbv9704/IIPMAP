@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test GetList Endpoint</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 1200px;
+            margin: 20px auto;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        .test-section {
+            background: white;
+            padding: 20px;
+            margin-bottom: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        h2 {
+            color: #333;
+            border-bottom: 2px solid #4CAF50;
+            padding-bottom: 10px;
+        }
+        button {
+            background: #4CAF50;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            margin-right: 10px;
+            margin-bottom: 10px;
+        }
+        button:hover {
+            background: #45a049;
+        }
+        .result {
+            margin-top: 15px;
+            padding: 15px;
+            background: #f9f9f9;
+            border-left: 4px solid #4CAF50;
+            border-radius: 4px;
+        }
+        .error {
+            border-left-color: #f44336;
+            background: #ffebee;
+        }
+        .success {
+            border-left-color: #4CAF50;
+            background: #e8f5e9;
+        }
+        pre {
+            background: #263238;
+            color: #aed581;
+            padding: 15px;
+            border-radius: 4px;
+            overflow-x: auto;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+            max-height: 500px;
+            overflow-y: auto;
+        }
+        input {
+            padding: 8px;
+            width: 400px;
+            margin-right: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+        }
+        .url-display {
+            background: #e3f2fd;
+            padding: 10px;
+            border-radius: 4px;
+            margin: 10px 0;
+            font-family: monospace;
+            word-break: break-all;
+        }
+    </style>
+</head>
+<body>
+    <h1>🔍 Test GetList Endpoint with SearchKeyword</h1>
+
+    <div class="test-section">
+        <h2>Test: GET /api/app/industrial-area-public (with SearchKeyword)</h2>
+        <p>This uses GetListAsync() which accepts GetIndustrialAreaListDto with SearchKeyword parameter</p>
+        <input type="text" id="searchKeyword" placeholder="Enter zone code or name" value="khu-cong-nghiep-tam-thang-da-nang">
+        <button onclick="testGetList()">Test GetList with SearchKeyword</button>
+        <div id="result1"></div>
+    </div>
+
+    <div class="test-section">
+        <h2>Test Different Codes</h2>
+        <button onclick="testSearch('tam-thang')">Search: tam-thang</button>
+        <button onclick="testSearch('vsip')">Search: vsip</button>
+        <button onclick="testSearch('dong-van')">Search: dong-van</button>
+        <div id="result2"></div>
+    </div>
+
+    <script>
+        const BASE_URL = 'https://localhost:44304/api';
+
+        async function testGetList() {
+            const keyword = document.getElementById('searchKeyword').value.trim();
+            
+            if (!keyword) {
+                document.getElementById('result1').innerHTML = '<div class="result error"><p>Please enter a search keyword</p></div>';
+                return;
+            }
+
+            await testSearch(keyword, 'result1');
+        }
+
+        async function testSearch(keyword, resultId = 'result2') {
+            const resultDiv = document.getElementById(resultId);
+            resultDiv.innerHTML = '<p>⏳ Testing...</p>';
+
+            // Try GetListAsync with SearchKeyword parameter
+            const params = new URLSearchParams();
+            params.append('SearchKeyword', keyword);
+            params.append('MaxResultCount', '10');
+            params.append('SkipCount', '0');
+            
+            const url = `${BASE_URL}/app/industrial-area-public?${params.toString()}`;
+            
+            try {
+                console.log('Testing URL:', url);
+                
+                const response = await fetch(url, {
+                    method: 'GET',
+                    headers: {
+                        'Accept': 'application/json',
+                        'Content-Type': 'application/json'
+                    }
+                });
+
+                console.log('Response status:', response.status);
+                console.log('Response content-type:', response.headers.get('content-type'));
+
+                if (!response.ok) {
+                    const errorText = await response.text();
+                    throw new Error(`HTTP ${response.status}: ${errorText.substring(0, 200)}`);
+                }
+
+                const contentType = response.headers.get('content-type');
+                if (!contentType || !contentType.includes('application/json')) {
+                    const htmlText = await response.text();
+                    throw new Error(`Expected JSON but got ${contentType}. Response: ${htmlText.substring(0, 200)}`);
+                }
+
+                const data = await response.json();
+                console.log('Response data:', data);
+
+                const totalCount = data.totalCount || 0;
+                const items = data.items || [];
+
+                if (items.length === 0) {
+                    resultDiv.innerHTML = `
+                        <div class="result error">
+                            <h3>⚠️ No Results Found</h3>
+                            <div class="url-display">URL: ${url}</div>
+                            <p><strong>Status:</strong> ${response.status}</p>
+                            <p><strong>Total Count:</strong> ${totalCount}</p>
+                            <p>No zones found matching: "${keyword}"</p>
+                        </div>
+                    `;
+                    return;
+                }
+
+                // Show first result details
+                const firstZone = items[0];
+                const fieldsCount = Object.keys(firstZone).length;
+
+                resultDiv.innerHTML = `
+                    <div class="result success">
+                        <h3>✅ Success - Found ${items.length} Zone(s)</h3>
+                        <div class="url-display">URL: ${url}</div>
+                        <p><strong>Status:</strong> ${response.status}</p>
+                        <p><strong>Content-Type:</strong> ${contentType}</p>
+                        <p><strong>Total Count:</strong> ${totalCount}</p>
+                        <p><strong>Items Returned:</strong> ${items.length}</p>
+
+                        <h4>First Zone Details:</h4>
+                        <ul>
+                            <li><strong>ID:</strong> ${firstZone.id || 'N/A'}</li>
+                            <li><strong>Code:</strong> ${firstZone.code || 'N/A'}</li>
+                            <li><strong>Name:</strong> ${firstZone.name || 'N/A'}</li>
+                            <li><strong>Slug:</strong> ${firstZone.slug || 'N/A'}</li>
+                            <li><strong>Fields Count:</strong> ${fieldsCount}</li>
+                            <li><strong>Coordinates:</strong> ${firstZone.latitude && firstZone.longitude ? `✅ (${firstZone.latitude}, ${firstZone.longitude})` : '❌ Missing'}</li>
+                            <li><strong>Contact Email:</strong> ${firstZone.contactEmail ? `✅ ${firstZone.contactEmail}` : '❌ Missing'}</li>
+                            <li><strong>Contact Phone:</strong> ${firstZone.contactPhone ? `✅ ${firstZone.contactPhone}` : '❌ Missing'}</li>
+                            <li><strong>Translations:</strong> ${firstZone.translations?.length ? `✅ ${firstZone.translations.length} languages` : '❌ Missing'}</li>
+                        </ul>
+
+                        <h4>All Zones Found:</h4>
+                        <ul>
+                            ${items.map(z => `<li>${z.code || z.slug || z.name} - ${z.name}</li>`).join('')}
+                        </ul>
+
+                        <h4>Full Response (First Zone):</h4>
+                        <pre>${JSON.stringify(firstZone, null, 2)}</pre>
+                    </div>
+                `;
+            } catch (error) {
+                console.error('Error:', error);
+                resultDiv.innerHTML = `
+                    <div class="result error">
+                        <h3>❌ Failed</h3>
+                        <div class="url-display">URL: ${url}</div>
+                        <p><strong>Error:</strong> ${error.message}</p>
+                        <p><strong>Error Type:</strong> ${error.name}</p>
+                        <h4>Possible Causes:</h4>
+                        <ul>
+                            <li>Backend not running on port 44304</li>
+                            <li>HTTPS certificate issue (check browser console)</li>
+                            <li>Endpoint not exposed properly</li>
+                            <li>CORS issue</li>
+                        </ul>
+                        <pre>${error.stack}</pre>
+                    </div>
+                `;
+            }
+        }
+
+        // Auto-test on load
+        window.addEventListener('load', () => {
+            console.log('Page loaded, ready to test');
+        });
+    </script>
+</body>
+</html>

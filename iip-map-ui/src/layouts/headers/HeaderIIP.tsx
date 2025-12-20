@@ -9,6 +9,7 @@ import { useEffect, useState } from "react"
 import UseSticky from "@/hooks/UseSticky"
 import { useLanguage, type LanguageCode } from "@/hooks/useLanguage"
 import { getTranslation } from "@/utils/translations"
+import { useAuthModal } from "@/contexts/AuthModalContext"
 
 // ============================================
 // LOGO CONFIGURATION
@@ -27,6 +28,7 @@ const HeaderIIP = () => {
    // ========== Hooks ==========
    const { sticky } = UseSticky();
    const { currentLang, setCurrentLang, isLoading } = useLanguage();
+   const { openRoleSelection } = useAuthModal();
    const [isClient, setIsClient] = useState(false);
 
    // ========== Effects ==========
@@ -102,9 +104,9 @@ const HeaderIIP = () => {
                </div>
 
                {/* Login Button */}
-               <Link href="/login" className="btn-login-iip">
+               <button onClick={openRoleSelection} className="btn-login-iip">
                   {isClient ? getTranslation(currentLang, 'header.login') : 'Đăng nhập'}
-               </Link>
+               </button>
             </div>
          </div>
       </header>

@@ -4,6 +4,8 @@
 import "../styles/index.scss";
 import ClientProviders from "@/components/providers/ClientProviders";
 import { AuthProvider } from "@/contexts/AuthContext";
+import AuthModalProviderWrapper from "@/components/providers/AuthModalProviderWrapper";
+import AuthModals from "@/components/auth/AuthModals";
 import type { Metadata, Viewport } from 'next';
 
 // ============================================
@@ -55,9 +57,12 @@ export default function RootLayout({
       <body>
         <div className="main-page-wrapper">
           <AuthProvider>
-            <ClientProviders>
-              {children}
-            </ClientProviders>
+            <AuthModalProviderWrapper>
+              <ClientProviders>
+                {children}
+              </ClientProviders>
+              <AuthModals />
+            </AuthModalProviderWrapper>
           </AuthProvider>
         </div>
       </body>

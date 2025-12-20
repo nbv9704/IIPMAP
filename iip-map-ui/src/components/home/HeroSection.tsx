@@ -5,7 +5,7 @@
 // ============================================
 import { useLanguage } from "@/hooks/useLanguage"
 import { getTranslation } from "@/utils/translations"
-import { useZones } from "@/hooks/useZones"
+import { useZoneStatistics } from "@/hooks/useZoneStatistics"
 
 // ============================================
 // COMPONENT
@@ -16,42 +16,21 @@ function HeroSection() {
   // ============================================
   const { currentLang } = useLanguage()
 
-  // Fetch all zones một lần để tính toán tất cả stats
-  // Tối ưu: chỉ gọi API 1 lần thay vì 4 lần
-  const { zones: allZones, isLoading } = useZones({ limit: 10000 })
-  
-  // Tính toán stats từ data
-  const kcnCount = allZones.filter(zone => zone.kind === "KCN").length
-  const ccnCount = allZones.filter(zone => zone.kind === "CCN").length
-  
-  // Tính tổng diện tích quỹ đất (ha)
-  const totalLandArea = allZones.reduce((sum, zone) => {
-    const area = parseFloat(zone.area.replace(/[^\d.]/g, '')) || 0
-    return sum + area
-  }, 0)
-
-  // Format số với dấu phẩy (1,000)
-  const formatNumber = (num: number) => {
-    return num.toLocaleString('en-US')
-  }
-
-  // Format diện tích (làm tròn và thêm "ha")
-  const formatArea = (area: number) => {
-    return `${formatNumber(Math.round(area))} ha`
-  }
+  // Fetch statistics from backend - loads ALL zones once
+  const { statistics, isLoading, formatNumber, formatArea } = useZoneStatistics()
 
   const heroStats = [
     { 
       label: getTranslation(currentLang, 'home.stats.industrialParks'), 
-      value: isLoading ? "..." : formatNumber(kcnCount)
+      value: isLoading ? "..." : formatNumber(statistics.kcnCount)
     },
     { 
       label: getTranslation(currentLang, 'home.stats.industrialClusters'), 
-      value: isLoading ? "..." : formatNumber(ccnCount)
+      value: isLoading ? "..." : formatNumber(statistics.ccnCount)
     },
     { 
       label: getTranslation(currentLang, 'home.stats.landArea'), 
-      value: isLoading ? "..." : formatArea(totalLandArea)
+      value: isLoading ? "..." : formatArea(statistics.totalArea)
     },
     { 
       label: getTranslation(currentLang, 'home.stats.aiIntegration'), 

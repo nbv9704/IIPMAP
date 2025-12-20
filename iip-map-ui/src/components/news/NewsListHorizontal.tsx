@@ -36,15 +36,31 @@ function NewsListHorizontal({
 
           <div className="tw-flex-1 tw-flex tw-flex-col tw-p-4 lg:tw-p-0">
             <span className="tw-text-xs tw-text-gray-500 tw-font-medium tw-mb-1">
-              {item.categoryName || "N/A"}
+              {item.categoryName || item.categoryCode || "Tin tức"}
             </span>
-            <h3 className="tw-font-bold tw-text-base lg:tw-text-lg tw-leading-tight tw-text-[#0051cb] tw-line-clamp-3 tw-min-h-[70px] tw-flex tw-items-center">
+            <h3 
+              className="tw-font-bold tw-text-base lg:tw-text-lg tw-leading-tight tw-text-[#0051cb] tw-overflow-hidden tw-mb-2"
+              style={{
+                display: '-webkit-box',
+                WebkitLineClamp: 3,
+                WebkitBoxOrient: 'vertical',
+                minHeight: '3.6em',
+                maxHeight: '3.6em'
+              }}
+            >
               {item.title}
             </h3>
 
-            {item.viewCount && (
-              <p className="tw-text-sm lg:tw-text-base tw-text-gray-700 tw-line-clamp-2 lg:tw-line-clamp-4 tw-leading-relaxed">
-                {item.viewCount}
+            {item.subContent && (
+              <p 
+                className="tw-text-sm lg:tw-text-base tw-text-gray-700 tw-leading-relaxed tw-overflow-hidden tw-mb-2"
+                style={{
+                  display: '-webkit-box',
+                  WebkitLineClamp: window.innerWidth >= 1024 ? 4 : 2,
+                  WebkitBoxOrient: 'vertical'
+                }}
+              >
+                {item.subContent.trim()}
               </p>
             )}
 
