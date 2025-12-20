@@ -4,24 +4,13 @@ const withBundleAnalyzer = require('@next/bundle-analyzer')({
 })
 
 const nextConfig = {
+  output: 'standalone',
   images: {
     remotePatterns: [
-      {
-        protocol: 'https',
-        hostname: 'images.unsplash.com',
-      },
-      {
-        protocol: "https",
-        hostname: "placehold.co",
-      },
-      {
-        protocol: 'https',
-        hostname: 'upload.wikimedia.org',
-      },
-      {
-        protocol: 'https',
-        hostname: 'api.iipvietnam.vn',
-      },
+      { protocol: 'https', hostname: 'images.unsplash.com' },
+      { protocol: 'https', hostname: 'placehold.co' },
+      { protocol: 'https', hostname: 'upload.wikimedia.org' },
+      { protocol: 'https', hostname: 'api.iipvietnam.vn' },
       {
         protocol: 'https',
         hostname: 'localhost',
@@ -31,4 +20,8 @@ const nextConfig = {
   },
 }
 
-module.exports = withBundleAnalyzer(nextConfig)
+// 👉 CHỈ wrap analyzer khi ANALYZE=true
+module.exports =
+  process.env.ANALYZE === 'true'
+    ? withBundleAnalyzer(nextConfig)
+    : nextConfig

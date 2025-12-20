@@ -2,7 +2,7 @@
 // IMPORTS
 // ============================================
 "use client"
-import { useEffect } from "react"
+import { useEffect, Suspense } from "react"
 import { useLanguage } from "@/hooks/useLanguage"
 import { getTranslation } from "@/utils/translations"
 import HeaderIIP from "@/layouts/headers/HeaderIIP"
@@ -32,7 +32,9 @@ export default function HomePageClient() {
         <section className="home-content">
           <AISearchSection />
           <VideoSectionHome />
-          <ZonesSection />
+          <Suspense fallback={<div>Loading zones...</div>}>
+            <ZonesSection />
+          </Suspense>
         </section>
       </main>
       <FooterIIP />

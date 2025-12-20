@@ -394,7 +394,7 @@ function ZonesSection() {
               })}
             </>
           )}
-          // API public data source
+          {/* // API public data source */}
           {/* {apiData?.map((data) => (
             <Link
               href={`/zones/${data.slug}`}

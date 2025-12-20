@@ -12,6 +12,8 @@ import { fetchNews, fetchNewsBySlug, fetchFeaturedNews, fetchNewsCategories } fr
 interface UseNewsOptions extends NewsQueryParams {
   enabled?: boolean // Auto-fetch on mount
   languageCode?: string // Language code (vi, en, etc.)
+  search?: string // Alias for keyword
+  category?: string // Alias for categoryCode
 }
 
 /**
