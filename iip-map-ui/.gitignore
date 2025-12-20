@@ -53,3 +53,9 @@ FILES_TO_COMMIT.md
 
 # Local gitignore (cho personal customization)
 .gitignore.local
+
+# Test files (HTML and SQL for debugging)
+test-*.html
+*.sql
+auto-generate-*.html
+get-province-*.html
