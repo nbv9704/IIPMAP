@@ -20,6 +20,7 @@ export enum ZoneApprovalStatus {
   PENDING = 0,
   APPROVED = 1,
   REJECTED = 2,
+  REVISED = 3,
 }
 
 /**
@@ -224,6 +225,7 @@ export interface Zone {
   
   // New fields from backend schema
   isActive?: boolean
+  status?: number // IndustrialAreaStatus: 0=Pending, 1=Active, 2=UnderConstruction, 3=Planned, 4=Inactive, 5=Closed
   approvalStatus?: ZoneApprovalStatus
   establishedDate?: string
   operationStartDate?: string

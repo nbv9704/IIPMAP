@@ -48,12 +48,6 @@ const menu_data_iip: MenuItem[] = [
         title: "Liên hệ",
         link: "/contact-us",
     },
-    {
-        id: 8,
-        has_dropdown: false,
-        title: "Đặt lịch",
-        link: "/booking",
-    },
 ];
 
 export default menu_data_iip;

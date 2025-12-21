@@ -4,7 +4,6 @@
 // Các hàm tiện ích cho việc filter zones theo area và price
 
 import type { Zone } from "@/types/zone.types"
-import { VND_TO_USD_RATE } from "@/constants/mapConstants"
 
 /**
  * Range cho area filter
@@ -139,19 +138,19 @@ export function filterByArea(zones: Zone[], areaString: string): Zone[] {
  * Filter zones theo price range (USD)
  * 
  * @param zones - Array zones cần filter
- * @param priceString - Price filter string (e.g., "$2 - $3/m²/năm")
+ * @param priceString - Price filter string (e.g., "$30 - $50/m²/năm")
  * @returns Filtered zones
  * 
  * @example
- * const filtered = filterByPrice(allZones, "$2 - $3/m²/năm")
+ * const filtered = filterByPrice(allZones, "$30 - $50/m²/năm")
  */
 export function filterByPrice(zones: Zone[], priceString: string): Zone[] {
   const range = parsePriceRange(priceString)
   if (!range) return zones
 
   return zones.filter((zone) => {
-    // Convert VND to USD
-    const zonePriceUSD = zone.priceRaw / VND_TO_USD_RATE
+    // priceRaw is already in USD (no conversion needed)
+    const zonePriceUSD = zone.priceRaw
     if (isNaN(zonePriceUSD) || zonePriceUSD === 0) return false
 
     // Check if in range

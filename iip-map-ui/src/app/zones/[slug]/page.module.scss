@@ -238,6 +238,7 @@
         font-size: 14px;
       }
 
+      // Approved (approvalStatus = 1)
       &.verified {
         background: linear-gradient(135deg, #10b981 0%, #059669 100%);
         color: #ffffff;
@@ -248,7 +249,19 @@
         }
       }
 
-      &.unverified {
+      // Pending (approvalStatus = 0)
+      &.pending {
+        background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+        color: #ffffff;
+        box-shadow: 0 2px 8px rgba(245, 158, 11, 0.3);
+
+        svg {
+          color: #ffffff;
+        }
+      }
+
+      // Rejected (approvalStatus = 2)
+      &.rejected {
         background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
         color: #ffffff;
         box-shadow: 0 2px 8px rgba(239, 68, 68, 0.3);
@@ -256,6 +269,80 @@
         svg {
           color: #ffffff;
         }
+      }
+
+      // Revised (approvalStatus = 3) - Chưa xác thực
+      &.revised {
+        background: linear-gradient(135deg, #6b7280 0%, #4b5563 100%);
+        color: #ffffff;
+        box-shadow: 0 2px 8px rgba(107, 114, 128, 0.3);
+
+        svg {
+          color: #ffffff;
+        }
+      }
+
+      &:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+      }
+    }
+
+    .statusBadge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 14px;
+      border-radius: 20px;
+      font-family: 'Montserrat', sans-serif;
+      font-size: 14px;
+      font-weight: 600;
+      transition: all 0.3s ease;
+
+      span {
+        font-size: 14px;
+      }
+
+      // Active (status = 1) - Đang hoạt động
+      &.active {
+        background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+        color: #ffffff;
+        box-shadow: 0 2px 8px rgba(16, 185, 129, 0.3);
+      }
+
+      // UnderConstruction (status = 2) - Đang xây dựng
+      &.underConstruction {
+        background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+        color: #ffffff;
+        box-shadow: 0 2px 8px rgba(59, 130, 246, 0.3);
+      }
+
+      // Planned (status = 3) - Dự án đã lập
+      &.planned {
+        background: linear-gradient(135deg, #8b5cf6 0%, #7c3aed 100%);
+        color: #ffffff;
+        box-shadow: 0 2px 8px rgba(139, 92, 246, 0.3);
+      }
+
+      // Inactive (status = 4) - Ngừng hoạt động
+      &.inactive {
+        background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+        color: #ffffff;
+        box-shadow: 0 2px 8px rgba(245, 158, 11, 0.3);
+      }
+
+      // Closed (status = 5) - Đã đóng cửa
+      &.closed {
+        background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+        color: #ffffff;
+        box-shadow: 0 2px 8px rgba(239, 68, 68, 0.3);
+      }
+
+      // Pending (status = 0) - Chờ duyệt
+      &.statusPending {
+        background: linear-gradient(135deg, #6b7280 0%, #4b5563 100%);
+        color: #ffffff;
+        box-shadow: 0 2px 8px rgba(107, 114, 128, 0.3);
       }
 
       &:hover {
@@ -449,10 +536,12 @@
   .detailContent {
     max-height: 460px;
     overflow-y: auto;
+    overflow-x: hidden; // Prevent horizontal scroll
     font-family: 'Montserrat', sans-serif;
     font-size: 15px;
     line-height: 22px;
     color: #333;
+    word-wrap: break-word; // Break long words
 
     p {
       margin-bottom: 15px;
@@ -538,10 +627,12 @@
       }
 
       :global(img) {
-        max-width: 100%;
-        height: auto;
+        max-width: 100% !important;
+        width: auto !important;
+        height: auto !important;
         border-radius: 8px;
         margin: 15px 0;
+        display: block;
       }
 
       :global(table) {

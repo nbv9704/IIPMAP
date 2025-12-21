@@ -14,12 +14,16 @@ export const AREA_OPTIONS = [
 ]
 
 // ========== Price Options (USD/m²/năm) ==========
+// Note: Database stores prices in USD (not VND)
+// Typical range: $40-270/m²/năm for industrial zones
 export const PRICE_OPTIONS = [
   "Giá thuê", // Reset option
-  "< $2/m²/năm",
-  "$2 - $3/m²/năm",
-  "$3 - $4/m²/năm",
-  "$4 - $5/m²/năm",
-  "$5 - $7/m²/năm",
-  "> $7/m²/năm",
+  "< $60/m²/năm",
+  "$60 - $80/m²/năm",
+  "$80 - $100/m²/năm",
+  "$100 - $120/m²/năm",
+  "$120 - $150/m²/năm",
+  "$150 - $200/m²/năm",
+  "$200 - $270/m²/năm",
+  "> $270/m²/năm",
 ]

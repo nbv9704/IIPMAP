@@ -273,9 +273,11 @@ export const zonesApiSlice = createApi({
      */
     getZonesGeoJSON: builder.query<any, { languageCode?: string }>({
       query: ({ languageCode }) => {
-        // Use public-featured endpoint which we know works
-        const url = `/app/industrial-area-public/public-featured?count=1000`;
+        // Use public-featured endpoint with correct parameter name
+        // Backend expects 'maxResultCount', not 'count'
+        const url = `/app/industrial-area-public/public-featured?skipCount=0&maxResultCount=1000`;
         console.log("🏭 [Zones API] GET GeoJSON (PUBLIC):", url);
+        console.log("🏭 [Zones API] Requesting 1000 zones for map display");
         
         return {
           url,
@@ -283,8 +285,30 @@ export const zonesApiSlice = createApi({
         };
       },
       transformResponse: (response: any) => {
+        console.log("🏭 [Zones API] Raw GeoJSON response:", {
+          isArray: Array.isArray(response),
+          hasItems: !!response?.items,
+          itemsCount: response?.items?.length || (Array.isArray(response) ? response.length : 0),
+          totalCount: response?.totalCount,
+          responseType: typeof response
+        });
+        
         // Convert zones to GeoJSON format
         const items = Array.isArray(response) ? response : response?.items || [];
+        
+        console.log("🏭 [Zones API] Processing", items.length, "zones for GeoJSON conversion");
+        
+        // Debug: Log first item to see available fields
+        if (items.length > 0) {
+          console.log("🏭 [Zones API] First item fields:", Object.keys(items[0]));
+          console.log("🏭 [Zones API] First item sample:", {
+            code: items[0].code,
+            name: items[0].name,
+            locationName: items[0].locationName,
+            kind: items[0].kind,
+            coordinates: [items[0].longitude, items[0].latitude]
+          });
+        }
         
         const geojson = {
           type: "FeatureCollection",
@@ -299,8 +323,9 @@ export const zonesApiSlice = createApi({
               properties: {
                 id: zone.id,
                 code: zone.code,
-                name: zone.currentLanguageName || zone.translations?.[0]?.name || zone.code,
+                name: zone.currentLanguageName || zone.name || zone.code,
                 address: zone.addressDetail,
+                province: zone.locationName, // Map locationName to province for consistency
                 locationName: zone.locationName,
                 totalArea: zone.totalArea,
                 occupiedArea: zone.occupiedArea,
@@ -310,12 +335,21 @@ export const zonesApiSlice = createApi({
                 status: zone.status,
                 approvalStatus: zone.approvalStatus,
                 images: zone.images,
-                // Add other properties as needed
+                kind: zone.kind, // Add kind for "Show in List" functionality
               }
             }))
         };
         
-        console.log("🏭 [Zones API] Converted to GeoJSON:", geojson.features.length, "features");
+        console.log("🏭 [Zones API] ✅ Converted to GeoJSON:", geojson.features.length, "features");
+        
+        if (geojson.features.length < 100) {
+          console.warn("🏭 [Zones API] ⚠️ WARNING: Only", geojson.features.length, "zones returned!");
+          console.warn("🏭 [Zones API] Expected ~960 zones. Backend may have pagination limit.");
+          console.warn("🏭 [Zones API] Check backend GetPublicFeaturedAsync() method for maxResultCount handling");
+        } else {
+          console.log("🏭 [Zones API] ✅ Good! Received", geojson.features.length, "zones");
+        }
+        
         return geojson;
       },
       providesTags: ["Zones"],

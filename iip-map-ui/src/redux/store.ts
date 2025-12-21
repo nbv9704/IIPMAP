@@ -5,6 +5,7 @@ import { videoApiSlice } from "./slice/videoApiSlice";
 import { newsApiSlice } from "./slice/newsApiSlice";
 import { menuApiSlice } from "./slice/menuApiSlice";
 import { zonesApiSlice } from "./slice/zonesApiSlice";
+import { bannerApiSlice } from "./slice/bannerApiSlice";
 
 export const store = configureStore({
   reducer: rootReducer,
@@ -14,7 +15,8 @@ export const store = configureStore({
       videoApiSlice.middleware,
       newsApiSlice.middleware,
       menuApiSlice.middleware,
-      zonesApiSlice.middleware
+      zonesApiSlice.middleware,
+      bannerApiSlice.middleware
     ),
 });
 export type RootState = ReturnType<typeof store.getState>;

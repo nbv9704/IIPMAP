@@ -111,12 +111,6 @@ export const useTranslatedMenu = () => {
       {
         id: 6,
         has_dropdown: false,
-        title: getTranslation(currentLang, "menu.booking"),
-        link: "/booking",
-      },
-      {
-        id: 7,
-        has_dropdown: false,
         title: getTranslation(currentLang, "menu.servicesContact"),
         link: "/services",
       },

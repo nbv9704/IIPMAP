@@ -5,7 +5,6 @@
 
 import { ZoneBackendDto, Zone, ZoneApprovalStatus } from "@/types/zone.types";
 import { LanguageCode } from "@/hooks/useLanguage";
-import { VND_TO_USD_RATE } from "@/constants/mapConstants";
 
 /**
  * Get translation for specific language from translations array
@@ -75,19 +74,19 @@ function calculateOccupancyRate(occupiedArea: number, totalArea: number): number
 
 /**
  * Format price for display
+ * Note: landLeasePrice is already in USD (not VND), so no conversion needed
  */
 function formatPrice(landLeasePrice?: number): string {
   if (!landLeasePrice || landLeasePrice === 0) {
     return "Liên hệ";
   }
 
-  const usdPrice = landLeasePrice / VND_TO_USD_RATE;
-
-  if (usdPrice < 1) {
-    return `${(usdPrice * 1000).toFixed(0)}/1000m²/năm`;
+  // Price is already in USD, format without "/năm" suffix
+  if (landLeasePrice < 1) {
+    return `$${(landLeasePrice * 1000).toFixed(0)}/1000m²`;
   }
 
-  return `${usdPrice.toFixed(1)}/m²/năm`;
+  return `$${landLeasePrice.toFixed(1)}/m²`;
 }
 
 /**
@@ -217,6 +216,7 @@ export function transformZoneBackendToFrontend(
 
     // Additional fields from backend
     isActive: dto.isActive ?? true, // Default to true if not provided
+    status: dto.status ?? 1, // IndustrialAreaStatus: Default to Active (1)
     approvalStatus: (dto.approvalStatus ?? 1) as ZoneApprovalStatus, // Default to Approved
     establishedDate: dto.establishedDate,
     operationStartDate: dto.operationStartDate,

@@ -71,11 +71,24 @@ export default function InteractiveMap({
   const [industrialData, setIndustrialData] = useState<any>(null)
   const [lastSearchPoint, setLastSearchPoint] = useState<[number, number] | null>(null)
   const currentPopup = useRef<mapboxgl.Popup | null>(null)
+  const lastFlyTimestamp = useRef<number>(0) // Track last fly time to allow repeated flies
 
   // Fetch GeoJSON data using Redux API
-  const { data: geoJSONData, isLoading: geoJSONLoading, error: geoJSONError } = useGetZonesGeoJSONQuery({
-    languageCode: 'vi',
-  })
+  // Force refetch to avoid stale cache (20 zones instead of 960)
+  const { data: geoJSONData, isLoading: geoJSONLoading, error: geoJSONError, refetch } = useGetZonesGeoJSONQuery(
+    { languageCode: 'vi' },
+    { 
+      refetchOnMountOrArgChange: true, // Refetch when component mounts
+      refetchOnFocus: true, // Refetch when window regains focus
+      refetchOnReconnect: true, // Refetch when reconnecting
+    }
+  )
+  
+  // Force refetch data when component mounts to ensure we have all 960 zones
+  useEffect(() => {
+    console.log('🔄 [InteractiveMap] Forcing refetch on mount')
+    refetch()
+  }, [])
 
   useEffect(() => {
     if (!mapContainer.current || map.current) return
@@ -155,13 +168,115 @@ export default function InteractiveMap({
     }
   }, [])
 
-  // Reload map when GeoJSON data changes
+  // Reload map when GeoJSON data changes from API
   useEffect(() => {
     if (geoJSONData && map.current && map.current.isStyleLoaded()) {
       console.log('🔄 Reloading map with new GeoJSON data')
       loadIndustrialZones()
     }
-  }, [geoJSONData])
+  }, [geoJSONData]) // Only reload when API data changes, not when highlight/center changes
+  
+  // Sync industrialData with geoJSONData whenever geoJSONData changes
+  // This ensures we always have the latest data (960 zones) even after navigation
+  useEffect(() => {
+    if (geoJSONData) {
+      const newZoneCount = geoJSONData.features?.length || 0
+      const currentZoneCount = industrialData?.features?.length || 0
+      
+      // Always sync if counts differ (handles stale cache issue)
+      if (newZoneCount !== currentZoneCount) {
+        console.log('📦 Syncing industrialData: updating from', currentZoneCount, 'to', newZoneCount, 'zones')
+        setIndustrialData(geoJSONData)
+      } else if (!industrialData) {
+        // Initial sync when industrialData is null
+        console.log('📦 Syncing industrialData: initial sync with', newZoneCount, 'zones')
+        setIndustrialData(geoJSONData)
+      }
+    }
+  }, [geoJSONData]) // Remove industrialData from deps to avoid infinite loop
+
+  // ✅ FIX: Update highlighted zone when prop changes AND data is loaded
+  useEffect(() => {
+    if (!map.current || !map.current.isStyleLoaded()) return
+    if (!highlightedZone) return
+    if (!industrialData) return // Wait for data to be loaded
+    
+    const applyHighlight = () => {
+      if (!map.current) return false
+      
+      const layer = map.current.getLayer('industrial-zones-circles')
+      if (!layer) {
+        console.log('⏳ Layer not ready yet, retrying in 100ms...')
+        return false
+      }
+      
+      // Check if we have data in the source
+      const source = map.current.getSource('industrial-zones') as mapboxgl.GeoJSONSource
+      if (!source) {
+        console.log('⏳ Source not ready yet, retrying in 100ms...')
+        return false
+      }
+
+      console.log('🎨 Applying highlight to zone:', highlightedZone)
+      
+      // Debug: Check if zone exists in GeoJSON
+      if (industrialData && industrialData.features) {
+        const matchingZone = industrialData.features.find((f: any) => f.properties?.code === highlightedZone)
+        if (matchingZone) {
+          console.log('✅ Zone found in GeoJSON:', matchingZone.properties.name)
+        } else {
+          console.warn('⚠️ Zone NOT found in GeoJSON! Checking all codes...')
+          const allCodes = industrialData.features.map((f: any) => f.properties?.code).filter(Boolean)
+          console.log('📋 Available codes:', allCodes.slice(0, 10), '... (showing first 10)')
+          
+          // Try case-insensitive match
+          const caseInsensitiveMatch = industrialData.features.find((f: any) => 
+            f.properties?.code?.toLowerCase() === highlightedZone.toLowerCase()
+          )
+          if (caseInsensitiveMatch) {
+            console.warn('⚠️ Found case-insensitive match:', caseInsensitiveMatch.properties.code)
+          }
+        }
+      }
+      
+      // Update circle color for highlighting
+      map.current.setPaintProperty('industrial-zones-circles', 'circle-color', [
+        'case',
+        ['==', ['get', 'code'], highlightedZone],
+        ZONE_COLOR_HIGHLIGHTED,
+        ZONE_COLOR_NORMAL
+      ])
+
+      // Update stroke width for highlighting
+      map.current.setPaintProperty('industrial-zones-circles', 'circle-stroke-width', [
+        'case',
+        ['==', ['get', 'code'], highlightedZone],
+        3,
+        2
+      ])
+      
+      return true
+    }
+    
+    // Try immediately
+    if (!applyHighlight()) {
+      // If failed, retry with intervals
+      const maxRetries = 20 // 2 seconds total
+      let retryCount = 0
+      
+      const retryInterval = setInterval(() => {
+        retryCount++
+        if (applyHighlight() || retryCount >= maxRetries) {
+          clearInterval(retryInterval)
+          if (retryCount >= maxRetries) {
+            console.warn('⚠️ Failed to apply highlight after', maxRetries, 'retries')
+          }
+        }
+      }, 100)
+      
+      return () => clearInterval(retryInterval)
+    }
+  }, [highlightedZone, industrialData])
 
   // Handle click outside to close dropdown
   useEffect(() => {
@@ -242,16 +357,23 @@ export default function InteractiveMap({
   const loadIndustrialZones = async () => {
     if (!map.current) return
     
+    // CRITICAL: Capture props at function start (before any async operations)
+    const zoneToHighlight = highlightedZone
+    const centerToFlyTo = initialCenter
+    const zoomLevel = initialZoom
+    
     try {
       console.log('🏭 Loading industrial zones...')
+      console.log('📌 Will highlight:', zoneToHighlight, 'and fly to:', centerToFlyTo)
       
-      // Use Redux API data if available, fallback to service
-      let data
+      // Use Redux API to fetch GeoJSON from backend (960 zones with coordinates)
+      // This ensures map displays same data as zone cards
+      let data;
       if (geoJSONData) {
         console.log('✅ Using GeoJSON from Redux API')
-        data = geoJSONData
+        data = geoJSONData;
       } else {
-        console.log('⚠️ Fallback to service API')
+        console.log('⚠️ Fallback to local GeoJSON file')
         data = await fetchZonesGeoJSON()
       }
       
@@ -312,16 +434,33 @@ export default function InteractiveMap({
             currentPopup.current.remove()
           }
 
+          // Get zone data - prioritize industrialData (latest from API)
+          let zoneData = { ...props } // Start with feature properties as fallback
+          
+          // If we have industrialData loaded, use it (it has the most complete data)
+          if (industrialData && industrialData.features && industrialData.features.length > 0) {
+            const matchingFeature = industrialData.features.find(
+              (f: any) => f.properties?.code === props.code
+            )
+            if (matchingFeature && matchingFeature.properties) {
+              // Use industrialData as primary source, props as fallback
+              zoneData = { ...props, ...matchingFeature.properties }
+            }
+          }
+
           // Create popup with better styling and "Show in List" button
           const popupContent = document.createElement('div')
           popupContent.className = 'map-popup-content'
           
           // Combine address and province into one line
-          const fullLocation = [props.address, props.province].filter(Boolean).join(', ')
+          const fullLocation = [zoneData.address, zoneData.province].filter(Boolean).join(', ')
+          
+          // Use zone name from zoneData (should always exist after merge)
+          const zoneName = zoneData.name || 'Khu công nghiệp'
           
           popupContent.innerHTML = `
             <div class="map-popup-header">
-              <h4>${props.name || 'N/A'}</h4>
+              <h4>${zoneName}</h4>
             </div>
             ${fullLocation ? `<p class="map-popup-location">
               <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -350,13 +489,13 @@ export default function InteractiveMap({
           const btn = popupContent.querySelector('#show-in-list-btn')
           if (btn && onShowInList) {
             btn.addEventListener('click', () => {
-              onShowInList(props.code, props.kind, props.province)
+              onShowInList(zoneData.code, zoneData.kind, zoneData.province)
               popup.remove()
             })
           }
 
           if (onZoneClick) {
-            onZoneClick(props)
+            onZoneClick(zoneData)
           }
         })
 
@@ -372,6 +511,36 @@ export default function InteractiveMap({
       
       // Ensure industrial zones are on top
       ensureIndustrialOnTop()
+      
+      // CRITICAL: Apply initial highlight if highlightedZone prop is set
+      if (zoneToHighlight && map.current) {
+        console.log('🎨 Applying initial highlight to:', zoneToHighlight)
+        map.current.setPaintProperty('industrial-zones-circles', 'circle-color', [
+          'case',
+          ['==', ['get', 'code'], zoneToHighlight],
+          ZONE_COLOR_HIGHLIGHTED,
+          ZONE_COLOR_NORMAL
+        ])
+        map.current.setPaintProperty('industrial-zones-circles', 'circle-stroke-width', [
+          'case',
+          ['==', ['get', 'code'], zoneToHighlight],
+          3,
+          2
+        ])
+      }
+      
+      // CRITICAL: Fly to initialCenter if it's not the default
+      if (centerToFlyTo && 
+          (centerToFlyTo[0] !== DEFAULT_MAP_CENTER[0] || centerToFlyTo[1] !== DEFAULT_MAP_CENTER[1]) &&
+          map.current) {
+        console.log('🛫 Flying to initial center:', centerToFlyTo)
+        map.current.flyTo({
+          center: centerToFlyTo,
+          zoom: zoomLevel || 12,
+          speed: 0.8,
+          essential: true
+        })
+      }
     } catch (error) {
       console.error('❌ Failed to load industrial zones:', error)
     }

@@ -58,19 +58,21 @@ const ZoneDetailPageClient = ({ params }: ZoneDetailPageClientProps) => {
   const [isDownloading, setIsDownloading] = useState(false)
   const [showCallModal, setShowCallModal] = useState(false)
   const [showChatSidebar, setShowChatSidebar] = useState(false)
+  const [showNoContactModal, setShowNoContactModal] = useState(false)
 
   // Action button handlers
   const handleEmailClick = () => {
     if (!zone) return
+    
+    // Kiểm tra có contact email không
+    if (!zone.contactEmail) {
+      setShowNoContactModal(true)
+      return
+    }
+    
     // Mở Gmail compose với email từ contact info
-    const recipientEmail = zone.contactEmail || 'info@iipvietnam.com'
-    const gmailComposeUrl = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(recipientEmail)}`
+    const gmailComposeUrl = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(zone.contactEmail)}`
     window.open(gmailComposeUrl, '_blank')
-  }
-
-  const handleBookingClick = () => {
-    // Navigate với loading spinner (handled by NavigationProgress)
-    router.push('/booking')
   }
 
   const handleChatClick = () => {
@@ -78,15 +80,29 @@ const ZoneDetailPageClient = ({ params }: ZoneDetailPageClientProps) => {
     setShowChatSidebar(true)
   }
 
+  const handleBookingClick = () => {
+    // TODO: Team sẽ implement booking popup ở đây
+    console.log('Booking button clicked - popup will be implemented by team')
+  }
+
   const handleCallClick = () => {
+    if (!zone) return
+    
+    // Kiểm tra có contact phone không
+    if (!zone.contactPhone) {
+      setShowNoContactModal(true)
+      return
+    }
+    
     // Hiển thị custom modal với số từ contact info
     setShowCallModal(true)
   }
 
   const handleConfirmCall = () => {
     // Gọi số điện thoại từ contact info
-    const phoneNumber = zone?.contactPhone || CONTACT_PHONE
-    window.location.href = `tel:${phoneNumber.replace(/\s/g, '')}`
+    if (zone?.contactPhone) {
+      window.location.href = `tel:${zone.contactPhone.replace(/\s/g, '')}`
+    }
     setShowCallModal(false)
   }
 
@@ -169,6 +185,13 @@ const ZoneDetailPageClient = ({ params }: ZoneDetailPageClientProps) => {
     return parts.slice(-2).join(", ")
   }
 
+  // Format price for zone detail card (keep /m² but remove /năm)
+  const formatPriceForCard = (price: string) => {
+    // Price already formatted as "$53.0/m²" from transformer
+    // Just return as is
+    return price
+  }
+
   const handleDownloadDocument = async () => {
     if (!zone || isDownloading) return
     
@@ -241,20 +264,62 @@ const ZoneDetailPageClient = ({ params }: ZoneDetailPageClientProps) => {
         <div className={styles.titleSection}>
           <h1>
             {zone.name}
-            {/* Verification Badge */}
-            <span className={`${styles.verificationBadge} ${zone.approvalStatus === 1 ? styles.verified : styles.unverified}`}>
+            {/* Approval Status Badge - Hidden for public users (staff only) */}
+            {/* 
+            <span className={`${styles.verificationBadge} ${
+              zone.approvalStatus === 1 ? styles.verified : 
+              zone.approvalStatus === 2 ? styles.rejected : 
+              zone.approvalStatus === 3 ? styles.revised :
+              styles.pending
+            }`}>
               {zone.approvalStatus === 1 ? (
                 <>
                   <HiCheckCircle />
-                  <span>Đã xác thực</span>
+                  <span>Đã duyệt</span>
+                </>
+              ) : zone.approvalStatus === 2 ? (
+                <>
+                  <HiXCircle />
+                  <span>Đã từ chối</span>
+                </>
+              ) : zone.approvalStatus === 3 ? (
+                <>
+                  <HiXCircle />
+                  <span>Đã chỉnh sửa</span>
                 </>
               ) : (
                 <>
                   <HiXCircle />
-                  <span>Chưa xác thực</span>
+                  <span>Chờ duyệt</span>
                 </>
               )}
             </span>
+            */}
+            {/* Status Badge - 6 states: Active (1), UnderConstruction (2), Planned (3), Inactive (4), Closed (5), Pending (0) */}
+            {zone.status !== undefined && (
+              <span className={`${styles.statusBadge} ${
+                zone.status === 1 ? styles.active : 
+                zone.status === 2 ? styles.underConstruction : 
+                zone.status === 3 ? styles.planned :
+                zone.status === 4 ? styles.inactive :
+                zone.status === 5 ? styles.closed :
+                styles.statusPending
+              }`}>
+                {zone.status === 1 ? (
+                  <span>Đang hoạt động</span>
+                ) : zone.status === 2 ? (
+                  <span>Đang xây dựng</span>
+                ) : zone.status === 3 ? (
+                  <span>Đã lên kế hoạch</span>
+                ) : zone.status === 4 ? (
+                  <span>Không hoạt động</span>
+                ) : zone.status === 5 ? (
+                  <span>Đã đóng cửa</span>
+                ) : (
+                  <span>Chờ xử lý</span>
+                )}
+              </span>
+            )}
             {/* View Count */}
             {zone.views !== undefined && (
               <span className={styles.viewCount}>
@@ -270,7 +335,7 @@ const ZoneDetailPageClient = ({ params }: ZoneDetailPageClientProps) => {
           <div className={`${styles.infoCard} ${styles.location}`}>
             <HiLocationMarker className={styles.cardIcon} />
             <div className={styles.cardLabel}>{getTranslation(currentLang, "zoneDetail.infoCards.location")}</div>
-            <div className={styles.cardValue}>{getLocationName(zone.address)}</div>
+            <div className={styles.cardValue}>{zone.province}</div>
           </div>
           <div className={`${styles.infoCard} ${styles.timeline}`}>
             <TbRulerMeasure className={styles.cardIcon} />
@@ -280,7 +345,7 @@ const ZoneDetailPageClient = ({ params }: ZoneDetailPageClientProps) => {
           <div className={`${styles.infoCard} ${styles.price}`}>
             <BiMoney className={styles.cardIcon} />
             <div className={styles.cardLabel}>{getTranslation(currentLang, "zoneDetail.infoCards.price")}</div>
-            <div className={styles.cardValue}>{zone.price}</div>
+            <div className={styles.cardValue}>{formatPriceForCard(zone.price)}</div>
           </div>
           <div className={`${styles.infoCard} ${styles.density}`}>
             <MdConstruction className={styles.cardIcon} />
@@ -370,6 +435,7 @@ const ZoneDetailPageClient = ({ params }: ZoneDetailPageClientProps) => {
             <section className={styles.mapSection}>
               {zone.coordinates && zone.coordinates[0] !== 0 && zone.coordinates[1] !== 0 ? (
                 <InteractiveMap
+                  key={`zone-map-${zone.code}`}
                   initialCenter={zone.coordinates}
                   initialZoom={12}
                   highlightedZone={zone.code}
@@ -436,53 +502,57 @@ const ZoneDetailPageClient = ({ params }: ZoneDetailPageClientProps) => {
         </div>
 
         {/* Contact Information Section - Outside mainContainer */}
-        {(zone.investorName || zone.managementUnit || zone.contactPhone || zone.contactEmail || zone.website) && (
-          <section className={styles.contactInfoSection}>
-            <h2>Thông tin liên hệ</h2>
-            <div className={styles.contactInfoContainer}>
-              <div className={styles.contactContent}>
-                {zone.investorName && (
-                  <div className={styles.contactItem}>
-                    <strong>Nhà đầu tư</strong>
-                    <span>{zone.investorName}</span>
-                  </div>
-                )}
-                {zone.managementUnit && (
-                  <div className={styles.contactItem}>
-                    <strong>Đơn vị quản lý</strong>
-                    <span>{zone.managementUnit}</span>
-                  </div>
-                )}
-                {zone.contactPhone && (
-                  <div className={styles.contactItem}>
-                    <strong>Điện thoại</strong>
-                    <span>
+        <section className={styles.contactInfoSection}>
+          <h2>Thông tin liên hệ</h2>
+          <div className={styles.contactInfoContainer}>
+            <div className={styles.contactContent}>
+              <div className={styles.contactItem}>
+                <strong>Nhà đầu tư</strong>
+                <span>{zone.investorName || "Không có"}</span>
+              </div>
+              <div className={styles.contactItem}>
+                <strong>Đơn vị quản lý</strong>
+                <span>{zone.managementUnit || "Không có"}</span>
+              </div>
+              <div className={styles.contactItem}>
+                <strong>Điện thoại</strong>
+                <span>
+                  {zone.contactPhone ? (
+                    <>
                       <Phone size={16} />
                       {zone.contactPhone}
-                    </span>
-                  </div>
-                )}
-                {zone.contactEmail && (
-                  <div className={styles.contactItem}>
-                    <strong>Email</strong>
-                    <span>
+                    </>
+                  ) : (
+                    "Không có"
+                  )}
+                </span>
+              </div>
+              <div className={styles.contactItem}>
+                <strong>Email</strong>
+                <span>
+                  {zone.contactEmail ? (
+                    <>
                       <Mail size={16} />
                       {zone.contactEmail}
-                    </span>
-                  </div>
-                )}
-                {zone.website && (
-                  <div className={styles.contactItem}>
-                    <strong>Website</strong>
-                    <a href={zone.website} target="_blank" rel="noopener noreferrer" className={styles.contactLink}>
-                      🌐 {zone.website}
-                    </a>
-                  </div>
+                    </>
+                  ) : (
+                    "Không có"
+                  )}
+                </span>
+              </div>
+              <div className={styles.contactItem}>
+                <strong>Website</strong>
+                {zone.website ? (
+                  <a href={zone.website} target="_blank" rel="noopener noreferrer" className={styles.contactLink}>
+                    🌐 {zone.website}
+                  </a>
+                ) : (
+                  <span>Không có</span>
                 )}
               </div>
             </div>
-          </section>
-        )}
+          </div>
+        </section>
 
         {/* Compare Section */}
         <section className={styles.compareSection}>
@@ -532,87 +602,57 @@ const ZoneDetailPageClient = ({ params }: ZoneDetailPageClientProps) => {
                   <div>{zone2?.kind === 'KCN' ? 'Khu công nghiệp' : 'Cụm công nghiệp'}</div>
                 </div>
                 
-                {/* 2. Vị trí */}
+                {/* 2. Địa chỉ chi tiết */}
                 <div className={`${styles.tableRow} ${styles.alt}`}>
                   <div>2</div>
-                  <div>{getTranslation(currentLang, "zoneDetail.compare.criteria.location")}</div>
-                  <div>{zone1?.address}</div>
-                  <div>{zone2?.address}</div>
+                  <div>Địa chỉ</div>
+                  <div>{zone1?.address || 'Chưa cập nhật'}</div>
+                  <div>{zone2?.address || 'Chưa cập nhật'}</div>
                 </div>
                 
-                {/* 3. Tỉnh/Thành phố */}
+                {/* 3. Quy mô */}
                 <div className={styles.tableRow}>
                   <div>3</div>
-                  <div>Tỉnh/Thành phố</div>
-                  <div>{zone1?.province}</div>
-                  <div>{zone2?.province}</div>
-                </div>
-                
-                {/* 4. Quy mô */}
-                <div className={`${styles.tableRow} ${styles.alt}`}>
-                  <div>4</div>
                   <div>{getTranslation(currentLang, "zoneDetail.compare.criteria.scale")}</div>
                   <div>{zone1?.area}</div>
                   <div>{zone2?.area}</div>
                 </div>
                 
-                {/* 5. Giá thuê */}
-                <div className={styles.tableRow}>
-                  <div>5</div>
+                {/* 4. Giá thuê */}
+                <div className={`${styles.tableRow} ${styles.alt}`}>
+                  <div>4</div>
                   <div>{getTranslation(currentLang, "zoneDetail.compare.criteria.price")}</div>
                   <div>{zone1?.price || 'Liên hệ'}</div>
                   <div>{zone2?.price || 'Liên hệ'}</div>
                 </div>
                 
-                {/* 6. Mật độ xây dựng */}
-                <div className={`${styles.tableRow} ${styles.alt}`}>
-                  <div>6</div>
+                {/* 5. Mật độ xây dựng */}
+                <div className={styles.tableRow}>
+                  <div>5</div>
                   <div>Mật độ xây dựng</div>
                   <div>{zone1?.occupancy}%</div>
                   <div>{zone2?.occupancy}%</div>
                 </div>
                 
-                {/* 7. Thời gian vận hành */}
+                {/* 6. Thời gian vận hành */}
                 {(zone1?.timeline || zone2?.timeline) && (
-                  <div className={styles.tableRow}>
-                    <div>7</div>
+                  <div className={`${styles.tableRow} ${styles.alt}`}>
+                    <div>6</div>
                     <div>Thời gian vận hành</div>
                     <div>{zone1?.timeline || 'Chưa cập nhật'}</div>
                     <div>{zone2?.timeline || 'Chưa cập nhật'}</div>
                   </div>
                 )}
                 
-                {/* 8. Trạng thái hoạt động */}
+                {/* 7. Trạng thái hoạt động */}
                 {(zone1?.isActive !== undefined || zone2?.isActive !== undefined) && (
-                  <div className={`${styles.tableRow} ${styles.alt}`}>
-                    <div>8</div>
+                  <div className={styles.tableRow}>
+                    <div>7</div>
                     <div>Trạng thái</div>
                     <div>{zone1?.isActive ? '✅ Đang hoạt động' : '⏸️ Ngừng hoạt động'}</div>
                     <div>{zone2?.isActive ? '✅ Đang hoạt động' : '⏸️ Ngừng hoạt động'}</div>
                   </div>
                 )}
-                
-                {/* 9. Khoảng cách từ zone hiện tại */}
-                <div className={styles.tableRow}>
-                  <div>9</div>
-                  <div>Khoảng cách từ {zone.name}</div>
-                  <div>
-                    {zone1 && formatDistance(calculateDistance(
-                      zone.coordinates[1],
-                      zone.coordinates[0],
-                      zone1.coordinates[1],
-                      zone1.coordinates[0]
-                    ))}
-                  </div>
-                  <div>
-                    {zone2 && formatDistance(calculateDistance(
-                      zone.coordinates[1],
-                      zone.coordinates[0],
-                      zone2.coordinates[1],
-                      zone2.coordinates[0]
-                    ))}
-                  </div>
-                </div>
               </div>
             )
           })()}
@@ -711,6 +751,36 @@ const ZoneDetailPageClient = ({ params }: ZoneDetailPageClientProps) => {
               >
                 <Phone size={18} />
                 Gọi ngay
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* No Contact Info Modal */}
+      {showNoContactModal && (
+        <div className={styles.callModalOverlay} onClick={() => setShowNoContactModal(false)}>
+          <div className={styles.callModal} onClick={(e) => e.stopPropagation()}>
+            <button className={styles.modalClose} onClick={() => setShowNoContactModal(false)}>
+              ✕
+            </button>
+            
+            <div className={styles.modalIcon} style={{ background: 'linear-gradient(135deg, #ff6b6b 0%, #ee5a6f 100%)' }}>
+              <Mail size={48} />
+            </div>
+            
+            <h3 className={styles.modalTitle}>Thông báo</h3>
+            <p className={styles.modalDescription} style={{ marginTop: '16px', fontSize: '16px' }}>
+              Hiện chưa có thông tin liên hệ
+            </p>
+            
+            <div className={styles.modalActions} style={{ justifyContent: 'center' }}>
+              <button 
+                className={styles.confirmBtn} 
+                onClick={() => setShowNoContactModal(false)}
+                style={{ minWidth: '120px' }}
+              >
+                Đóng
               </button>
             </div>
           </div>

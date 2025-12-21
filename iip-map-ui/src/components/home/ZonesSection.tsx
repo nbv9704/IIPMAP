@@ -28,6 +28,7 @@ import { useZoneStatistics } from "@/hooks/useZoneStatistics";
 import type { Zone } from "@/types/zone.types";
 import { filterZones, parseAreaRange } from "@/utils/zoneFilters";
 import LoadingSpinner from "@/components/common/LoadingSpinner";
+import CopyToast from "@/components/common/CopyToast";
 
 function ZonesSection() {
   const { currentLang } = useLanguage();
@@ -43,6 +44,10 @@ function ZonesSection() {
   const [selectedArea, setSelectedArea] = useState(searchParams.get("area") || "");
   const [selectedPrice, setSelectedPrice] = useState(searchParams.get("price") || "");
   const [highlightedZone, setHighlightedZone] = useState<string | null>(null);
+  const [showCopyToast, setShowCopyToast] = useState(false);
+  const [mapCenter, setMapCenter] = useState<[number, number] | null>(null);
+  const [mapZoom, setMapZoom] = useState<number>(6);
+  const [mapUpdateTrigger, setMapUpdateTrigger] = useState<number>(0); // Trigger to force map update
   
   // Parse area filter to get min/max values
   const areaFilter = useMemo(() => {
@@ -217,7 +222,7 @@ function ZonesSection() {
     e.stopPropagation();
     const url = `${window.location.origin}/zones/${code}`;
     navigator.clipboard.writeText(url);
-    alert("Đã copy link!");
+    setShowCopyToast(true);
   };
 
   /**
@@ -226,9 +231,31 @@ function ZonesSection() {
   const handleFlyToZone = (zone: Zone, e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
-    if (mapFlyToRef.current) {
-      mapFlyToRef.current(zone.coordinates, zone.name, zone.address);
+    
+    // Check if zone has valid coordinates
+    if (!zone.coordinates || zone.coordinates[0] === 0 || zone.coordinates[1] === 0) {
+      console.warn('⚠️ [ZonesSection] Zone has no valid coordinates:', {
+        code: zone.code,
+        name: zone.name,
+        coordinates: zone.coordinates
+      });
+      alert('Khu công nghiệp này chưa có tọa độ trên bản đồ');
+      return;
     }
+    
+    console.log('🎯 [ZonesSection] Flying to zone:', {
+      code: zone.code,
+      name: zone.name,
+      coordinates: zone.coordinates
+    });
+    
+    // Update map state to fly to zone and highlight it
+    setMapCenter(zone.coordinates);
+    setMapZoom(12);
+    setHighlightedZone(zone.code);
+    setMapUpdateTrigger(prev => prev + 1); // Force map to detect change
+    
+    // Don't clear highlight - let it stay until user clicks another zone
   };
 
   /**
@@ -472,14 +499,21 @@ function ZonesSection() {
         </div>
         <div className="zones-map">
           <InteractiveMap 
+            initialCenter={mapCenter || undefined}
+            initialZoom={mapZoom}
+            highlightedZone={highlightedZone || undefined}
             onZoneClick={(zone) => console.log('Zone clicked:', zone)}
-            onMapReady={(flyToFn) => {
-              mapFlyToRef.current = flyToFn;
-            }}
             onShowInList={handleShowInList}
           />
         </div>
       </div>
+
+      {/* Copy Toast */}
+      <CopyToast 
+        show={showCopyToast} 
+        onClose={() => setShowCopyToast(false)}
+        message="Copied link!"
+      />
     </section>
   );
 }

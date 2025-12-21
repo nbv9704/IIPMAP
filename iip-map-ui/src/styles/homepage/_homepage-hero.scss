@@ -1,14 +1,17 @@
 .hero-section {
+  /* Scoped custom properties giữ màu hiện tại, dễ đổi sau này */
+  --hero-bg: linear-gradient(130deg, #002a9b 0%, #0f9bff 60%, #1a55c0 100%);
+  --hero-text: #fff;
+  --hero-glow: rgba(255, 255, 255, 0.08);
+
   position: relative;
   width: 100%;
   border-radius: 0;
   margin-top: 53px;
   padding: 60px 0 70px;
-  color: #fff;
+  background: var(--hero-bg);
+  color: var(--hero-text);
   overflow: hidden;
-  background-size: cover;
-  background-position: center;
-  background-repeat: no-repeat;
 
   &::after,
   &::before {
@@ -17,10 +20,8 @@
     width: 300px;
     height: 300px;
     border-radius: 50%;
-    background: rgba(255, 255, 255, 0.08);
+    background: var(--hero-glow);
     filter: blur(5px);
-    z-index: 1;
-
   }
 
   &::after {
@@ -31,17 +32,6 @@
   &::before {
     bottom: -60px;
     left: -120px;
-  }
-    .overlay {
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(
-      130deg,
-      rgba(0, 42, 155, 0.6) 0%,
-      rgba(15, 155, 255, 0.4) 60%,
-      rgba(26, 85, 192, 0.6) 100%
-    );
-    z-index: 1;
   }
 }
 
@@ -67,7 +57,7 @@
   position: relative;
   z-index: 2;
   color: #ffffff;
-  
+
   svg {
     width: 20px;
     height: 20px;
