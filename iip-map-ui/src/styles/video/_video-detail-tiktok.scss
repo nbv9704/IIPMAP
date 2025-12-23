@@ -306,107 +306,99 @@ $accent-bookmark: #FFD700;
 // =============================================
 // CONTACT ACTIONS DROPDOWN - Fixed to right edge
 // =============================================
-.contact-actions-dropdown-wrapper {
+// CONTACT ACTIONS BUTTONS - Horizontal Row (Synced with Action Buttons Style)
+// =============================================
+.contact-actions-buttons-row {
   position: fixed;
-  top: 80px; // Below navbar
-  right: 20px; // Margin from right edge
+  top: 78px;
+  right: 20px;
   z-index: 100;
+  display: flex;
+  flex-direction: row;
+  align-items: flex-start;
+  gap: 12px;
 }
 
-.contact-actions-trigger {
+.contact-action-btn {
   display: flex;
+  flex-direction: row;
+  justify-content: center;
   align-items: center;
+  padding: 10px 14px;
   gap: 8px;
-  padding: 10px 16px;
-  background: linear-gradient(95.81deg, #0149BE 1.22%, #810CC4 100%);
-  color: #fff;
   border: none;
-  border-radius: 8px;
+  border-radius: 24px; // Rounded pill shape to match the circular style
   font-family: 'Montserrat', sans-serif;
   font-weight: 600;
-  font-size: 14px;
+  font-size: 12px;
+  line-height: 16px;
   cursor: pointer;
-  box-shadow: 0 4px 12px rgba(1, 73, 190, 0.3);
   transition: all 0.2s ease;
+  background: #F1F1F2; // Match action buttons background
+  color: #161823; // Match action buttons text color
   
   svg {
-    width: 20px;
-    height: 20px;
-  }
-  
-  &:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 6px 16px rgba(1, 73, 190, 0.4);
-  }
-}
-
-.contact-actions-dropdown {
-  position: absolute;
-  top: calc(100% + 8px);
-  right: 0;
-  min-width: 200px;
-  background: #fff;
-  border-radius: 8px;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
-  padding: 8px;
-  animation: dropdownSlideDown 0.2s ease;
-}
-
-.dropdown-item {
-  width: 100%;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 12px 16px;
-  border: none;
-  background: none;
-  border-radius: 6px;
-  font-family: 'Montserrat', sans-serif;
-  font-size: 14px;
-  font-weight: 500;
-  color: #000;
-  cursor: pointer;
-  transition: background 0.2s ease;
-  text-align: left;
-  
-  svg {
+    width: 18px;
+    height: 18px;
     flex-shrink: 0;
-    stroke: #666;
+    stroke: #161823; // Match action buttons icon color
+    fill: none;
   }
   
   &:hover {
-    background: #f5f5f5;
+    transform: scale(1.05);
+    background: #E4E4E6; // Slightly darker on hover
+  }
+  
+  &:active {
+    transform: scale(0.98);
+  }
+  
+  // Email button - Same gradient as View Post button
+  &.email-btn {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: #FFFFFF;
+    box-shadow: 0px 2px 8px rgba(102, 126, 234, 0.25);
     
     svg {
-      stroke: #0149BE;
+      stroke: #FFFFFF;
+    }
+    
+    &:hover {
+      transform: scale(1.05);
+      box-shadow: 0px 4px 12px rgba(102, 126, 234, 0.35);
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
     }
   }
   
-  &.email-item:hover {
-    background: rgba(1, 73, 190, 0.1);
-  }
-  
-  &.schedule-item:hover {
-    background: rgba(0, 0, 0, 0.05);
-  }
-  
-  &.chat-item:hover {
-    background: rgba(102, 126, 234, 0.1);
-  }
-  
-  &.call-item:hover {
-    background: rgba(76, 175, 80, 0.1);
+  // Other buttons use the neutral gray style
+  &.schedule-btn,
+  &.chat-btn,
+  &.call-btn {
+    background: #F1F1F2;
+    color: #161823;
+    
+    svg {
+      stroke: #161823;
+    }
+    
+    &:hover {
+      background: #E4E4E6;
+    }
   }
 }
 
-@keyframes dropdownSlideDown {
-  from {
-    opacity: 0;
-    transform: translateY(-10px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
+// Responsive: Stack buttons vertically on smaller screens
+@media (max-width: 768px) {
+  .contact-actions-buttons-row {
+    flex-direction: column;
+    gap: 8px;
+    right: 10px;
+    
+    .contact-action-btn {
+      width: 100%;
+      justify-content: center;
+    }
   }
 }
 

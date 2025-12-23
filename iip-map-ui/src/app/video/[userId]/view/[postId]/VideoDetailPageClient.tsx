@@ -41,7 +41,6 @@ export default function VideoDetailPageClient() {
   const [showCommentSidebar, setShowCommentSidebar] = useState(false);
   const [activeTab, setActiveTab] = useState<"comment" | "chat">("comment");
   const [isFollowAnimating, setIsFollowAnimating] = useState(false);
-  const [showContactDropdown, setShowContactDropdown] = useState(false);
   const [showShareModal, setShowShareModal] = useState(false);
   const [showCopyToast, setShowCopyToast] = useState(false);
 
@@ -119,30 +118,6 @@ export default function VideoDetailPageClient() {
     };
   }, [showCommentSidebar]);
 
-  // Close dropdown when clicking outside
-  useEffect(() => {
-    const handleClickOutside = (e: MouseEvent) => {
-      const dropdown = document.querySelector(
-        ".contact-actions-dropdown-wrapper"
-      );
-      if (
-        showContactDropdown &&
-        dropdown &&
-        !dropdown.contains(e.target as Node)
-      ) {
-        setShowContactDropdown(false);
-      }
-    };
-
-    if (showContactDropdown) {
-      document.addEventListener("mousedown", handleClickOutside);
-    }
-
-    return () => {
-      document.removeEventListener("mousedown", handleClickOutside);
-    };
-  }, [showContactDropdown]);
-
   // ============================================
   // RENDER
   // ============================================
@@ -157,17 +132,22 @@ export default function VideoDetailPageClient() {
 
           {/* Cột chính bên phải */}
           <div className="video-main-column">
-            {/* Contact Actions Dropdown - Fixed to right */}
-            <div className="contact-actions-dropdown-wrapper">
+            {/* Contact Actions Buttons - Horizontal Row */}
+            <div className="contact-actions-buttons-row">
               <button
-                className="contact-actions-trigger"
-                onClick={() => setShowContactDropdown(!showContactDropdown)}
+                className="contact-action-btn email-btn"
                 type="button"
+                onClick={() => {
+                  window.open(
+                    "https://mail.google.com/mail/u/0/#inbox?compose=jrjtXSqLMtFTbXprsVKlGHBdRDCFzSZSsdpBhHKKGSVFtvDcHRSCgDVnNwRWMBlxQnDSrGCV",
+                    "_blank"
+                  );
+                }}
+                title={getTranslation(currentLang, "video.email")}
               >
-                <span>{getTranslation(currentLang, "video.actions")}</span>
                 <svg
-                  width="20"
-                  height="20"
+                  width="18"
+                  height="18"
                   viewBox="0 0 24 24"
                   fill="none"
                   stroke="currentColor"
@@ -175,103 +155,79 @@ export default function VideoDetailPageClient() {
                   strokeLinecap="round"
                   strokeLinejoin="round"
                 >
-                  <circle cx="12" cy="12" r="1" />
-                  <circle cx="12" cy="5" r="1" />
-                  <circle cx="12" cy="19" r="1" />
+                  <rect width="20" height="16" x="2" y="4" rx="2" />
+                  <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
                 </svg>
+                <span>{getTranslation(currentLang, "video.email")}</span>
               </button>
 
-              {showContactDropdown && (
-                <div className="contact-actions-dropdown">
-                  <button
-                    className="dropdown-item email-item"
-                    type="button"
-                    onClick={() => {
-                      window.open(
-                        "https://mail.google.com/mail/u/0/#inbox?compose=jrjtXSqLMtFTbXprsVKlGHBdRDCFzSZSsdpBhHKKGSVFtvDcHRSCgDVnNwRWMBlxQnDSrGCV",
-                        "_blank"
-                      );
-                      setShowContactDropdown(false);
-                    }}
-                  >
-                    <svg
-                      width="18"
-                      height="18"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="2"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                    >
-                      <rect width="20" height="16" x="2" y="4" rx="2" />
-                      <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
-                    </svg>
-                    <span>{getTranslation(currentLang, "video.email")}</span>
-                  </button>
-                  <button
-                    className="dropdown-item schedule-item"
-                    type="button"
-                    onClick={handleBookingClick}
-                  >
-                    <svg
-                      width="18"
-                      height="18"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="2"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                    >
-                      <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
-                      <line x1="16" y1="2" x2="16" y2="6" />
-                      <line x1="8" y1="2" x2="8" y2="6" />
-                      <line x1="3" y1="10" x2="21" y2="10" />
-                    </svg>
-                    <span>{getTranslation(currentLang, "video.schedule")}</span>
-                  </button>
+              <button
+                className="contact-action-btn schedule-btn"
+                type="button"
+                onClick={handleBookingClick}
+                title={getTranslation(currentLang, "video.schedule")}
+              >
+                <svg
+                  width="18"
+                  height="18"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
+                  <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
+                  <line x1="16" y1="2" x2="16" y2="6" />
+                  <line x1="8" y1="2" x2="8" y2="6" />
+                  <line x1="3" y1="10" x2="21" y2="10" />
+                </svg>
+                <span>{getTranslation(currentLang, "video.schedule")}</span>
+              </button>
 
-                  <button
-                    className="dropdown-item chat-item"
-                    onClick={() => {
-                      setShowCommentSidebar(true);
-                      setActiveTab("chat");
-                      setShowContactDropdown(false);
-                    }}
-                    type="button"
-                  >
-                    <svg
-                      width="18"
-                      height="18"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="2"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                    >
-                      <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
-                    </svg>
-                    <span>{getTranslation(currentLang, "video.chat")}</span>
-                  </button>
-                  <button className="dropdown-item call-item" type="button">
-                    <svg
-                      width="18"
-                      height="18"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="2"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                    >
-                      <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" />
-                    </svg>
-                    <span>{getTranslation(currentLang, "video.call")}</span>
-                  </button>
-                </div>
-              )}
+              <button
+                className="contact-action-btn chat-btn"
+                onClick={() => {
+                  setShowCommentSidebar(true);
+                  setActiveTab("chat");
+                }}
+                type="button"
+                title={getTranslation(currentLang, "video.chat")}
+              >
+                <svg
+                  width="18"
+                  height="18"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
+                  <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+                </svg>
+                <span>{getTranslation(currentLang, "video.chat")}</span>
+              </button>
+
+              <button 
+                className="contact-action-btn call-btn" 
+                type="button"
+                title={getTranslation(currentLang, "video.call")}
+              >
+                <svg
+                  width="18"
+                  height="18"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
+                  <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" />
+                </svg>
+                <span>{getTranslation(currentLang, "video.call")}</span>
+              </button>
             </div>
 
             {/* Video container - KHÔNG có background đen */}
